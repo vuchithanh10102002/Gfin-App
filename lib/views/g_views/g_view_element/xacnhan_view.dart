@@ -309,8 +309,6 @@ class _XacnhanViewState extends State<XacnhanView> {
             ],
           ),
         )
-
-
     );
   }
 

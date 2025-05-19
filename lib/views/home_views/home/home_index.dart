@@ -112,6 +112,7 @@ class HomeIndex extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
+            //Danh mục theo dõi
             CategoryFollow(),
             const SizedBox(height: 20),
             Container(
@@ -120,8 +121,10 @@ class HomeIndex extends StatelessWidget {
               color: ColorApp.main,
             ),
             const SizedBox(height: 20),
+            //Danh sách danh mục
             CategoryList(),
             const SizedBox(height: 20),
+            //Xếp hạng chuyên gia
             UserList(),
             const SizedBox(height: 20),
             Container(

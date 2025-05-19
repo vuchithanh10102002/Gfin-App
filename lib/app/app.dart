@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gfin/app/routes.dart';
 
+import '../controllers/app_controllers/controller_bindings.dart';
 import '../utils/colorApp.dart';
 import '../views/login_views/splash/splash_screen.dart';
 
@@ -12,7 +13,7 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      // initialBinding: ControllerBindings(),
+      initialBinding: ControllerBindings(),
       title: 'GFinance App',
       theme: ThemeData(
         fontFamily: 'Be Vietnam',

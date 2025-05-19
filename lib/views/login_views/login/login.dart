@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:gfin/controllers/login_views_controller/login/loginController.dart';
 
 import 'package:gfin/views/widgets/button_login_with.dart';
 import 'package:gfin/views/widgets/button_primary.dart';
@@ -18,6 +19,12 @@ class Login extends StatefulWidget {
 
 class _LoginState extends State<Login> {
   bool rememberPass = false;
+  final LoginController _loginViewModel = Get.put(LoginController());
+
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+
   @override
   Widget build(BuildContext context) {
 
@@ -57,37 +64,41 @@ class _LoginState extends State<Login> {
           ],
         ),
         const SizedBox(height: 20),
-        TextInputContainer(
-          // controller: null,
-          label: 'Email',
-          textHint: 'Nhập email',
-          requiredValue: true,
-          // error: _loginViewModel.formError.value.email.isNotEmpty,
-          // errorText: _loginViewModel.formError.value.email,
-          event: () {},
+        Obx(
+          () => TextInputContainer(
+            controller: _emailController,
+            label: 'Email',
+            textHint: 'Nhập email',
+            requiredValue: true,
+            error: _loginViewModel.formError.value.email.isNotEmpty,
+            errorText: _loginViewModel.formError.value.email,
+            event: () {},
+          ),
         ),
         const SizedBox(height: 16),
-        TextInputContainer(
-          // controller: null,
-          label: 'Mật khẩu',
-          textHint: 'Nhập mật khẩu',
-          requiredValue: true,
-          isPassword: true,
-          // error: _loginViewModel.formError.value.email.isNotEmpty,
-          // errorText: _loginViewModel.formError.value.email,
-          event: () {},
-          icon: SvgPicture.asset(
-            // true
-            //     ? 'assets/icons/eye-off.svg'
-            //     : 'assets/icons/eye_slash_fill_icon.svg',
-            'assets/icons/eye-off.svg',
-            width: 16,
-            fit: BoxFit.cover,
-            colorFilter: const ColorFilter.mode(
-              Color(0xFFACB5BB),
-              BlendMode.srcIn,
+        Obx(
+            () => TextInputContainer(
+              controller: _passwordController,
+              label: 'Mật khẩu',
+              textHint: 'Nhập mật khẩu',
+              requiredValue: true,
+              isPassword: true,
+              error: _loginViewModel.formError.value.password.isNotEmpty,
+              errorText: _loginViewModel.formError.value.password,
+              event: () {},
+              icon: SvgPicture.asset(
+                // true
+                //     ? 'assets/icons/eye-off.svg'
+                //     : 'assets/icons/eye_slash_fill_icon.svg',
+                'assets/icons/eye-off.svg',
+                width: 16,
+                fit: BoxFit.cover,
+                colorFilter: const ColorFilter.mode(
+                  Color(0xFFACB5BB),
+                  BlendMode.srcIn,
+                ),
+              ),
             ),
-          ),
         ),
         const SizedBox(height: 16),
         Row(
@@ -147,7 +158,10 @@ class _LoginState extends State<Login> {
         ButtonPrimary(
             title: 'Đăng nhập',
             event: () {
-              Get.toNamed(Routes.home);
+              _loginViewModel.validate(
+                _emailController.text,
+                _passwordController.text,
+              );
             }
         )
       ],

@@ -471,7 +471,6 @@ class _CategoryFollowState extends State<CategoryFollow> with SingleTickerProvid
                 ],
               )
           )
-
         ],
       ),
     );

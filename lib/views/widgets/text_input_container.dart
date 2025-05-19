@@ -9,13 +9,13 @@ class TextInputContainer extends StatelessWidget {
   final String label;
   final String textHint;
   final bool requiredValue;
-  // final bool error;
-  // final String errorText;
+  final bool? error;
+  final String? errorText;
   final String textButton;
   final Widget? icon;
   final void Function() event;
   final bool isPassword;
-  // final TextEditingController controller;
+  final TextEditingController? controller;
   final FocusNode? focusNode;
   final bool readOnly;
   final Color borderColor;
@@ -29,13 +29,13 @@ class TextInputContainer extends StatelessWidget {
     required this.label,
     required this.textHint,
     required this.requiredValue,
-    // required this.error,
-    // this.errorText = '',
+    this.error,
+    this.errorText = '',
     this.textButton = '',
     this.icon,
     required this.event,
     this.isPassword = false,
-    // required this.controller,
+    this.controller,
     this.focusNode,
     this.readOnly = false,
     this.borderColor = ColorApp.borderColor,
@@ -91,7 +91,7 @@ class TextInputContainer extends StatelessWidget {
               Expanded(
                 child:
                 TextField(
-                  // controller: controller,
+                  controller: controller,
                   onTapOutside: (event) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
                   obscureText: isPassword,
@@ -153,20 +153,20 @@ class TextInputContainer extends StatelessWidget {
             ],
           ),
         ),
-        // const SizedBox(
-        //   height: 4,
-        // ),
-        // Visibility(
-        //   visible: errorText.isNotEmpty,
-        //   child: Text(
-        //     errorText,
-        //     style: TextStyle(
-        //       fontSize: 13,
-        //       fontWeight: FontWeight.w400,
-        //       color: error ? ColorApp.colorRed : ColorApp.textGrey,
-        //     ),
-        //   ),
-        // ),
+        const SizedBox(
+          height: 4,
+        ),
+        Visibility(
+          visible: errorText!.isNotEmpty,
+          child: Text(
+            errorText!,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              color: ColorApp.colorRed,
+            ),
+          ),
+        ),
       ],
     );
   }

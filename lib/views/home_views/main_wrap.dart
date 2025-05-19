@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:gfin/view_models/home_view_models/main_wrap_model.dart';
 import 'package:gfin/views/%20ranking_views/ranking_views.dart';
 import 'package:gfin/views/category_views/category_list_views.dart';
 import 'package:gfin/views/element/sidebar_filter.dart';

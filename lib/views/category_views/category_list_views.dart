@@ -47,6 +47,7 @@ class _CategoryListViewsState extends State<CategoryListViews>  with SingleTicke
                         ),
                       ),
                       SizedBox(height: 20),
+                      //Search
                       Row(
                         mainAxisSize: MainAxisSize.max,
                         children: [
@@ -129,6 +130,7 @@ class _CategoryListViewsState extends State<CategoryListViews>  with SingleTicke
                         ],
                       ),
                       SizedBox(height: 20),
+                      //Tab list
                       DefaultTabController(
                         length: 2,
                         child: Column(
@@ -177,10 +179,12 @@ class _CategoryListViewsState extends State<CategoryListViews>  with SingleTicke
                       SizedBox(height: 20),
                       Column(
                         children: [
+                          //tab Danh mục đã tạo
                           Visibility(
                             visible: _currentIndex == 0,
                             child: Column(
                               children: [
+                                //Khi chưa có danh mục
                                 Visibility(
                                   visible: false,
                                   child:
@@ -229,6 +233,7 @@ class _CategoryListViewsState extends State<CategoryListViews>  with SingleTicke
                                       )
                                     )
                                 ),
+                                //Khi có danh mục
                                 const Visibility(
                                   visible: true,
                                   child: CategoryCreatedList()
@@ -236,6 +241,7 @@ class _CategoryListViewsState extends State<CategoryListViews>  with SingleTicke
                               ],
                             ),
                           ),
+                          //tab Danh mục theo dõi
                           Visibility(
                             visible: _currentIndex == 1,
                             child: CategoryFollowList()

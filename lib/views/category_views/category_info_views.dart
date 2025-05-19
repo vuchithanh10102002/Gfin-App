@@ -181,6 +181,7 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  //avatar info
                   Container(
                     padding: EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -601,6 +602,7 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                     ),
                   ),
                   SizedBox(height: 16),
+                  //Thông kê view
                   Visibility(
                     visible: status == 4 ? true : false,
                     child: Container(
@@ -728,6 +730,7 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                       ),
                     )
                   ),
+                  //Cảnh báo view
                   Visibility(
                     visible: false,
                     child: Container(
@@ -791,6 +794,7 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                       ),
                     )
                   ),
+                  //Hiệu quả view
                   Container(
                     padding: EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -974,6 +978,7 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                     ),
                   ),
                   SizedBox(height: 16),
+                  //Danh sách mã
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -1150,6 +1155,7 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                       );
                     },
                   ),
+                  //Khi không có danh mục nào theo dõi
                   Visibility(
                     visible: false,
                     child: Column(
