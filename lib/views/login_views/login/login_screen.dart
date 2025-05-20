@@ -114,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               Visibility(
                 visible: _currentIndex == 1,
-                child: const Register(),
+                child: Register(),
               ),
             ],
           )

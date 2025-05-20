@@ -7,6 +7,7 @@ class FormDataError {
   String name;
   String email;
   String otp;
+  String phone;
   String password;
   String confirmPassword;
   String newPassword;
@@ -15,6 +16,7 @@ class FormDataError {
     this.name = '',
     this.email = '',
     this.otp = '',
+    this.phone = '',
     this.password = '',
     this.confirmPassword = '',
     this.newPassword = '',
@@ -29,7 +31,8 @@ class FormDataError {
         other.otp == otp &&
         other.password == password &&
         other.confirmPassword == confirmPassword &&
-        other.newPassword == newPassword;
+        other.newPassword == newPassword &&
+        other.phone == phone;
   }
 
   @override
@@ -39,7 +42,8 @@ class FormDataError {
     otp.hashCode ^
     password.hashCode ^
     confirmPassword.hashCode ^
-    newPassword.hashCode;
+    newPassword.hashCode ^
+    phone.hashCode;
   }
 
   FormDataError copyWith({
@@ -47,6 +51,7 @@ class FormDataError {
     String? email,
     String? otp,
     String? password,
+    String? phone,
     String? confirmPassword,
     String? newPassword
   }) {
@@ -56,7 +61,8 @@ class FormDataError {
       otp: otp ?? this.otp,
       password: password ?? this.password,
       confirmPassword: confirmPassword ?? this.confirmPassword,
-      newPassword: newPassword ?? this.newPassword
+      newPassword: newPassword ?? this.newPassword,
+      phone: phone ?? this.phone
     );
   }
 
@@ -68,6 +74,7 @@ class FormDataError {
       'password': password,
       'confirmPassword': confirmPassword,
       'newPassword': newPassword,
+      'phone': phone,
     };
   }
 
@@ -79,6 +86,7 @@ class FormDataError {
       password: map['password'] as String,
       confirmPassword: map['confirmPassword'] as String,
       newPassword: map['newPassword'] as String,
+      phone: map['phone'] as String,
     );
   }
 
@@ -89,6 +97,6 @@ class FormDataError {
 
   @override
   String toString() {
-    return 'FormDataError(name: $name, email: $email, otp: $otp, password: $password, confirmPassword: $confirmPassword, newPassword: $newPassword)';
+    return 'FormDataError(name: $name, email: $email, phone: $phone, otp: $otp, password: $password, confirmPassword: $confirmPassword, newPassword: $newPassword)';
   }
 }

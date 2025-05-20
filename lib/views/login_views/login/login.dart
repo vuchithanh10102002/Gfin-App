@@ -18,12 +18,7 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
-  bool rememberPass = false;
   final LoginController _loginViewModel = Get.put(LoginController());
-
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +61,7 @@ class _LoginState extends State<Login> {
         const SizedBox(height: 20),
         Obx(
           () => TextInputContainer(
-            controller: _emailController,
+            controller: _loginViewModel.emailController,
             label: 'Email',
             textHint: 'Nhập email',
             requiredValue: true,
@@ -78,14 +73,14 @@ class _LoginState extends State<Login> {
         const SizedBox(height: 16),
         Obx(
             () => TextInputContainer(
-              controller: _passwordController,
+              controller: _loginViewModel.passwordController,
               label: 'Mật khẩu',
               textHint: 'Nhập mật khẩu',
               requiredValue: true,
-              isPassword: true,
+              isPassword: !_loginViewModel.showPassword.value,
               error: _loginViewModel.formError.value.password.isNotEmpty,
               errorText: _loginViewModel.formError.value.password,
-              event: () {},
+              event: _loginViewModel.handleShowPassword,
               icon: SvgPicture.asset(
                 // true
                 //     ? 'assets/icons/eye-off.svg'
@@ -106,25 +101,23 @@ class _LoginState extends State<Login> {
           children: [
             Row(
               children: [
-                SizedBox(
-                  width: 30,
-                  height: 11,
-                  child: Checkbox(
-                    value: rememberPass,
-                    onChanged: (bool? value) {
-                      setState(() {
-                        rememberPass = value ?? false;
-                      });
-                    },
-                    side: const BorderSide(
-                        color: ColorApp.textGrey,
-                        width: 1.5
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
+                Obx(
+                    () => SizedBox(
+                      width: 30,
+                      height: 11,
+                      child: Checkbox(
+                        value: _loginViewModel.rememberMe.value,
+                        onChanged: _loginViewModel.toggleRememberMe,
+                        side: const BorderSide(
+                            color: ColorApp.textGrey,
+                            width: 1.5
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    )
                 ),
                 const SizedBox(width: 4),
                 const Text(
@@ -159,8 +152,8 @@ class _LoginState extends State<Login> {
             title: 'Đăng nhập',
             event: () {
               _loginViewModel.validate(
-                _emailController.text,
-                _passwordController.text,
+                _loginViewModel.emailController.text,
+                _loginViewModel.passwordController.text,
               );
             }
         )

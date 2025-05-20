@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/login_views_controller/register/regisController.dart';
+import 'package:get/get.dart';
 
 import 'package:gfin/views/widgets/button_login_with.dart';
 import 'package:gfin/views/widgets/button_primary.dart';
@@ -7,7 +9,16 @@ import '../../../utils/colorApp.dart';
 import '../../widgets/text_input_container.dart';
 
 class Register extends StatelessWidget {
-  const Register({super.key});
+  Register({super.key});
+
+  final Regiscontroller _registerController = Get.put(Regiscontroller());
+
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _codeController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -47,95 +58,112 @@ class Register extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
-        TextInputContainer(
-          // controller: null,
-          label: 'Họ và tên',
-          textHint: 'Nhập họ và tên',
-          requiredValue: true,
-          // error: _loginViewModel.formError.value.email.isNotEmpty,
-          // errorText: _loginViewModel.formError.value.email,
-          event: () {},
+        Obx(
+            () => TextInputContainer(
+              controller: _nameController,
+              label: 'Họ và tên',
+              textHint: 'Nhập họ và tên',
+              requiredValue: true,
+              error: _registerController.formError.value.name.isNotEmpty,
+              errorText: _registerController.formError.value.name,
+              event: () {},
+            )
+        ),
+        const SizedBox(height: 16),
+        Obx(
+            () => TextInputContainer(
+              controller: _emailController,
+              label: 'Email',
+              textHint: 'Nhập email',
+              requiredValue: true,
+              error: _registerController.formError.value.email.isNotEmpty,
+              errorText: _registerController.formError.value.email,
+              event: () {},
+            )
+        ),
+        const SizedBox(height: 16),
+        Obx(
+            () => TextInputContainer(
+              controller: _phoneController,
+              label: 'Số điện thoại',
+              textHint: 'Nhập số điện thoại',
+              requiredValue: false,
+              error: _registerController.formError.value.phone.isNotEmpty,
+              errorText: _registerController.formError.value.phone,
+              event: () {},
+            )
+        ),
+        const SizedBox(height: 16),
+        Obx(
+            () => TextInputContainer(
+              controller: _passwordController,
+              isPassword: !_registerController.showPassword.value,
+              label: 'Mật khẩu',
+              textHint: 'Nhập mật khẩu',
+              requiredValue: true,
+              error: _registerController.formError.value.password.isNotEmpty,
+              errorText: _registerController.formError.value.password,
+              event: _registerController.handleShowPassword,
+              icon: SvgPicture.asset(
+                // true
+                //     ? 'assets/icons/eye-off.svg'
+                //     : 'assets/icons/eye_slash_fill_icon.svg',
+                'assets/icons/eye-off.svg',
+                width: 16,
+                fit: BoxFit.cover,
+                colorFilter: const ColorFilter.mode(
+                  Color(0xFFACB5BB),
+                  BlendMode.srcIn,
+                ),
+              ),
+            )
+        ),
+        const SizedBox(height: 16),
+        Obx(
+            () => TextInputContainer(
+              controller: _confirmPasswordController,
+              isPassword: !_registerController.showConfirmPassword.value,
+              label: 'Nhập lại mật khẩu',
+              textHint: 'Nhập lại mật khẩu',
+              requiredValue: true,
+              error: _registerController.formError.value.confirmPassword.isNotEmpty,
+              errorText: _registerController.formError.value.confirmPassword,
+              event: _registerController.handleShowConfirmPassword,
+              icon: SvgPicture.asset(
+                // true
+                //     ? 'assets/icons/eye-off.svg'
+                //     : 'assets/icons/eye_slash_fill_icon.svg',
+                'assets/icons/eye-off.svg',
+                width: 16,
+                fit: BoxFit.cover,
+                colorFilter: const ColorFilter.mode(
+                  Color(0xFFACB5BB),
+                  BlendMode.srcIn,
+                ),
+              ),
+            )
         ),
         const SizedBox(height: 16),
         TextInputContainer(
-          // controller: null,
-          label: 'Email',
-          textHint: 'Nhập email',
-          requiredValue: true,
-          // error: _loginViewModel.formError.value.email.isNotEmpty,
-          // errorText: _loginViewModel.formError.value.email,
-          event: () {},
-        ),
-        const SizedBox(height: 16),
-        TextInputContainer(
-          // controller: null,
-          label: 'Số điện thoại',
-          textHint: 'Nhập số điện thoại',
-          requiredValue: false,
-          // error: _loginViewModel.formError.value.email.isNotEmpty,
-          // errorText: _loginViewModel.formError.value.email,
-          event: () {},
-        ),
-        const SizedBox(height: 16),
-        TextInputContainer(
-          // controller: null,
-          isPassword: true,
-          label: 'Mật khẩu',
-          textHint: 'Nhập mật khẩu',
-          requiredValue: true,
-          // error: _loginViewModel.formError.value.email.isNotEmpty,
-          // errorText: _loginViewModel.formError.value.email,
-          event: () {},
-          icon: SvgPicture.asset(
-            // true
-            //     ? 'assets/icons/eye-off.svg'
-            //     : 'assets/icons/eye_slash_fill_icon.svg',
-            'assets/icons/eye-off.svg',
-            width: 16,
-            fit: BoxFit.cover,
-            colorFilter: const ColorFilter.mode(
-              Color(0xFFACB5BB),
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        TextInputContainer(
-          // controller: null,
-          isPassword: true,
-          label: 'Nhập lại mật khẩu',
-          textHint: 'Nhập lại mật khẩu',
-          requiredValue: true,
-          // error: _loginViewModel.formError.value.email.isNotEmpty,
-          // errorText: _loginViewModel.formError.value.email,
-          event: () {},
-          icon: SvgPicture.asset(
-            // true
-            //     ? 'assets/icons/eye-off.svg'
-            //     : 'assets/icons/eye_slash_fill_icon.svg',
-            'assets/icons/eye-off.svg',
-            width: 16,
-            fit: BoxFit.cover,
-            colorFilter: const ColorFilter.mode(
-              Color(0xFFACB5BB),
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        TextInputContainer(
-          // controller: null,
+          controller: _codeController,
           label: 'Mã giới thiệu',
           textHint: 'Nhập mã giới thiệu',
           requiredValue: false,
-          // error: _loginViewModel.formError.value.email.isNotEmpty,
-          // errorText: _loginViewModel.formError.value.email,
           event: () {},
         ),
         const SizedBox(height: 20),
         ButtonPrimary(
             title: 'Đăng ký',
-            event: () {}
+            event: () {
+              _registerController.validate(
+                _nameController.text,
+                _emailController.text,
+                _phoneController.text,
+                _passwordController.text,
+                _confirmPasswordController.text,
+                _codeController.text
+              );
+            }
         )
       ],
     );

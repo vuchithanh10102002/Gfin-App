@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
 import 'package:pinput/pinput.dart';
+import 'package:get/get.dart';
 
 import '../../../utils/colorApp.dart';
 
@@ -15,6 +17,8 @@ class AccuracyOtpScreen extends StatefulWidget {
 
 class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
   bool checkSubmit = false;
+  String strPin = '';
+  final AccuracyOtpController _accuracyOtpController = Get.put(AccuracyOtpController());
 
 
   @override
@@ -38,7 +42,9 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
 
     return ScreenContainer(
       button_title: 'Xác thực', button_color: checkSubmit ? ColorApp.main : ColorApp.backgroundPurple,
-      event: () {},
+      event: () {
+        _accuracyOtpController.getAccuracyOtp(strPin);
+      },
       title: '',
         widget: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,12 +64,15 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
                   height: 1.42,
               ),
             ),
-            const Text('abc@gmail.com',
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.42,
-                color: ColorApp.main
-              ),
+            Obx(
+              () => Text(
+                _accuracyOtpController.email.value,
+                style: const TextStyle(
+                    fontSize: 14,
+                    height: 1.42,
+                    color: ColorApp.main
+                ),
+              )
             ),
             const SizedBox(height: 44),
             Center(
@@ -101,10 +110,7 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
                   setState(() {
                     checkSubmit = true;
                   });
-                  // accuracyOTPViewModel.handleShowIndicator(true);
-                  // Future.delayed(const Duration(seconds: 2), () {
-                  //   Get.toNamed(Routes.newPassword);
-                  // });
+                  strPin = pin;
                 },
                 onChanged: (value) {
                   setState(() {

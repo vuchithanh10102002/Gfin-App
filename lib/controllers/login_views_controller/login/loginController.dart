@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 import 'package:gfin/models/login/form_data.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/routes.dart';
 import '../../../models/login/login_data.dart';
@@ -26,6 +28,50 @@ class LoginController extends GetxController {
   final AccessServerRepository _accessServerRepository = AccessServerRepository();
 
   final AppDataController _appDataController = Get.find<AppDataController>();
+
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  var rememberMe = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadSavedCredentials();
+  }
+
+  Future<void> loadSavedCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    rememberMe.value = prefs.getBool('remember_me') ?? false;
+
+
+    if (rememberMe.value) {
+      emailController.text = prefs.getString('email') ?? '';
+      passwordController.text = prefs.getString('password') ?? '';
+    }
+  }
+
+  Future<void> saveCredentials(email, password) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (rememberMe.value) {
+      await prefs.setBool('remember_me', true);
+      await prefs.setString('email', email);
+      await prefs.setString('password', password);
+    } else {
+      await prefs.setBool('remember_me', false);
+      await prefs.remove('email');
+      await prefs.remove('password');
+    }
+  }
+
+  void toggleRememberMe(bool? value) {
+    rememberMe.value = value ?? false;
+  }
+
+  void disposeControllers() {
+    emailController.dispose();
+    passwordController.dispose();
+  }
 
   void setTokenLogin(ApiResponse<Map<String, dynamic>> res) {
     tokenLoginRes.value = res;
@@ -70,6 +116,8 @@ class LoginController extends GetxController {
       query: 'login_acc',
       data: loginData.toJson(),
     );
+
+    await saveCredentials(loginData.email, loginData.password);
 
     if(loginData.email == 'a@gmail.com' && loginData.password == '1@Abbbb') {
       Get.offAllNamed(Routes.home);
