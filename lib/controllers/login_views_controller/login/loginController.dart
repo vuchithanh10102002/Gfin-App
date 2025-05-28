@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/routes.dart';
+import '../../../database/table/token_table.dart';
 import '../../../models/login/login_data.dart';
 import '../../../models/login/request_data.dart';
 import '../../../models/table/token.dart';
@@ -32,6 +33,8 @@ class LoginController extends GetxController {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   var rememberMe = false.obs;
+  var email = '';
+  var password = '';
 
   @override
   void onInit() {
@@ -86,13 +89,20 @@ class LoginController extends GetxController {
       User user = User.fromMap(data['user_info']);
       user.is_login = 1;
 
+      Token? value = await TokensTable.getToken();
+
+      if (value == null || value.app_id.isEmpty) {
+        throw Exception('Lỗi không có App id.');
+      }
+
       Token token = Token(
+        app_id: value.app_id,
         login_token: data['token'],
         user_id: user.id,
         is_login: 1,
       );
 
-      // await TokensTable.update(token: token);
+      await TokensTable.update(token: token);
 
       _userController.setUserRes(ApiResponse.completed(user));
       await _appDataController.handleGetAppData();
@@ -100,6 +110,16 @@ class LoginController extends GetxController {
 
       _userController.setLogin(true);
 
+
+      await saveCredentials(email, password);
+
+      Get.snackbar(
+        'Thông báo',
+        'Đăng nhập thành công.',
+        icon: const Icon(Icons.check, color: Colors.green),
+        colorText: Colors.white,
+        backgroundColor: const Color(0xFF312E2E),
+      );
       // Tới màn hình Home
       Get.offAllNamed(Routes.home);
 
@@ -113,17 +133,17 @@ class LoginController extends GetxController {
 
   Future<void> _handleLogin(LoginData loginData) async {
     RequestData resquestData = RequestData(
-      query: 'login_acc',
+      query: 'login',
       data: loginData.toJson(),
     );
+    // if(loginData.email == 'a@gmail.com' && loginData.password == '1@Abbbb') {
+    //   Get.offAllNamed(Routes.home);
+    //
+    //   return;
+    // }
 
-    await saveCredentials(loginData.email, loginData.password);
-
-    if(loginData.email == 'a@gmail.com' && loginData.password == '1@Abbbb') {
-      Get.offAllNamed(Routes.home);
-
-      return;
-    }
+    email = loginData.email;
+    password = loginData.password;
 
     await _fetchTokenLogin(resquestData);
   }
@@ -163,4 +183,6 @@ class LoginController extends GetxController {
       _handleLogin(loginData);
     }
   }
+
+
 }

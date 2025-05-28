@@ -11,10 +11,9 @@ class AppIdRepository implements BaseRepository {
   @override
   getData(data) async {
     try {
-      // dynamic response = await apiService.getResponse(
-      //   ApiEndPoints.getAppId(),
-      // );
-      dynamic response = '';
+      dynamic response = await apiService.getAppId(
+        ApiEndPoints.getAppId(),
+      );
       if (response is List) {
         // List<DataMessage> jsonData =
         //     response.map((item) => DataMessage.fromJson(item)).toList();

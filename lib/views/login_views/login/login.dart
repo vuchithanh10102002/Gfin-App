@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gfin/controllers/login_views_controller/login/loginController.dart';
+import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
 
 import 'package:gfin/views/widgets/button_login_with.dart';
 import 'package:gfin/views/widgets/button_primary.dart';
+import 'package:gfin/views/widgets/show_dialog_error.dart';
 import '../../../app/routes.dart';
 import '../../../utils/colorApp.dart';
+import '../../../utils/validate.dart';
 import '../../widgets/text_input_container.dart';
 
 
@@ -18,7 +21,8 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
-  final LoginController _loginViewModel = Get.put(LoginController());
+  final LoginController _loginController = Get.put(LoginController());
+  final AccuracyOtpController _accuracyOtpController = Get.put(AccuracyOtpController());
 
   @override
   Widget build(BuildContext context) {
@@ -61,26 +65,26 @@ class _LoginState extends State<Login> {
         const SizedBox(height: 20),
         Obx(
           () => TextInputContainer(
-            controller: _loginViewModel.emailController,
+            controller: _loginController.emailController,
             label: 'Email',
             textHint: 'Nhập email',
             requiredValue: true,
-            error: _loginViewModel.formError.value.email.isNotEmpty,
-            errorText: _loginViewModel.formError.value.email,
+            error: _loginController.formError.value.email.isNotEmpty,
+            errorText: _loginController.formError.value.email,
             event: () {},
           ),
         ),
         const SizedBox(height: 16),
         Obx(
             () => TextInputContainer(
-              controller: _loginViewModel.passwordController,
+              controller: _loginController.passwordController,
               label: 'Mật khẩu',
               textHint: 'Nhập mật khẩu',
               requiredValue: true,
-              isPassword: !_loginViewModel.showPassword.value,
-              error: _loginViewModel.formError.value.password.isNotEmpty,
-              errorText: _loginViewModel.formError.value.password,
-              event: _loginViewModel.handleShowPassword,
+              isPassword: !_loginController.showPassword.value,
+              error: _loginController.formError.value.password.isNotEmpty,
+              errorText: _loginController.formError.value.password,
+              event: _loginController.handleShowPassword,
               icon: SvgPicture.asset(
                 // true
                 //     ? 'assets/icons/eye-off.svg'
@@ -106,8 +110,8 @@ class _LoginState extends State<Login> {
                       width: 30,
                       height: 11,
                       child: Checkbox(
-                        value: _loginViewModel.rememberMe.value,
-                        onChanged: _loginViewModel.toggleRememberMe,
+                        value: _loginController.rememberMe.value,
+                        onChanged: _loginController.toggleRememberMe,
                         side: const BorderSide(
                             color: ColorApp.textGrey,
                             width: 1.5
@@ -133,7 +137,15 @@ class _LoginState extends State<Login> {
             ),
             GestureDetector(
               onTap: () {
-                Get.toNamed(Routes.accuracyOTP);
+                if(_loginController.emailController.text.isEmpty) {
+                  showDialogError(error: 'Vui lòng nhập email!');
+                } else if (!Validate.validateEmail(_loginController.emailController.text)) {
+                  showDialogError(error: 'Vui lòng nhập đúng định dạng email.');
+                } else {
+                  _accuracyOtpController.getAccuracyOtpChangePass(_loginController.emailController.text);
+                  _accuracyOtpController.checkResetPass.value = true;
+                  Get.toNamed(Routes.accuracyOTP);
+                }
               },
               child: const Text(
                 'Quên mật khẩu ?',
@@ -151,9 +163,9 @@ class _LoginState extends State<Login> {
         ButtonPrimary(
             title: 'Đăng nhập',
             event: () {
-              _loginViewModel.validate(
-                _loginViewModel.emailController.text,
-                _loginViewModel.passwordController.text,
+              _loginController.validate(
+                _loginController.emailController.text,
+                _loginController.passwordController.text,
               );
             }
         )

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:get/get.dart';
 
+import '../../database/table/token_table.dart';
 import '../../models/login/request_data.dart';
 import '../../services/repository/access_server_repository.dart';
 import '../../services/response/api_response.dart';

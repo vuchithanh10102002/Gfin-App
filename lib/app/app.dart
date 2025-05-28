@@ -26,7 +26,7 @@ class App extends StatelessWidget {
       unknownRoute: GetPage(
           name: '/notfound',
           page: () => SplashScreen()), // Neu khong tim thay tuyen duong nao hop le no se chay vao day
-      initialRoute: Routes.login,
+      initialRoute: Routes.splashScreen,
       getPages: Routes.routes,
       debugShowCheckedModeBanner: false,
     );

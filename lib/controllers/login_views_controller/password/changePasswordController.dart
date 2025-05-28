@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
 
 import '../../../app/routes.dart';
 import '../../../models/login/form_data.dart';
@@ -17,6 +19,7 @@ class ChangePasswordController extends GetxController {
   final RxBool showConfirmPassword = false.obs;
 
   final AccessServerRepository _accessServerRepository = AccessServerRepository();
+  final AccuracyOtpController _accuracyOtpController = Get.find<AccuracyOtpController>();
 
   final Rx<ApiResponse<bool>> changePasswordRes =
       ApiResponse<bool>.completed(null).obs;
@@ -38,13 +41,13 @@ class ChangePasswordController extends GetxController {
       await _accessServerRepository.postData(req.toMap());
 
       setChangePassRes(ApiResponse.completed(true));
-      // Get.snackbar(
-      //   'Thông báo',
-      //   'Cập nhập thành công.',
-      //   icon: const Icon(Icons.check, color: Colors.green),
-      //   colorText: Colors.white,
-      //   // backgroundColor: const Color(0xFF312E2E),
-      // );
+      Get.snackbar(
+        'Thông báo',
+        'Cập nhập thành công.',
+        icon: const Icon(Icons.check, color: Colors.green),
+        colorText: Colors.white,
+        backgroundColor: const Color(0xFF312E2E),
+      );
 
       Get.offAllNamed(Routes.login);
     } catch (e, s) {
@@ -54,16 +57,14 @@ class ChangePasswordController extends GetxController {
   }
 
   Future<void> _handleChangePassword(String password) async {
-    Map data = {
-      password: password
-    };
 
     RequestData resquestData = RequestData(
-      query: '',
-      data: json.encode(data),
+      query: 'user_forgot_change_pass',
+      data: json.encode({
+        'password': password,
+        'token': _accuracyOtpController.tokenChangePass.value
+      }),
     );
-
-
 
     await _fetchChangePassword(resquestData);
   }

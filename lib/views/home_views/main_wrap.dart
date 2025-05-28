@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:gfin/controllers/home_controllers/home_controller.dart';
 import 'package:gfin/views/%20ranking_views/ranking_views.dart';
 import 'package:gfin/views/category_views/category_list_views.dart';
 import 'package:gfin/views/element/sidebar_filter.dart';
@@ -19,6 +20,7 @@ class MainWrap extends StatefulWidget {
 }
 
 class _MainWrapState extends State<MainWrap> {
+  HomeController homeController = Get.put(HomeController());
   PageController pageController = PageController(initialPage: 0);
   int _currentPage = 0;
 
@@ -202,6 +204,7 @@ class _MainWrapState extends State<MainWrap> {
                             icon: 'logout',
                             title: 'Đăng xuất',
                             page: '',
+                            isLogin: true,
                             color: ColorApp.colorRed
                         ),
                       ],
@@ -383,105 +386,114 @@ class _MainWrapState extends State<MainWrap> {
       ),
     );
   }
-}
 
-
-
-Widget _menuBarItem({
+  Widget _menuBarItem({
     required icon,
     required page,
     required title,
     Color color = ColorApp.textPrimary,
     bool isCccd = false,
     bool isLang = false,
+    bool isLogin = false,
+
   }) {
 
-  return ElevatedButton(
-    style: ElevatedButton.styleFrom(
-      backgroundColor: Colors.white,
-      padding: EdgeInsets.zero, side: BorderSide.none,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(0), // bo góc
-      ),
-    ).copyWith(
-      shadowColor: WidgetStateProperty.all(Colors.transparent),
-    ),
-    onPressed: () {
-      Get.toNamed(page);
-    },
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
-          children: [
-            SvgPicture.asset(
-              'assets/icons/${icon}.svg',
-            ),
-            const SizedBox(width: 12),
-            Text(title,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                letterSpacing: -0.28,
-                color: color
-              ),
-            )
-          ],
+    return ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.white,
+          padding: EdgeInsets.zero, side: BorderSide.none,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(0), // bo góc
+          ),
+        ).copyWith(
+          shadowColor: WidgetStateProperty.all(Colors.transparent),
         ),
-        isCccd ? Container(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                Color(0xFF7DC4FA),
-                Color(0xFF567DF6),
-                Color(0xFF7F56EF),
-              ],
-              stops: [0.0, 0.485, 1.0],
-            ),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Row(
-            children: [
-              SvgPicture.asset(
-                'assets/icons/verify.svg',
-              ),
-              const SizedBox(width: 4),
-              const Text('Đã xác minh',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                  letterSpacing: -0.2,
-                  height: 1.66
-                ),
-              )
-            ],
-          ),
-        ) : SizedBox(),
-        isLang ? Row(
+        onPressed: () {
+          if(isLogin) {
+            print('handle logout');
+            homeController.handleLogout();
+          } else {
+            Get.toNamed(page);
+          }
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(100),
-              ),
-              child: Image.asset(
-                'assets/images/vietnam.png',
-                fit: BoxFit.contain,
-              ),
+            Row(
+              children: [
+                SvgPicture.asset(
+                  'assets/icons/${icon}.svg',
+                ),
+                const SizedBox(width: 12),
+                Text(title,
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: -0.28,
+                      color: color
+                  ),
+                )
+              ],
             ),
-            const SizedBox(width: 8),
-            SvgPicture.asset(
-              'assets/icons/arrow-next.svg',
-            )
+            isCccd ? Container(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Color(0xFF7DC4FA),
+                    Color(0xFF567DF6),
+                    Color(0xFF7F56EF),
+                  ],
+                  stops: [0.0, 0.485, 1.0],
+                ),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Row(
+                children: [
+                  SvgPicture.asset(
+                    'assets/icons/verify.svg',
+                  ),
+                  const SizedBox(width: 4),
+                  const Text('Đã xác minh',
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        letterSpacing: -0.2,
+                        height: 1.66
+                    ),
+                  )
+                ],
+              ),
+            ) : SizedBox(),
+            isLang ? Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  child: Image.asset(
+                    'assets/images/vietnam.png',
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SvgPicture.asset(
+                  'assets/icons/arrow-next.svg',
+                )
+              ],
+            ) : SizedBox()
           ],
-        ) : SizedBox()
-      ],
-    )
-  );
+        )
+    );
+  }
 }
+
+
+
+

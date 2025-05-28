@@ -39,11 +39,19 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
       ),
     );
 
+    print(_accuracyOtpController.showIndicator.value);
+
 
     return ScreenContainer(
       button_title: 'Xác thực', button_color: checkSubmit ? ColorApp.main : ColorApp.backgroundPurple,
       event: () {
-        _accuracyOtpController.getAccuracyOtp(strPin);
+        if(_accuracyOtpController.checkRegister.value) {
+          _accuracyOtpController.setAccuracyOtp(strPin);
+        }
+
+        if(_accuracyOtpController.checkResetPass.value) {
+          _accuracyOtpController.setAccuracyOtpChangePass(strPin);
+        }
       },
       title: '',
         widget: Column(
@@ -73,6 +81,20 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
                     color: ColorApp.main
                 ),
               )
+            ),
+            SizedBox(height: 16),
+            Center(
+              child: Obx(
+                    () => Text(
+                  '0${_accuracyOtpController.minutes.value} : ${_accuracyOtpController.seconds.value.toString().length == 1 ? ("0${_accuracyOtpController.seconds.value}") : _accuracyOtpController.seconds.value}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: ColorApp.main,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 44),
             Center(
@@ -110,43 +132,52 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
                   setState(() {
                     checkSubmit = true;
                   });
+                  _accuracyOtpController.showIndicator(true);
                   strPin = pin;
                 },
                 onChanged: (value) {
                   setState(() {
+                    _accuracyOtpController.showIndicator(false);
                     checkSubmit = false;
                   });
                 },
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text(
-                  'Bạn không nhận được mã?',
-                  style: TextStyle(
-                    fontSize: 14,
-                    height: 1.42
-                  ),
-                ),
-                const SizedBox(width: 4),
-                TextButton(
-                  onPressed: () {},
-                  style: TextButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(0, 0),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: const Text('Gửi lại',
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.42,
-                      color: ColorApp.main
-                    )
+            Obx(
+              () => Visibility(
+                  visible: _accuracyOtpController.showIndicator.value,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'Bạn không nhận được mã?',
+                        style: TextStyle(
+                            fontSize: 14,
+                            height: 1.42
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      TextButton(
+                          onPressed: () {
+                            _accuracyOtpController.getAccuracyOtp(_accuracyOtpController.userId.value);
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(0, 0),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text('Gửi lại',
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  height: 1.42,
+                                  color: ColorApp.main
+                              )
+                          )
+                      )
+                    ],
                   )
-                )
-              ],
+              ),
             )
           ],
         )

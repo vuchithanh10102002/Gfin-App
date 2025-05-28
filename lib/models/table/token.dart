@@ -2,11 +2,13 @@
 import 'dart:convert';
 
 class Token {
+  final String app_id;
   final String login_token;
   final int user_id;
   int? is_login;
 
   Token({
+    required this.app_id,
     this.login_token = '',
     this.user_id = 0,
     this.is_login,
@@ -19,6 +21,7 @@ class Token {
     int? is_login,
   }) {
     return Token(
+      app_id: app_id ?? this.app_id,
       login_token: login_token ?? this.login_token,
       user_id: user_id ?? this.user_id,
       is_login: is_login ?? this.is_login,
@@ -27,6 +30,7 @@ class Token {
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
+      'app_id': app_id,
       'login_token': login_token,
       'user_id': user_id,
       'is_login': is_login,
@@ -35,6 +39,7 @@ class Token {
 
   factory Token.fromMap(Map<String, dynamic> map) {
     return Token(
+      app_id: map['app_id'] as String,
       login_token: map['login_token'] as String,
       user_id: map['user_id'] as int,
       is_login: map['is_login'] != null ? map['is_login'] as int : null,
@@ -48,21 +53,23 @@ class Token {
 
   @override
   String toString() {
-    return 'Token(login_token: $login_token, user_id: $user_id, is_login: $is_login)';
+    return 'Token(app_id: $app_id, login_token: $login_token, user_id: $user_id, is_login: $is_login)';
   }
 
   @override
   bool operator ==(covariant Token other) {
     if (identical(this, other)) return true;
 
-    return other.login_token == login_token &&
+    return other.app_id == app_id &&
+        other.login_token == login_token &&
         other.user_id == user_id &&
         other.is_login == is_login;
   }
 
   @override
   int get hashCode {
-    return login_token.hashCode ^
+    return app_id.hashCode ^
+    login_token.hashCode ^
     user_id.hashCode ^
     is_login.hashCode;
   }

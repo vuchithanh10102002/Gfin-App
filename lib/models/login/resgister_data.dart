@@ -2,52 +2,52 @@ import 'dart:convert';
 
 class RegisterData {
   final String fullname;
-  final String username;
+  final String email;
   final String password;
   final String phone;
-  final String code;
+  final String invite_code;
 
   RegisterData({
     required this.fullname,
-    required this.username,
+    required this.email,
     required this.password,
     required this.phone,
-    this.code = '',
+    this.invite_code = '',
   });
 
   RegisterData copyWith({
     String? fullname,
-    String? username,
+    String? email,
     String? password,
     String? phone,
-    String? code,
+    String? invite_code,
   }) {
     return RegisterData(
       fullname: fullname ?? this.fullname,
-      username: username ?? this.username,
+      email: email ?? this.email,
       password: password ?? this.password,
       phone: phone ?? this.phone,
-      code: code ?? this.code
+      invite_code: invite_code ?? this.invite_code
     );
   }
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'fullname': fullname,
-      'username': username,
+      'email': email,
       'password': password,
       'phone': phone,
-      'code': code
+      'invite_code': invite_code
     };
   }
 
   factory RegisterData.fromMap(Map<String, dynamic> map) {
     return RegisterData(
       fullname: map['fullname'] as String,
-      username: map['username'] as String,
+      email: map['email'] as String,
       password: map['password'] as String,
       phone: map['phone'] as String,
-      code: map['code'] as String
+      invite_code: map['invite_code'] as String
     );
   }
 
@@ -58,7 +58,7 @@ class RegisterData {
 
   @override
   String toString() {
-    return 'RegisterData(fullname: $fullname, username: $username, password: $password, phone: $phone, code: $code)';
+    return 'RegisterData(fullname: $fullname, email: $email, password: $password, phone: $phone, invite_code: $invite_code)';
   }
 
   @override
@@ -66,18 +66,18 @@ class RegisterData {
     if (identical(this, other)) return true;
 
     return other.fullname == fullname &&
-        other.username == username &&
+        other.email == email &&
         other.password == password &&
         other.phone == phone &&
-        other.code == code;
+        other.invite_code == invite_code;
   }
 
   @override
   int get hashCode {
     return fullname.hashCode ^
-    username.hashCode ^
+    email.hashCode ^
     password.hashCode ^
     phone.hashCode ^
-    code.hashCode;
+    invite_code.hashCode;
   }
 }

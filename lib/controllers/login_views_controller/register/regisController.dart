@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
+import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
 
 import '../../../app/routes.dart';
+import '../../../database/table/token_table.dart';
 import '../../../models/login/form_data.dart';
 import '../../../models/login/request_data.dart';
 import '../../../models/login/resgister_data.dart';
@@ -17,6 +19,7 @@ import '../../app_controllers/user_controller.dart';
 class Regiscontroller extends GetxController {
   final UserController _userController = Get.find<UserController>();
   final AppDataController _appDataController = Get.find<AppDataController>();
+  final AccuracyOtpController _accuracyOtpController = Get.put(AccuracyOtpController(), permanent: true);
 
   final AccessServerRepository _accessServerRepository = AccessServerRepository();
 
@@ -27,6 +30,7 @@ class Regiscontroller extends GetxController {
 
   final RxBool showPassword = false.obs;
   final RxBool showConfirmPassword = false.obs;
+  
 
   void handleShowPassword() {
     showPassword.value = !showPassword.value;
@@ -43,32 +47,28 @@ class Regiscontroller extends GetxController {
   Future<void> _fetchTokenRegister(RequestData req) async {
     setTokenRegister(ApiResponse.loading());
     try {
+      print(req);
       final Map<String, dynamic> data = await _accessServerRepository.postData(req.toMap());
 
-      // Token? value = await TokensTable.getToken();
+      Token? value = await TokensTable.getToken();
 
-      // if (value == null || value.app_id.isEmpty) {
-      //   throw Exception('Lỗi không có App id.');
-      // }
+      if (value == null || value.app_id.isEmpty) {
+        throw Exception('Lỗi không có App id.');
+      }
 
-      User user = User.fromMap(data['user_info']);
-      user.is_login = 1;
+      // String user_id = data['user_id'];
 
-      Token token = Token(
-        login_token: data['token'],
-        user_id: user.id,
-        is_login: 1,
-      );
+      // _userController.setUserRes(ApiResponse.completed(user_id));
+      // await _appDataController.handleGetAppData();
 
-      // await TokensTable.update(token: token);
-      _userController.setUserRes(ApiResponse.completed(user));
-      await _appDataController.handleGetAppData();
+
+      await _accuracyOtpController.getAccuracyOtp(data['user_id']);
+      _accuracyOtpController.checkRegister.value = true;
 
       setTokenRegister(ApiResponse.completed(data));
 
-      _userController.setLogin(true);
 
-      Get.offAllNamed(Routes.home);
+      Get.toNamed(Routes.accuracyOTP);
     } catch (e, s) {
       s.printError();
       formError.value.email = Helper.errorMessage(e.toString());
@@ -79,7 +79,7 @@ class Regiscontroller extends GetxController {
 
   Future<void> _handleRegister(RegisterData registerData) async {
     RequestData resquestData = RequestData(
-      query: 'register_acc',
+      query: 'register',
       data: registerData.toJson(),
     );
 
@@ -92,7 +92,7 @@ class Regiscontroller extends GetxController {
       String phone,
       String password,
       String confirmPassword,
-      String code,
+      String invite_code,
   ) {
     if (name.isEmpty) {
       formError.value.name = 'Vui lòng nhập họ và tên.';
@@ -142,11 +142,14 @@ class Regiscontroller extends GetxController {
     if (formError.value == FormDataError()) {
       RegisterData registerData = RegisterData(
         fullname: name,
-        username: email,
+        email: email,
         password: password,
-        code: code,
+        invite_code: invite_code,
         phone: phone,
       );
+
+      _accuracyOtpController.email.value = email;
+
       _handleRegister(registerData);
     }
   }

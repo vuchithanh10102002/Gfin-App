@@ -6,8 +6,7 @@ class User {
   String email;
   String phone;
   int level;
-  int type;
-  int status;
+  String type;
   String fullname;
   String? nickname;
   String? avatar;
@@ -17,11 +16,10 @@ class User {
   String? introduction;
   String? id_card_image_front;
   String? id_card_image_back;
-  String? id_card_confirmed;
   int g_points;
   int total_followers;
   int total_followed;
-  int avg_profit_loss;
+  String avg_profit_loss;
   int? is_login;
 
 
@@ -31,7 +29,6 @@ class User {
     required this.phone,
     required this.level,
     required this.type,
-    required this.status,
     required this.fullname,
     this.nickname,
     this.avatar,
@@ -41,7 +38,6 @@ class User {
     this.introduction,
     this.id_card_image_front,
     this.id_card_image_back,
-    this.id_card_confirmed,
     required this.g_points,
     required this.total_followers,
     required this.total_followed,
@@ -54,7 +50,7 @@ class User {
     String? email,
     String? phone,
     int? level,
-    int? type,
+    String? type,
     int? status,
     String? fullname,
     String? nickname,
@@ -65,11 +61,10 @@ class User {
     String? introduction,
     String? id_card_image_front,
     String? id_card_image_back,
-    String? id_card_confirmed,
     int? g_points,
     int? total_followers,
     int? total_followed,
-    int? avg_profit_loss,
+    String? avg_profit_loss,
   }) {
     return User(
       id: id ?? this.id,
@@ -77,7 +72,6 @@ class User {
       phone: phone ?? this.phone,
       level: level ?? this.level,
       type: type ?? this.type,
-      status: status ?? this.status,
       fullname: fullname ?? this.fullname,
       nickname: nickname ?? this.nickname,
       avatar: avatar ?? this.avatar,
@@ -87,7 +81,6 @@ class User {
       introduction: introduction ?? this.introduction,
       id_card_image_front: id_card_image_front ?? this.id_card_image_front,
       id_card_image_back: id_card_image_back ?? this.id_card_image_back,
-      id_card_confirmed: id_card_confirmed ?? this.id_card_confirmed,
       g_points: g_points ?? this.g_points,
       total_followers: total_followers ?? this.total_followers,
       total_followed: total_followed ?? this.total_followed,
@@ -103,7 +96,6 @@ class User {
       'phone': phone,
       'level': level,
       'type': type,
-      'status': status,
       'fullname': fullname,
       'nickname': nickname,
       'avatar': avatar,
@@ -113,7 +105,6 @@ class User {
       'introduction': introduction,
       'id_card_image_front': id_card_image_front,
       'id_card_image_back': id_card_image_back,
-      'id_card_confirmed': id_card_confirmed,
       'g_points': g_points,
       'total_followers': total_followers,
       'total_followed': total_followed,
@@ -128,8 +119,7 @@ class User {
       email: map['email'] as String,
       phone: map['phone'] as String,
       level: map['level'] as int,
-      type: map['type'] as int,
-      status: map['status'] as int,
+      type: map['type'] as String,
       fullname: map['fullname'] as String,
       nickname: map['nickname'] as String?,
       avatar: map['avatar'] as String?,
@@ -139,11 +129,10 @@ class User {
       introduction: map['introduction'] as String?,
       id_card_image_front: map['id_card_image_front'] as String?,
       id_card_image_back: map['id_card_image_back'] as String?,
-      id_card_confirmed: map['id_card_confirmed'] as String?,
       g_points: map['g_points'] as int,
       total_followers: map['total_followers'] as int,
       total_followed: map['total_followed'] as int,
-      avg_profit_loss: map['avg_profit_loss'] as int,
+      avg_profit_loss: map['avg_profit_loss'] as String,
       is_login: map['is_login'] as int?,
     );
   }
@@ -155,7 +144,7 @@ class User {
 
   @override
   String toString() {
-    return 'User(id: $id, email: $email, phone: $phone, level: $level, type: $type, status: $status, fullname: $fullname, nickname: $nickname, avatar: $avatar, investment_experience: $investment_experience, education_level: $education_level, archievement: $archievement, introduction: $introduction, id_card_image_front: $id_card_image_front, id_card_image_back: $id_card_image_back, id_card_confirmed: $id_card_confirmed, g_points: $g_points, total_followers: $total_followers, total_followed: $total_followed, avg_profit_loss: $avg_profit_loss, is_login: $is_login)';
+    return 'User(id: $id, email: $email, phone: $phone, level: $level, type: $type, fullname: $fullname, nickname: $nickname, avatar: $avatar, investment_experience: $investment_experience, education_level: $education_level, archievement: $archievement, introduction: $introduction, id_card_image_front: $id_card_image_front, id_card_image_back: $id_card_image_back, g_points: $g_points, total_followers: $total_followers, total_followed: $total_followed, avg_profit_loss: $avg_profit_loss, is_login: $is_login)';
   }
 
   @override
@@ -167,7 +156,6 @@ class User {
         other.phone == phone &&
         other.level == level &&
         other.type == type &&
-        other.status == status &&
         other.fullname == fullname &&
         other.nickname == nickname &&
         other.avatar == avatar &&
@@ -177,7 +165,6 @@ class User {
         other.introduction == introduction &&
         other.id_card_image_front == id_card_image_front &&
         other.id_card_image_back == id_card_image_back &&
-        other.id_card_confirmed == id_card_confirmed &&
         other.g_points == g_points &&
         other.total_followers == total_followers &&
         other.total_followed == total_followed &&
@@ -192,7 +179,6 @@ class User {
     phone.hashCode ^
     level.hashCode ^
     type.hashCode ^
-    status.hashCode ^
     fullname.hashCode ^
     nickname.hashCode ^
     avatar.hashCode ^
@@ -202,7 +188,6 @@ class User {
     introduction.hashCode ^
     id_card_image_front.hashCode ^
     id_card_image_back.hashCode ^
-    id_card_confirmed.hashCode ^
     g_points.hashCode ^
     total_followers.hashCode ^
     total_followed.hashCode ^

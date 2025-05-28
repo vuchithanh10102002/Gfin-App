@@ -3,7 +3,11 @@ import '../../configs/configs.dart';
 class ApiEndPoints {
 
   static String accessServer() {
-    return '${Configs.domain}${Configs.server}';
+    return '${Configs.baseUrl}${Configs.server}';
+  }
+
+  static String getAppId() {
+    return '${Configs.getAppId}';
   }
 
 }

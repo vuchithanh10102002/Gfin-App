@@ -15,6 +15,27 @@ final Map<String, String> baseHeader = {
 };
 
 class ApiService extends BaseApiService {
+  Future getAppId(String url) async {
+    dynamic responseJson;
+    // print(url);
+    try {
+      final response = await http
+          .get(
+        Uri.parse(url),
+        // headers: baseHeader,
+      )
+          .timeout(
+        const Duration(seconds: 10),
+      );
+      responseJson = returnResponse(response);
+    } on SocketException {
+      throw FetchDataException('No Internet Connection');
+    } on RequestTimeOut {
+      throw RequestTimeOut('Request Timeout');
+    }
+    return responseJson;
+  }
+
   @override
   Future getResponse(String url) async {
     dynamic responseJson;
@@ -47,7 +68,10 @@ class ApiService extends BaseApiService {
         // body: json.encode(jsonBody),
         body: jsonBody,
       );
+
+      print(Uri.parse(url));
       responseJson = returnResponse(response);
+      print(responseJson);
     } on SocketException {
       throw FetchDataException('No Internet Connection');
     } on RequestTimeOut {
@@ -89,6 +113,7 @@ class ApiService extends BaseApiService {
   }
 
   dynamic returnResponse(http.Response response) {
+    print(response.body);
     switch (response.statusCode) {
       case 200:
         dynamic responseJson = jsonDecode(response.body);
