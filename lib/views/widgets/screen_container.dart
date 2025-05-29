@@ -139,7 +139,7 @@ class ScreenContainer extends StatelessWidget {
               right: 15,
               left: 15,
               child: Container(
-                color: Colors.white,
+                color: Colors.transparent,
                 padding: const EdgeInsets.fromLTRB(15, 0, 15, 29),
                 child: ButtonPrimary(
                     title: button_title ?? '',

@@ -47,7 +47,6 @@ class Regiscontroller extends GetxController {
   Future<void> _fetchTokenRegister(RequestData req) async {
     setTokenRegister(ApiResponse.loading());
     try {
-      print(req);
       final Map<String, dynamic> data = await _accessServerRepository.postData(req.toMap());
 
       Token? value = await TokensTable.getToken();
@@ -110,8 +109,6 @@ class Regiscontroller extends GetxController {
 
     if (phone.isEmpty) {
       formError.value.phone = 'Vui lòng nhập số điện thoại.';
-    } else if (email.isEmail) {
-      formError.value.phone = '';
     } else if (Validate.validateVNPhone(phone)) {
       formError.value.phone = '';
     } else {

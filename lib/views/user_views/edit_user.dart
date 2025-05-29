@@ -1,18 +1,22 @@
+import 'dart:io';
 import 'dart:ui';
+import 'package:get/get.dart';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/user_controllers/edit_controller.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'dart:math' as math;
 
 import '../../../utils/colorApp.dart';
+import '../../controllers/app_controllers/user_controller.dart';
 import '../widgets/button_primary.dart';
 import '../widgets/text_area_container.dart';
 import '../widgets/text_input_container.dart';
-
 
 class EditUser extends StatefulWidget {
   const EditUser({super.key});
@@ -25,6 +29,150 @@ class _EditUserState extends State<EditUser> {
   final List<String> itemsSelect = ['Option 1', 'Option 2', 'Option 3'];
   String? selectedValue;
   bool isDropdownOpened = false;
+  EditController editController = Get.put(EditController());
+
+  Future<void> _pickImageFromGallery(int type) async {
+    final returnedImage = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85, // Compress image
+      maxWidth: 800,
+      maxHeight: 800,
+    );
+
+    if (returnedImage == null) return;
+
+    printInfo(info: returnedImage.path);
+    editController.handleUploadImage(File(returnedImage.path), type);
+  }
+
+  // Method để chọn ảnh từ gallery
+  Future<void> _selectImageFromGallery() async {
+    if (editController.isUploadingAvatar.value) {
+      Get.snackbar(
+        'Thông báo',
+        'Vui lòng đợi upload ảnh hiện tại hoàn thành',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+        icon: Icon(Icons.info, color: Colors.white),
+      );
+      return;
+    }
+
+    await _pickImageFromGallery(0);
+  }
+
+  // Widget hiển thị avatar với loading
+  Widget _buildAvatarWidget() {
+    return Obx(() => Container(
+      width: 120,
+      height: 120,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(width: 2, color: ColorApp.colorPurple),
+      ),
+      clipBehavior: Clip.hardEdge,
+      child: Stack(
+        children: [
+          // Avatar image
+          editController.avatar.value.isNotEmpty
+              ? Image.network(
+            editController.avatar.value,
+            fit: BoxFit.cover,
+            width: 120,
+            height: 120,
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return Container(
+                width: 120,
+                height: 120,
+                color: Colors.grey[100],
+                child: Center(
+                  child: CircularProgressIndicator(
+                    value: loadingProgress.expectedTotalBytes != null
+                        ? loadingProgress.cumulativeBytesLoaded /
+                        loadingProgress.expectedTotalBytes!
+                        : null,
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(ColorApp.colorPurple),
+                  ),
+                ),
+              );
+            },
+            errorBuilder: (context, error, stackTrace) => Image.asset(
+              'assets/images/user.png',
+              fit: BoxFit.cover,
+              width: 120,
+              height: 120,
+            ),
+          )
+              : Image.asset(
+            'assets/images/user.png',
+            width: 120,
+            height: 120,
+            fit: BoxFit.cover,
+          ),
+
+          // Camera button/loading overlay
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: GestureDetector(
+              onTap: editController.canUploadAvatar
+                  ? _selectImageFromGallery
+                  : null,
+              child: ClipRRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 8.5, sigmaY: 8.5),
+                  child: AnimatedContainer(
+                    duration: Duration(milliseconds: 300),
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(vertical: 7),
+                    color: editController.isUploadingAvatar.value
+                        ? Color.fromRGBO(152, 100, 255, 0.8)
+                        : Color.fromRGBO(152, 100, 255, 0.5),
+                    child: Center(
+                      child: AnimatedSwitcher(
+                        duration: Duration(milliseconds: 300),
+                        child: editController.isUploadingAvatar.value
+                            ? SizedBox(
+                          key: ValueKey('loading'),
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                            : SvgPicture.asset(
+                          key: ValueKey('camera'),
+                          'assets/icons/camera.svg',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ));
+  }
+
+  // Method để handle save
+  void _handleSave() {
+    editController.validate(
+      editController.fullnameController.text,
+      editController.phoneController.text,
+      editController.nicknameController.text,
+      editController.investmentExperienceController.text,
+      editController.educationLevelController.text,
+      editController.archievementController.text,
+      editController.introductionController.text
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,314 +182,206 @@ class _EditUserState extends State<EditUser> {
     final double statusBarHeight = MediaQuery.of(context).padding.top;
 
     final double bodyHeight = screenHeight - appBarHeight - statusBarHeight;
+
     return ScreenContainer(
-        bg_color: Colors.white,
-        content_color: Colors.white,
-        padding: 15,
-        title: 'Thông tin tài khoản',
-        widget: Container(
-          height: bodyHeight,
-          width: double.infinity,
-          child: SingleChildScrollView(
-            physics: ClampingScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 20),
-                const Text(
-                  'Ảnh danh mục',
-                  style: TextStyle(
-                    color: ColorApp.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    height: 1.33,
-                  ),
+      bg_color: Colors.white,
+      content_color: Colors.white,
+      padding: 15,
+      title: 'Thông tin tài khoản',
+      widget: Container(
+        height: bodyHeight,
+        width: double.infinity,
+        child: SingleChildScrollView(
+          physics: ClampingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 20),
+
+              // Avatar section
+              const Text(
+                'Ảnh đại diện',
+                style: TextStyle(
+                  color: ColorApp.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  height: 1.33,
                 ),
-                SizedBox(height: 6),
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(100),
-                      border: Border.all(width: 2, color: ColorApp.colorPurple)
-                  ),
-                  clipBehavior: Clip.hardEdge,
-                  child: Stack(
-                    children: [
-                      Image.asset('assets/images/image.png'),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        child: ClipRRect(
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 8.5, sigmaY: 8.5),
-                            child: Container(
-                              width: double.infinity,
-                              padding: EdgeInsets.symmetric(vertical: 7),
-                              color: Color.fromRGBO(152, 100, 255, 0.5),
-                              child: Center(
-                                child: SvgPicture.asset('assets/icons/camera.svg'),
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                    ],
-                  ),
+              ),
+              SizedBox(height: 6),
+
+              // Avatar widget với loading
+              _buildAvatarWidget(),
+
+              SizedBox(height: 16),
+
+              // Full name field
+              TextInputContainer(
+                controller: editController.fullnameController,
+                label: 'Họ và tên',
+                textHint: 'Nhập họ và tên',
+                requiredValue: true,
+                event: () {},
+                sizeLabel: 14,
+                borderColor: ColorApp.borderColor10,
+                colorLabel: ColorApp.textPrimary,
+                weightLabel: FontWeight.w600,
+                radius: 6,
+              ),
+              SizedBox(height: 16),
+
+              // Email field (read-only)
+              TextInputContainer(
+                controller: editController.emailController,
+                label: 'Email',
+                textHint: 'Nhập email',
+                requiredValue: true,
+                event: () {},
+                sizeLabel: 14,
+                borderColor: ColorApp.borderColor10,
+                colorLabel: ColorApp.textPrimary,
+                weightLabel: FontWeight.w600,
+                radius: 6,
+                readOnly: true,
+              ),
+              SizedBox(height: 16),
+
+              // Phone field
+              TextInputContainer(
+                controller: editController.phoneController,
+                label: 'Số điện thoại',
+                textHint: 'Nhập số điện thoại',
+                requiredValue: true,
+                event: () {},
+                sizeLabel: 14,
+                borderColor: ColorApp.borderColor10,
+                colorLabel: ColorApp.textPrimary,
+                weightLabel: FontWeight.w600,
+                radius: 6,
+              ),
+              SizedBox(height: 16),
+
+              // Basic info section
+              Text(
+                'Thông tin cơ bản'.toUpperCase(),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  height: 1.33,
+                  color: ColorApp.textGrey2,
                 ),
-                SizedBox(height: 16),
-                TextInputContainer(
-                  label: 'Họ và tên',
-                  textHint: 'Nhập họ và tên',
-                  requiredValue: true,
-                  event: () {},
-                  sizeLabel: 14,
-                  borderColor: ColorApp.borderColor10,
-                  colorLabel: ColorApp.textPrimary,
-                  weightLabel: FontWeight.w600,
-                  radius: 6,
-                ),
-                SizedBox(height: 16),
-                TextInputContainer(
-                  label: 'Email',
-                  textHint: 'Nhập email',
-                  requiredValue: true,
-                  event: () {},
-                  sizeLabel: 14,
-                  borderColor: ColorApp.borderColor10,
-                  colorLabel: ColorApp.textPrimary,
-                  weightLabel: FontWeight.w600,
-                  radius: 6,
-                ),
-                SizedBox(height: 16),
-                TextInputContainer(
-                  label: 'Số điện thoại',
-                  textHint: 'Nhập số điện thoại',
-                  requiredValue: true,
-                  event: () {},
-                  sizeLabel: 14,
-                  borderColor: ColorApp.borderColor10,
-                  colorLabel: ColorApp.textPrimary,
-                  weightLabel: FontWeight.w600,
-                  radius: 6,
-                ),
-                SizedBox(height: 16),
-                Text(
-                  'Thông tin cơ bản'.toUpperCase(),
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      height: 1.33,
-                      color: ColorApp.textGrey2
-                  ),
-                ),
-                SizedBox(height: 16),
-                Text(
-                  'Kinh nghiệm đầu tư',
-                  style: TextStyle(
-                      fontSize: 14,
-                      color: ColorApp.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      height: 1.43
-                  ),
-                ),
-                SizedBox(height: 6),
-                DropdownButton2<String>(
-                  isExpanded: true,
-                  hint: const Text('Chọn---', style: TextStyle(fontSize: 14, color: Color(0xFF333333))),
-                  underline: SizedBox(),
-                  items: itemsSelect.map((item) {
-                    return DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(item),
+              ),
+              SizedBox(height: 16),
+
+              // Nickname field
+              TextInputContainer(
+                controller: editController.nicknameController,
+                label: 'Nickname',
+                textHint: 'Nhập nickname',
+                requiredValue: false,
+                event: () {},
+                sizeLabel: 14,
+                borderColor: ColorApp.borderColor10,
+                colorLabel: ColorApp.textPrimary,
+                weightLabel: FontWeight.w600,
+                radius: 6,
+              ),
+              SizedBox(height: 16),
+
+              // Investment experience field
+              TextInputContainer(
+                controller: editController.investmentExperienceController,
+                label: 'Kinh nghiệm đầu tư',
+                textHint: 'Nhập kinh nghiệm đầu tư',
+                requiredValue: false,
+                event: () {},
+                sizeLabel: 14,
+                borderColor: ColorApp.borderColor10,
+                colorLabel: ColorApp.textPrimary,
+                weightLabel: FontWeight.w600,
+                radius: 6,
+              ),
+              SizedBox(height: 16),
+
+              // Education level field
+              TextInputContainer(
+                controller: editController.educationLevelController,
+                label: 'Trình độ học vấn',
+                textHint: 'Nhập trình độ học vấn',
+                requiredValue: false,
+                event: () {},
+                sizeLabel: 14,
+                borderColor: ColorApp.borderColor10,
+                colorLabel: ColorApp.textPrimary,
+                weightLabel: FontWeight.w600,
+                radius: 6,
+              ),
+              SizedBox(height: 16),
+
+              // Achievement field
+              TextInputContainer(
+                controller: editController.archievementController,
+                label: 'Thành tựu đạt được',
+                textHint: 'Nhập thành tựu đạt được',
+                requiredValue: false,
+                event: () {},
+                sizeLabel: 14,
+                borderColor: ColorApp.borderColor10,
+                colorLabel: ColorApp.textPrimary,
+                weightLabel: FontWeight.w600,
+                radius: 6,
+              ),
+              SizedBox(height: 16),
+
+              // Introduction field
+              TextAreaContainer(
+                controller: editController.introductionController,
+                label: 'Giới thiệu bản thân',
+                textHint: 'Miêu tả về danh mục hoặc giới thiệu về kinh nghiệm của bạn',
+                requiredValue: false,
+                event: () {},
+                sizeLabel: 14,
+                borderColor: ColorApp.borderColor10,
+                colorLabel: ColorApp.textPrimary,
+                weightLabel: FontWeight.w600,
+              ),
+              SizedBox(height: 16),
+
+              // Save button
+              Container(
+                width: double.infinity,
+                child: Obx(() => ButtonPrimary(
+                  title: editController.isUploadingAvatar.value
+                      ? 'Đang tải ảnh...'
+                      : 'Lưu chỉnh sửa',
+                  background: editController.isUploadingAvatar.value
+                      ? Colors.grey
+                      : ColorApp.main,
+                  event: editController.isUploadingAvatar.value
+                      ? () {
+                    Get.snackbar(
+                      'Thông báo',
+                      'Vui lòng đợi upload ảnh hoàn thành',
+                      snackPosition: SnackPosition.TOP,
+                      backgroundColor: Colors.orange,
+                      colorText: Colors.white,
                     );
-                  }).toList(),
-                  value: selectedValue,
-                  customButton: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 14),
-                    height: 44,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: ColorApp.borderColor8, width: 1.5),
-                      color: Colors.white,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          selectedValue ?? 'Tất cả',
-                          style: const TextStyle(fontSize: 16, color: Color(0xFF333333)),
-                        ),
-                        Row(
-                          children: [
-                            Container(
-                              width: 1.5,
-                              height: 16,
-                              color: ColorApp.borderColor8,
-                            ),
-                            SizedBox(width: 8),
-                            TweenAnimationBuilder(
-                              duration: const Duration(milliseconds: 200),
-                              tween: Tween<double>(
-                                begin: 0,
-                                end: isDropdownOpened ? math.pi : 0,
-                              ),
-                              builder: (context, angle, child) {
-                                return Transform.rotate(
-                                  angle: angle,
-                                  child: SvgPicture.asset('assets/icons/down-2.svg'),
-                                );
-                              },
-                            )
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedValue = value;
-                    });
-                  },
-                  onMenuStateChange: (isOpen) {
-                    setState(() {
-                      isDropdownOpened = isOpen;
-                    });
-                  },
-                  dropdownStyleData: DropdownStyleData(
-                    maxHeight: 200,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(4),
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 16),
-                Text(
-                  'Trình độ học vấn',
-                  style: TextStyle(
-                      fontSize: 14,
-                      color: ColorApp.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      height: 1.43
-                  ),
-                ),
-                SizedBox(height: 6),
-                DropdownButton2<String>(
-                  isExpanded: true,
-                  hint: const Text('Chọn---', style: TextStyle(fontSize: 14, color: Color(0xFF333333))),
-                  underline: SizedBox(),
-                  items: itemsSelect.map((item) {
-                    return DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(item),
-                    );
-                  }).toList(),
-                  value: selectedValue,
-                  customButton: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 14),
-                    height: 44,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: ColorApp.borderColor8, width: 1.5),
-                      color: Colors.white,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          selectedValue ?? 'Tất cả',
-                          style: const TextStyle(fontSize: 16, color: Color(0xFF333333)),
-                        ),
-                        Row(
-                          children: [
-                            Container(
-                              width: 1.5,
-                              height: 16,
-                              color: ColorApp.borderColor8,
-                            ),
-                            SizedBox(width: 8),
-                            TweenAnimationBuilder(
-                              duration: const Duration(milliseconds: 200),
-                              tween: Tween<double>(
-                                begin: 0,
-                                end: isDropdownOpened ? math.pi : 0,
-                              ),
-                              builder: (context, angle, child) {
-                                return Transform.rotate(
-                                  angle: angle,
-                                  child: SvgPicture.asset('assets/icons/down-2.svg'),
-                                );
-                              },
-                            )
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedValue = value;
-                    });
-                  },
-                  onMenuStateChange: (isOpen) {
-                    setState(() {
-                      isDropdownOpened = isOpen;
-                    });
-                  },
-                  dropdownStyleData: DropdownStyleData(
-                    maxHeight: 200,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(4),
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 16),
-                TextInputContainer(
-                  label: 'Thành tựu đạt được',
-                  textHint: '',
-                  requiredValue: true,
-                  event: () {},
-                  sizeLabel: 14,
-                  borderColor: ColorApp.borderColor10,
-                  colorLabel: ColorApp.textPrimary,
-                  weightLabel: FontWeight.w600,
-                  radius: 6,
-                ),
-                SizedBox(height: 16),
-                TextAreaContainer(
-                  label: 'Giới thiệu bản thân',
-                  textHint: 'Miêu tả về danh mục hoặc giới thiệu về kinh nghiệm của bạn',
-                  requiredValue: false,
-                  event: () {},
-                  sizeLabel: 14,
-                  borderColor: ColorApp.borderColor10,
-                  colorLabel: ColorApp.textPrimary,
-                  weightLabel: FontWeight.w600,
-                ),
-                SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  child: ButtonPrimary(
-                      title: 'Lưu chỉnh sửa',
-                      background: ColorApp.main,
-                      event: () {},
-                      radius: 12
-                  ),
-                ),
-                SizedBox(height: 15),
-              ],
-            ),
+                  }
+                      : _handleSave,
+                  radius: 12,
+                )),
+              ),
+              SizedBox(height: 15),
+            ],
           ),
-        )
-
-
+        ),
+      ),
     );
   }
 
-
+  @override
+  void dispose() {
+    // Clean up nếu cần
+    super.dispose();
+  }
 }

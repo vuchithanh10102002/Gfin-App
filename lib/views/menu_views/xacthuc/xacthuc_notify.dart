@@ -14,7 +14,7 @@ class XacthucNotify extends StatefulWidget {
 }
 
 class _XacthucNotifyState extends State<XacthucNotify> {
-  bool check = false;
+  bool check = true;
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +27,9 @@ class _XacthucNotifyState extends State<XacthucNotify> {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         image: DecorationImage(
-            image: const AssetImage('assets/images/background_2.png'),
+            image: AssetImage('assets/images/background_2.png'),
             fit: BoxFit.cover,
             alignment: Alignment.bottomCenter
         ),

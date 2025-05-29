@@ -13,7 +13,7 @@ class TextAreaContainer extends StatelessWidget {
   final Widget? icon;
   final void Function() event;
   final bool isPassword;
-  // final TextEditingController controller;
+  final TextEditingController? controller;
   final FocusNode? focusNode;
   final bool readOnly;
   final Color borderColor;
@@ -33,14 +33,14 @@ class TextAreaContainer extends StatelessWidget {
     this.icon,
     required this.event,
     this.isPassword = false,
-    // required this.controller,
+    this.controller,
     this.focusNode,
     this.readOnly = false,
     this.borderColor = ColorApp.borderColor,
     this.radius = 10,
     this.sizeLabel = 12.0,
     this.colorLabel = ColorApp.textGrey,
-    this.weightLabel = FontWeight.w500
+    this.weightLabel = FontWeight.w500,
   });
 
   @override
@@ -87,7 +87,7 @@ class TextAreaContainer extends StatelessWidget {
             children: [
               Expanded(
                 child: TextField(
-                  // controller: controller,
+                  controller: controller,
                   onTapOutside: (event) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
                   obscureText: isPassword,

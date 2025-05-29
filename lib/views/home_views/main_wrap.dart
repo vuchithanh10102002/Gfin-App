@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/controllers/home_controllers/home_controller.dart';
 import 'package:gfin/views/%20ranking_views/ranking_views.dart';
 import 'package:gfin/views/category_views/category_list_views.dart';
@@ -22,6 +23,7 @@ class MainWrap extends StatefulWidget {
 class _MainWrapState extends State<MainWrap> {
   HomeController homeController = Get.put(HomeController());
   PageController pageController = PageController(initialPage: 0);
+  UserController userController = Get.put(UserController());
   int _currentPage = 0;
 
   void goToTab(int page) {
@@ -88,11 +90,28 @@ class _MainWrapState extends State<MainWrap> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Image.asset(
-                            'assets/images/user.png',
-                            width: 64,
-                            height: 64,
-                            fit: BoxFit.cover,
+                          Container(
+                            clipBehavior: Clip.hardEdge,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(100)
+                            ),
+                            child: Obx(
+                                () => userController.userRes.value.data?.avatar != null &&
+                                    userController.userRes.value.data!.avatar!.isNotEmpty
+                                    ? Image.network(
+                                  userController.userRes.value.data!.avatar!,
+                                  width: 64,
+                                  height: 64,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) => Image.asset(
+                                    'assets/images/user.png',
+                                    width: 64,
+                                    height: 64,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                                    : Image.asset('assets/images/user.png', width: 64, height: 64, fit: BoxFit.cover)
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Column(
@@ -101,27 +120,32 @@ class _MainWrapState extends State<MainWrap> {
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'Chu Quang Anh',
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600
-                                    ),
+                                  Obx(
+                                    () => Text(
+                                      userController.userRes.value.data?.fullname ?? '',
+                                      style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600
+                                      ),
+                                    )
                                   ),
                                   const SizedBox(width: 8),
-                                  SvgPicture.asset(
-                                    'assets/icons/Vip1.svg',
-                                    fit: BoxFit.cover,
-                                  )
+                                  if(userController.userRes.value.data?.level != 0)
+                                    SvgPicture.asset(
+                                      'assets/icons/Vip${userController.userRes.value.data!.level}.svg',
+                                      fit: BoxFit.cover,
+                                    )
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              const Text(
-                                '@chuquanganh18936',
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    color: ColorApp.textGrey2
-                                ),
+                              Obx(
+                                () => Text(
+                                  userController.userRes.value.data?.nickname ?? '',
+                                  style: const TextStyle(
+                                      fontSize: 14,
+                                      color: ColorApp.textGrey2
+                                  ),
+                                )
                               ),
                             ],
                           )
@@ -163,16 +187,19 @@ class _MainWrapState extends State<MainWrap> {
                     ),
                     child: Column(
                       children: [
-                        _menuBarItem(
-                            icon: 'security-safe',
-                            title: 'Xác thực CCCD',
-                            page: Routes.xacthucView,
-                            isCccd: true
+                        Obx(
+                          () => _menuBarItem(
+                              icon: 'security-safe',
+                              title: 'Xác thực CCCD',
+                              page: Routes.xacthucView,
+                              isCccd: userController.userRes.value.data!.id_card_confirmed == 1 ? true : false
+                          )
                         ),
                         _menuBarItem(
                           icon: 'user-square',
                           title: 'Trang cá nhân',
                           page: Routes.userInfo,
+                          isAdmin: true
                         ),
                         _menuBarItem(
                           icon: 'crown',
@@ -395,7 +422,7 @@ class _MainWrapState extends State<MainWrap> {
     bool isCccd = false,
     bool isLang = false,
     bool isLogin = false,
-
+    bool isAdmin = false
   }) {
 
     return ElevatedButton(
@@ -411,10 +438,15 @@ class _MainWrapState extends State<MainWrap> {
         ),
         onPressed: () {
           if(isLogin) {
-            print('handle logout');
             homeController.handleLogout();
           } else {
-            Get.toNamed(page);
+            if(isAdmin) {
+              Get.toNamed(page, arguments: {
+                'isAdmin': true
+              });
+            } else {
+              Get.toNamed(page);
+            }
           }
         },
         child: Row(

@@ -23,7 +23,7 @@ class SplashController extends GetxController {
     try {
       setDataAppId(ApiResponse.loading());
       final String data = await _appIdRepository.getData(null);
-      print(data);
+
       await TokensTable.insert(Token(app_id: data));
       setDataAppId(ApiResponse.completed(data));
     } catch (e, s) {

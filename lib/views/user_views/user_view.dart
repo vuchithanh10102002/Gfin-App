@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:get/get.dart';
 
 import '../../app/routes.dart';
+import '../../controllers/app_controllers/user_controller.dart';
 import '../element/category_follow_item.dart';
 import '../element/category_item.dart';
 import '../widgets/button_primary.dart';
@@ -18,6 +19,9 @@ class UserView extends StatefulWidget {
 }
 
 class _UserViewState extends State<UserView>{
+  UserController userController = Get.put(UserController());
+  bool isAdmin = false;
+
   int _currentIndex = 0;
   int status = 1;
   bool isExpanded = false;
@@ -148,9 +152,22 @@ class _UserViewState extends State<UserView>{
     });
   }
 
+  @override
+  void initState() {
+    super.initState();
+
+    // Lấy arguments
+    final args = Get.arguments as Map<String, dynamic>?;
+
+    if (args != null) {
+      isAdmin = args['isAdmin'] ?? false;
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
+
     return SafeArea(
         child: Scaffold(
             backgroundColor: ColorApp.textPrimary,
@@ -198,38 +215,59 @@ class _UserViewState extends State<UserView>{
                                       Container(
                                         width: 80,
                                         height: 80,
+                                        clipBehavior: Clip.hardEdge,
                                         decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(50)
                                         ),
-                                        child: Image.asset('assets/images/Avatar1.png', width: 80, height: 80),
+                                        child: Obx(
+                                            () => userController.userRes.value.data?.avatar != null &&
+                                                userController.userRes.value.data!.avatar!.isNotEmpty
+                                                ? Image.network(
+                                              userController.userRes.value.data!.avatar!,
+                                              width: 80,
+                                              height: 80,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                'assets/images/user.png',
+                                                width: 80,
+                                                height: 80,
+                                                fit: BoxFit.cover,
+                                              ),
+                                            )
+                                                : Image.asset('assets/images/user.png', width: 80, height: 80)
+                                        ),
                                       ),
                                       SizedBox(width: 12),
                                       Expanded(
-                                          child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.start,
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              const Text(
-                                                'Chu Quang Anh',
-                                                style: TextStyle(
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Obx(
+                                              () => Text(
+                                                userController.userRes.value.data?.fullname ?? '',
+                                                style: const TextStyle(
                                                     fontSize: 20,
                                                     fontWeight: FontWeight.w600,
                                                     height: 1,
                                                     color: Colors.white,
                                                     letterSpacing: 0.4
                                                 ),
-                                              ),
-                                              const SizedBox(height: 12),
+                                              )
+                                            ),
+                                            const SizedBox(height: 12),
+                                            if(userController.userRes.value.data?.level != 0)
                                               SvgPicture.asset(
-                                                'assets/icons/Vip.svg',
+                                                'assets/icons/Vip${userController.userRes.value.data!.level}.svg',
+                                                fit: BoxFit.cover,
                                               ),
-                                            ],
-                                          )
+                                          ],
+                                        )
                                       )
                                     ],
                                   )
                               ),
-                              SizedBox(
+                              isAdmin ? SizedBox(
                                 height: 28,
                                 width: 64,
                                 child: ElevatedButton(
@@ -252,16 +290,16 @@ class _UserViewState extends State<UserView>{
                                         const Text(
                                           'Sửa',
                                           style: TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w500,
-                                              color: Colors.white,
-                                              letterSpacing: -0.28
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.white,
+                                            letterSpacing: -0.28
                                           ),
                                         )
                                       ],
                                     )
                                 ),
-                              )
+                              ) : SizedBox()
                             ],
                           ),
                           SizedBox(height: 16),
@@ -297,17 +335,22 @@ class _UserViewState extends State<UserView>{
                                             padding: const EdgeInsets.symmetric(horizontal: 6),
                                             decoration: BoxDecoration(
                                                 borderRadius: BorderRadius.circular(10),
-                                                color: status == 1 ? ColorApp.colorGreen : ColorApp.colorRed
+                                                color: userController.userRes.value.data!.avg_profit_loss == 0 ? ColorApp.colorYellow : (userController.userRes.value.data!.avg_profit_loss > 0 ? ColorApp.colorGreen : ColorApp.colorRed)
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                SvgPicture.asset(
-                                                  status == 1 ? 'assets/icons/up.svg' : 'assets/icons/down.svg',
-                                                ),
+                                                if(userController.userRes.value.data?.avg_profit_loss != 0)
+                                                  SvgPicture.asset(
+                                                    userController.userRes.value.data!.avg_profit_loss > 0 ? 'assets/icons/up.svg' : 'assets/icons/down.svg',
+                                                  )
+                                                ,
                                                 const SizedBox(width: 3),
-                                                const Text('0.53%',
-                                                  style: TextStyle(
+                                                Text(
+                                                  userController.userRes.value.data?.avg_profit_loss_txt != null &&
+                                                      userController.userRes.value.data!.avg_profit_loss_txt != ''
+                                                  ? '${userController.userRes.value.data?.avg_profit_loss_txt}' : '0.00%',
+                                                  style: const TextStyle(
                                                       fontSize: 12,
                                                       fontWeight: FontWeight.w500,
                                                       letterSpacing: 0.1,
@@ -329,10 +372,10 @@ class _UserViewState extends State<UserView>{
                                       decoration: const BoxDecoration(
                                         color: Color.fromRGBO(255, 255, 255, 0.02),
                                       ),
-                                      child: const Column(
+                                      child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(
+                                          const Text(
                                             'Tổng followers',
                                             style: TextStyle(
                                                 fontSize: 12,
@@ -341,10 +384,10 @@ class _UserViewState extends State<UserView>{
                                                 letterSpacing: -0.24
                                             ),
                                           ),
-                                          SizedBox(height: 4),
+                                          const SizedBox(height: 4),
                                           Text(
-                                            '169,589',
-                                            style: TextStyle(
+                                            '${userController.userRes.value.data!.total_followers}',
+                                            style: const TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w600,
                                                 height: 1.43,
@@ -368,22 +411,22 @@ class _UserViewState extends State<UserView>{
                                               bottomRight: Radius.circular(12)
                                           )
                                       ),
-                                      child: const Column(
+                                      child:  Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(
+                                          const Text(
                                             'Đang follow',
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                                 fontSize: 12,
                                                 height: 1,
                                                 color: ColorApp.textGrey2,
                                                 letterSpacing: -0.24
                                             ),
                                           ),
-                                          SizedBox(height: 4),
+                                          const SizedBox(height: 4),
                                           Text(
-                                            '2',
-                                            style: TextStyle(
+                                            '${userController.userRes.value.data!.total_followed}',
+                                            style: const TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w600,
                                                 height: 1.43,
@@ -398,52 +441,141 @@ class _UserViewState extends State<UserView>{
                               ],
                             ),
                           ),
-                          Stack(
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                          SizedBox(
+                            height: isExpanded ? null : 110,
+                            child: ClipRect(
+                              child: Stack(
                                 children: [
-                                  SizedBox(height: 16),
-                                  const Text(
-                                    'Giới thiệu bản thân: ',
-                                    style: TextStyle(
-                                        fontSize: 14,
-                                        letterSpacing: -0.28,
-                                        color: ColorApp.textGrey3
+                                  SingleChildScrollView(
+                                    physics: NeverScrollableScrollPhysics(),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        SizedBox(height: 16),
+                                        const Text(
+                                          'Giới thiệu bản thân: ',
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              letterSpacing: -0.28,
+                                              color: ColorApp.textGrey3
+                                          ),
+                                        ),
+                                        Obx(
+                                          () => Text(
+                                            userController.userRes.value.data!.introduction ?? '',
+                                            style: const TextStyle(
+                                                fontSize: 14,
+                                                letterSpacing: -0.28,
+                                                color: Colors.white
+                                            ),
+                                          )
+                                        ),
+
+                                        if(userController.userRes.value.data!.investment_experience != null)
+                                          Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              SizedBox(height: 16),
+                                              const Text(
+                                                'Kinh nghiệm đầu tư: ',
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    letterSpacing: -0.28,
+                                                    color: ColorApp.textGrey3
+                                                ),
+                                              ),
+                                              Obx(
+                                                () => Text(
+                                                  userController.userRes.value.data!.investment_experience ?? '',
+                                                  style: const TextStyle(
+                                                      fontSize: 14,
+                                                      letterSpacing: -0.28,
+                                                      color: Colors.white
+                                                  ),
+                                                )
+                                              )
+                                            ],
+                                          ),
+
+                                        if(userController.userRes.value.data!.education_level != null)
+                                          Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              SizedBox(height: 16),
+                                              const Text(
+                                                'Trình độ học vấn: ',
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    letterSpacing: -0.28,
+                                                    color: ColorApp.textGrey3
+                                                ),
+                                              ),
+                                              Obx(
+                                                () => Text(
+                                                  userController.userRes.value.data!.education_level ?? '',
+                                                  style: const TextStyle(
+                                                      fontSize: 14,
+                                                      letterSpacing: -0.28,
+                                                      color: Colors.white
+                                                  ),
+                                                )
+                                              )
+                                            ],
+                                          ),
+
+                                        if(userController.userRes.value.data!.archievement != null)
+                                          Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              SizedBox(height: 16),
+                                              const Text(
+                                                'Trình độ học vấn: ',
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    letterSpacing: -0.28,
+                                                    color: ColorApp.textGrey3
+                                                ),
+                                              ),
+                                              Obx(
+                                                () => Text(
+                                                  userController.userRes.value.data?.archievement ?? '',
+                                                  style: const TextStyle(
+                                                      fontSize: 14,
+                                                      letterSpacing: -0.28,
+                                                      color: Colors.white
+                                                  ),
+                                                )
+                                              ),
+                                            ],
+                                          )
+                                      ],
                                     ),
                                   ),
-                                  Text(
-                                    'Chào bạn! Mình là một chuyên gia trong lĩnh vực đầu tư tài chính với nhiều năm kinh nghiệm trong việc phân tích thị trường, đầu tư cổ phiếu, trái phiếu, và các sản phẩm tài chính khác. Mình luôn cập nhật những xu hướng mới và chiến lược đầu tư hiệu quả để giúp khách hàng đạt được mục tiêu tài chính dài hạn của mình.',
-                                    style: const TextStyle(
-                                        fontSize: 14,
-                                        letterSpacing: -0.28,
-                                        color: Colors.white
-                                    ),
-                                    maxLines: isExpanded ? null : 4,
-                                    overflow: isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-                                  ),
+                                  Positioned(
+                                    top: 0,
+                                    bottom: 0,
+                                    left: 0,
+                                    right: 0,
+                                    child: isExpanded ? SizedBox() : Container(
+                                      decoration: const BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Color.fromRGBO(16, 15, 17, 0),   // tương ứng rgba(16, 15, 17, 0)
+                                            Color(0xFF100F11),              // tương ứng #100F11
+                                          ],
+                                          stops: [0.0, 1.0], // tương ứng phần trăm (0% và 100%)
+                                        ),
+                                      ),
+                                    ) ,
+                                  )
                                 ],
                               ),
-                              Positioned(
-                                top: 0,
-                                bottom: 0,
-                                left: 0,
-                                right: 0,
-                                child: isExpanded ? SizedBox() : Container(
-                                  decoration: const BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Color.fromRGBO(16, 15, 17, 0),   // tương ứng rgba(16, 15, 17, 0)
-                                        Color(0xFF100F11),              // tương ứng #100F11
-                                      ],
-                                      stops: [0.0, 1.0], // tương ứng phần trăm (0% và 100%)
-                                    ),
-                                  ),
-                                ) ,
-                              )
-                            ],
+                            ),
                           ),
                           SizedBox(height: 19),
                           GestureDetector(
@@ -477,6 +609,7 @@ class _UserViewState extends State<UserView>{
                         ],
                       ),
                     ),
+
                     Container(
                       color: Colors.white,
                       child: Column(
