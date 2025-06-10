@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gfin/controllers/login_views_controller/login/loginController.dart';
 import 'package:gfin/utils/validate.dart';
 import 'package:gfin/views/widgets/show_dialog_error.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/routes.dart';
 import '../../../database/table/token_table.dart';
@@ -22,6 +25,7 @@ class AccuracyOtpController extends GetxController {
 
   final UserController _userController = Get.find<UserController>();
   final AppDataController _appDataController = Get.find<AppDataController>();
+  final LoginController _loginController = Get.find<LoginController>();
 
   RxInt remainingTime = (60).obs; // Thời gian còn lại (giây)
   RxInt minutes = 0.obs; // Phút
@@ -32,9 +36,11 @@ class AccuracyOtpController extends GetxController {
   RxBool showIndicator = false.obs;
   RxBool checkRegister = false.obs;
   RxBool checkResetPass = false.obs;
+  RxBool checkUpdateEmail = false.obs;
 
   String tokenOtp = '';
   RxString tokenChangePass = ''.obs;
+  String tokenUpdateEmail = '';
 
   final Rx<ApiResponse<Map<String, dynamic>>> registerRes =
       ApiResponse<Map<String, dynamic>>.completed(null).obs;
@@ -101,6 +107,30 @@ class AccuracyOtpController extends GetxController {
         Get.toNamed(Routes.changePassword);
       }
 
+      if(checkUpdateEmail.value) {
+        final Map<String, dynamic> data = await _accessServerRepository.postData(req.toMap());
+
+        User user = User.fromMap(data);
+        _userController.setUserRes(ApiResponse.completed(user));
+        _loginController.updateCredentials(email.value, '');
+
+        Get.snackbar(
+          'Thành công',
+          'Cập nhật email thành công!',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+          duration: Duration(seconds: 2),
+          icon: Icon(Icons.check_circle, color: Colors.white),
+        );
+
+        await Future.delayed(Duration(seconds: 1));
+
+        Get.offAllNamed(Routes.home);
+        Get.toNamed(Routes.userInfo);
+        Get.toNamed(Routes.editUser);
+      }
+
     } catch (e, s) {
       s.printError();
     }
@@ -130,12 +160,28 @@ class AccuracyOtpController extends GetxController {
     await _fetchAccuracyOtp(resquestData);
   }
 
+  Future<void> _handleAccuracyOtpUpdateEmail(String pin) async {
+    RequestData resquestData = RequestData(
+      query: 'user_confirm_update_email',
+      data: json.encode({
+        'token': tokenUpdateEmail,
+        'otp': pin
+      }),
+    );
+
+    await _fetchAccuracyOtp(resquestData);
+  }
+
   void setAccuracyOtp(String pin) {
     _handleAccuracyOtp(pin);
   }
 
   void setAccuracyOtpChangePass(String pin) {
     _handleAccuracyOtpChangePass(pin);
+  }
+
+  void setAccuracyOtpUpdateEmail(String pin) {
+    _handleAccuracyOtpUpdateEmail(pin);
   }
 
   Future<void> getAccuracyOtp(int user_id) async {
@@ -159,7 +205,6 @@ class AccuracyOtpController extends GetxController {
 
   Future<void> getAccuracyOtpChangePass(String emailStr) async {
     email.value = emailStr;
-    print(email.value);
     RequestData resquestData = RequestData(
       query: 'send_otp_forgot_pass',
       data: json.encode({
@@ -170,6 +215,26 @@ class AccuracyOtpController extends GetxController {
     try {
       final String data = await _accessServerRepository.postData(resquestData.toMap());
       tokenOtp = data;
+      showIndicator.value = false;
+      remainingTime.value = 60;
+      startTimer();
+    } catch (e, s) {
+      s.printError();
+    }
+  }
+
+  Future<void> getOtpUpdateEmail(String emailStr) async {
+    email.value = emailStr;
+    RequestData resquestData = RequestData(
+      query: 'send_otp_update_email',
+      data: json.encode({
+        'email': email.value
+      }),
+    );
+
+    try {
+      final List<dynamic> data = await _accessServerRepository.postData(resquestData.toMap());
+
       showIndicator.value = false;
       remainingTime.value = 60;
       startTimer();

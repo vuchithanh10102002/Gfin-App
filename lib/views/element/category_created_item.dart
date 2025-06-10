@@ -7,26 +7,11 @@ import 'package:get/get.dart';
 import 'package:gfin/views/element/popup_error.dart';
 
 class CategoryCreatedItem extends StatefulWidget {
-  // const CategoryItem({
-  //   super.key,
-  //   this.event,
-  //   required this.title,
-  //   this.size = double.infinity,
-  //   this.background = ColorApp.main,
-  //   this.vertical = 14,
-  //   this.horizontal = 0,
-  //   this.icon,
-  //   this.radius = 10
-  // });
-  //
-  // final void Function()? event;
-  // final String title;
-  // final double? size;
-  // final Color background;
-  // final double vertical;
-  // final double horizontal;
-  // final String? icon;
-  // final double radius;
+  CategoryCreatedItem({
+    super.key, required this.item
+  });
+
+  dynamic item;
 
   @override
   _CategoryCreatedItemState createState() => _CategoryCreatedItemState();
@@ -78,7 +63,7 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
         ),
         child: GestureDetector(
           onTap: () {
-            Get.toNamed(Routes.categoryInfo);
+            // Get.toNamed(Routes.categoryInfo);
           },
           child: Container(
             padding: EdgeInsets.all(16),
@@ -96,15 +81,27 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8)
                       ),
-                      child: Image.asset('assets/images/ava1.png'),
+                      child: widget.item['image'] != null && widget.item['image'].isNotEmpty
+                          ? Image.network(
+                        widget.item['image'],
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Image.asset(
+                          'assets/images/ava1.png',
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                          : Image.asset(
+                        'assets/images/ava1.png',
+                        fit: BoxFit.cover,
+                      ),
                     ),
                     SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Market trends',
-                          style: TextStyle(
+                        Text(
+                          widget.item['title'],
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.32,
@@ -118,8 +115,8 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text('489,234',
-                                  style: TextStyle(
+                                Text('${widget.item['total_followers'] ?? 0}',
+                                  style: const TextStyle(
                                       fontSize: 12,
                                       height: 1,
                                       letterSpacing: -0.24,
@@ -133,8 +130,8 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
                               ],
                             ),
                             SizedBox(width: 16),
-                            Text('18 mã',
-                              style: TextStyle(
+                            Text('${widget.item['total_stock_symbols'] ?? 0} mã',
+                              style: const TextStyle(
                                   fontSize: 12,
                                   height: 1,
                                   letterSpacing: -0.24,

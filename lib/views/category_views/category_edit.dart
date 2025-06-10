@@ -24,7 +24,7 @@ class _CategoryEditState extends State<CategoryEdit> {
   int _currentIndex = 0;
   int get itemCount => 8;
 
-  List<Widget> items = List.generate(8, (index) => CategoryFollowItem());
+  List<Widget> items = List.generate(8, (index) => CategoryFollowItem(item: null,));
 
   void _showError() {
     showDialog(

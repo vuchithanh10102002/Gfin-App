@@ -16,7 +16,7 @@ class PreviewCategory extends StatefulWidget {
 }
 
 class _PreviewCategoryState extends State<PreviewCategory> {
-  List<Widget> items = List.generate(8, (index) => CategoryFollowItem());
+  List<Widget> items = List.generate(8, (index) => CategoryFollowItem(item: null,));
 
 
   @override

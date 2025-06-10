@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
+import '../../app/routes.dart';
 import '../../configs/configs.dart';
 import '../../database/table/token_table.dart';
 import '../../models/login/form_data.dart';
@@ -29,7 +31,7 @@ class EditController extends GetxController {
     total_followers: 0,
     total_followed: 0,
     avg_profit_loss: 0,
-    avg_profit_loss_txt: '',
+    avg_profit_loss_txt: ''
   ).obs;
 
   final Rx<FormDataError> formError = FormDataError().obs;
@@ -39,14 +41,20 @@ class EditController extends GetxController {
   final RxBool isUploadingAvatar = false.obs;
   final RxDouble uploadProgress = 0.0.obs;
   final RxString uploadStatus = ''.obs;
+  String tokenUpdateEmail = '';
+  String email = '';
 
   final AccessServerRepository accessServerRepository = AccessServerRepository();
+  final AccuracyOtpController accuracyOtpController = Get.put(AccuracyOtpController(), permanent: true);
 
   final Rx<ApiResponse<bool>> uploadImageRes =
       ApiResponse<bool>.completed(true).obs;
 
   final Rx<ApiResponse<List<dynamic>>> updateUserRes =
       ApiResponse<List<dynamic>>.completed(null).obs;
+
+  final Rx<ApiResponse<String>> updateEmailRes =
+      ApiResponse<String>.completed(null).obs;
 
   final fullnameController = TextEditingController();
   final emailController = TextEditingController();
@@ -59,6 +67,10 @@ class EditController extends GetxController {
 
   void setUpdateUserRes(ApiResponse<List<dynamic>> res) {
     updateUserRes.value = res;
+  }
+
+  void setUpdateEmailRes(ApiResponse<String> res) {
+    updateEmailRes.value = res;
   }
 
   @override
@@ -249,6 +261,55 @@ class EditController extends GetxController {
     }
   }
 
+  void validateEmail(String email) {
+    if (email.isEmpty) {
+      formError.value.email = 'Email không được để trống';
+    } else if (email.isEmail) {
+      formError.value.email = '';
+    } else if (Validate.validateEmail(email)) {
+      formError.value.email = '';
+    } else {
+      formError.value.email = 'Vui lòng nhập đúng định dạng email.';
+    }
+
+    formError.refresh();
+
+    if (formError.value == FormDataError()) {
+      handleUpdateEmail(email);
+    }
+  }
+
+  Future<void> _fetchUpdateEmail(RequestData req) async {
+    setUpdateEmailRes(ApiResponse.loading());
+    try {
+      final String data = await accessServerRepository.postData(req.toMap());
+      accuracyOtpController.checkUpdateEmail.value = true;
+      accuracyOtpController.tokenUpdateEmail = data;
+
+      setUpdateEmailRes(ApiResponse.completed(data));
+
+      await accuracyOtpController.getOtpUpdateEmail(email);
+      Get.toNamed(Routes.accuracyOTP);
+
+    } catch (e, s) {
+      s.printError();
+      setUpdateEmailRes(ApiResponse.completed(null));
+    }
+  }
+
+
+  Future<void> handleUpdateEmail(String emailStr) async {
+    email = emailStr;
+    RequestData resquestData = RequestData(
+      query: 'user_update_email',
+      data: jsonEncode({
+        'email': email
+      }),
+    );
+
+    await _fetchUpdateEmail(resquestData);
+
+  }
   // Helper methods
   void clearUploadStatus() {
     uploadStatus.value = '';

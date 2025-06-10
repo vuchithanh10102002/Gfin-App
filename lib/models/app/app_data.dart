@@ -1,0 +1,169 @@
+class AppData {
+  final Map<String, dynamic>? userInfo;
+  final dynamic trending; // chưa có
+  final List<int> followingPortfolio;
+  final dynamic command; // chưa có
+  final AppConfigs configs;
+
+  AppData({
+    this.userInfo,
+    this.trending,
+    required this.followingPortfolio,
+    this.command,
+    required this.configs,
+  });
+
+  factory AppData.fromJson(Map<String, dynamic> json) {
+    return AppData(
+      userInfo: json['user_info'] as Map<String, dynamic>?,
+      trending: json['trending'],
+      followingPortfolio: _parseIntList(json['following_portfolio']),
+      command: json['command'],
+      configs: AppConfigs.fromJson(json['configs'] ?? {}),
+    );
+  }
+
+  factory AppData.fromMap(Map<String, dynamic> map) {
+    return AppData(
+      userInfo: map['user_info'] as Map<String, dynamic>?,
+      trending: map['trending'],
+      followingPortfolio: _parseIntList(map['following_portfolio']),
+      command: map['command'],
+      configs: AppConfigs.fromMap(map['configs'] ?? {}),
+    );
+  }
+
+  // Helper method để parse List<int> an toàn
+  static List<int> _parseIntList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) {
+      return value.map((e) => AppConfigs._parseInt(e)).toList();
+    }
+    return [];
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'user_info': userInfo,
+      'trending': trending,
+      'following_portfolio': followingPortfolio,
+      'command': command,
+      'configs': configs.toJson(),
+    };
+  }
+
+  AppData copyWith({
+    Map<String, dynamic>? userInfo,
+    dynamic trending,
+    List<int>? followingPortfolio,
+    dynamic command,
+    AppConfigs? configs,
+  }) {
+    return AppData(
+      userInfo: userInfo ?? this.userInfo,
+      trending: trending ?? this.trending,
+      followingPortfolio: followingPortfolio ?? this.followingPortfolio,
+      command: command ?? this.command,
+      configs: configs ?? this.configs,
+    );
+  }
+}
+
+class AppConfigs {
+  final int conversionRate;
+  final int minimumFee;
+  final Map<int, int> limitFollowingByVipLevel;
+  final Map<int, int> limitStockByVipLevel;
+
+  AppConfigs({
+    required this.conversionRate,
+    required this.minimumFee,
+    required this.limitFollowingByVipLevel,
+    required this.limitStockByVipLevel,
+  });
+
+  factory AppConfigs.fromJson(Map<String, dynamic> json) {
+    return AppConfigs(
+      conversionRate: _parseInt(json['conversion_rate']),
+      minimumFee: _parseInt(json['minimum_fee']),
+      limitFollowingByVipLevel: _parseIntMap(json['limit_following_by_vip_level']),
+      limitStockByVipLevel: _parseIntMap(json['limit_stock_by_vip_level']),
+    );
+  }
+
+  factory AppConfigs.fromMap(Map<String, dynamic> map) {
+    return AppConfigs(
+      conversionRate: _parseInt(map['conversion_rate']),
+      minimumFee: _parseInt(map['minimum_fee']),
+      limitFollowingByVipLevel: _parseIntMap(map['limit_following_by_vip_level']),
+      limitStockByVipLevel: _parseIntMap(map['limit_stock_by_vip_level']),
+    );
+  }
+
+  // Helper methods để parse dữ liệu an toàn
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  static Map<int, int> _parseIntMap(dynamic value) {
+    if (value == null) return {};
+
+    // Nếu là Array [20, 25, 30] -> chuyển thành Map {0: 20, 1: 25, 2: 30}
+    if (value is List) {
+      final Map<int, int> result = {};
+      for (int i = 0; i < value.length; i++) {
+        result[i] = _parseInt(value[i]);
+      }
+      return result;
+    }
+
+    // Nếu là Map {"0": 20, "1": 25} -> chuyển thành Map {0: 20, 1: 25}
+    if (value is Map) {
+      final Map<int, int> result = {};
+      value.forEach((key, val) {
+        final intKey = _parseInt(key);
+        final intValue = _parseInt(val);
+        result[intKey] = intValue;
+      });
+      return result;
+    }
+
+    return {};
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'conversion_rate': conversionRate,
+      'minimum_fee': minimumFee,
+      'limit_following_by_vip_level': limitFollowingByVipLevel,
+      'limit_stock_by_vip_level': limitStockByVipLevel,
+    };
+  }
+
+  AppConfigs copyWith({
+    int? conversionRate,
+    int? minimumFee,
+    Map<int, int>? limitFollowingByVipLevel,
+    Map<int, int>? limitStockByVipLevel,
+  }) {
+    return AppConfigs(
+      conversionRate: conversionRate ?? this.conversionRate,
+      minimumFee: minimumFee ?? this.minimumFee,
+      limitFollowingByVipLevel: limitFollowingByVipLevel ?? this.limitFollowingByVipLevel,
+      limitStockByVipLevel: limitStockByVipLevel ?? this.limitStockByVipLevel,
+    );
+  }
+
+  // Helper methods để lấy limit theo vip level
+  int getFollowingLimitByVipLevel(int vipLevel) {
+    return limitFollowingByVipLevel[vipLevel] ?? 0;
+  }
+
+  int getStockLimitByVipLevel(int vipLevel) {
+    return limitStockByVipLevel[vipLevel] ?? 0;
+  }
+}

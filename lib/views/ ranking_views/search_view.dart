@@ -5,6 +5,9 @@ import 'package:pinput/pinput.dart';
 import 'package:get/get.dart';
 
 import '../../../utils/colorApp.dart';
+import '../../app/routes.dart';
+import '../../controllers/home_controllers/home_controller.dart';
+import '../../controllers/ranking_controllers/search_controller.dart';
 
 
 class SearchView extends StatefulWidget {
@@ -16,6 +19,8 @@ class SearchView extends StatefulWidget {
 
 
 class _SearchViewState extends State<SearchView> {
+  final SearchPortfolioController searchController = Get.put(SearchPortfolioController());
+  final HomeController homeController = Get.find<HomeController>();
 
 
   @override
@@ -67,6 +72,12 @@ class _SearchViewState extends State<SearchView> {
                                 height: 1.43,
                                 letterSpacing: -0.2
                             ),
+                            onSubmitted: (String value) {
+                              searchController.handleSearchPortfolio(value);
+                              Get.back();
+                              homeController.goToTab(1);
+                              searchController.checkSearch.value = true;
+                            },
                             decoration: InputDecoration(
                               hintText: 'Tìm kiếm danh mục',
                               filled: true,
@@ -101,7 +112,7 @@ class _SearchViewState extends State<SearchView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(height: 16),
-                  Text('Tìm kiếm phổ biến',
+                  const Text('Tìm kiếm phổ biến',
                     style: TextStyle(
                       fontSize: 16,
                       height: 1.5,

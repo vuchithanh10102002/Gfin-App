@@ -5,9 +5,10 @@ import 'package:gfin/views/widgets/screen_container.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'dart:math' as math;
+import 'package:get/get.dart';
 
+import '../../../controllers/g_controllers/tracking_fee_controller.dart';
 import '../../../utils/colorApp.dart';
-
 
 class HistoryTrans extends StatefulWidget {
   const HistoryTrans({super.key});
@@ -17,24 +18,48 @@ class HistoryTrans extends StatefulWidget {
 }
 
 class _HistoryTransState extends State<HistoryTrans> {
-  final List<String> itemsSelect = ['Option 1', 'Option 2', 'Option 3'];
-  String? selectedValue;
+  final TrackingFeeController controller = Get.find<TrackingFeeController>();
+  final ScrollController _scrollController = ScrollController();
   bool isDropdownOpened = false;
-  List<bool> statusList = [true, false, true, false, true];
   int _currentIndex = 0;
 
-  DateTime? _startDate;
-  DateTime? _endDate;
+  @override
+  void initState() {
+    super.initState();
+    controller.fetchHistoryTrackingFee();
+    _scrollController.addListener(_scrollListener);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_scrollListener);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollListener() {
+    if (_scrollController.position.pixels ==
+        _scrollController.position.maxScrollExtent) {
+      if (!controller.isLoading.value && controller.hasMore.value) {
+        controller.fetchHistoryTrackingFee(isLoadMore: true);
+      }
+      if (!controller.isLoading2.value && controller.hasMore2.value) {
+        controller.fetchHistoryCashOut(isLoadMore: true);
+      }
+    }
+  }
 
   String get _displayText {
-    if (_startDate == null || _endDate == null) return 'Chọn khoảng thời gian';
+    if (controller.fromDate.value == null || controller.toDate.value == null) {
+      return 'Chọn khoảng thời gian';
+    }
     final format = DateFormat('dd/MM/yyyy');
-    return '${format.format(_startDate!)} -> ${format.format(_endDate!)}';
+    return '${format.format(controller.fromDate.value!)} -> ${format.format(controller.toDate.value!)}';
   }
 
   void _showDateRangePicker() {
-    DateTime? tempStartDate = _startDate;
-    DateTime? tempEndDate = _endDate;
+    DateTime? tempStartDate = controller.fromDate.value;
+    DateTime? tempEndDate = controller.toDate.value;
 
     showDialog(
       context: context,
@@ -74,12 +99,9 @@ class _HistoryTransState extends State<HistoryTrans> {
                     child: Text("Hủy"),
                   ),
                   SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: () {
-                      setState(() {
-                        _startDate = tempStartDate;
-                        _endDate = tempEndDate;
-                      });
+                  ElevatedButton(                    onPressed: () {
+                      controller.setDateRange(tempStartDate, tempEndDate);
+                      controller.setDateRange2(tempStartDate, tempEndDate);
                       Navigator.pop(ctx);
                     },
                     style: ElevatedButton.styleFrom(
@@ -88,7 +110,10 @@ class _HistoryTransState extends State<HistoryTrans> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    child: Text("Chọn", style: TextStyle(color: Colors.white),),
+                    child: const Text(
+                      "Chọn",
+                      style: TextStyle(color: Colors.white),
+                    ),
                   ),
                 ],
               )
@@ -99,14 +124,30 @@ class _HistoryTransState extends State<HistoryTrans> {
     );
   }
 
+  String _getTransactionIcon(String? type) {
+    switch (type) {
+      case 'charge':
+        return 'assets/icons/wallet-add.svg';
+      case 'withdraw':
+        return 'assets/icons/wallet-minus.svg';
+      case 'earn_fee':
+        return 'assets/icons/arrow-up-2.svg';
+      case 'pay_fee':
+        return 'assets/icons/arrow-down-5.svg';
+      case 'cash_out':
+        return 'assets/icons/arrow-down-5.svg';
+      default:
+        return 'assets/icons/wallet-add.svg';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    double height = MediaQuery.of(context).size.height;
     final double screenHeight = MediaQuery.of(context).size.height;
     final double appBarHeight = kToolbarHeight;
     final double statusBarHeight = MediaQuery.of(context).padding.top;
-
     final double bodyHeight = screenHeight - appBarHeight - statusBarHeight;
+
     return ScreenContainer(
         bg_color: Colors.white,
         content_color: ColorApp.backgroundGrey13,
@@ -140,7 +181,8 @@ class _HistoryTransState extends State<HistoryTrans> {
                       tabs: const [
                         Tab(
                           height: 40,
-                          child: Text('Biến động số dư',
+                          child: Text(
+                            'Biến động số dư',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 16,
@@ -151,7 +193,8 @@ class _HistoryTransState extends State<HistoryTrans> {
                         ),
                         Tab(
                           height: 40,
-                          child: Text('Lịch sử yêu cầu rút',
+                          child: Text(
+                            'Lịch sử yêu cầu rút',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 16,
@@ -180,25 +223,25 @@ class _HistoryTransState extends State<HistoryTrans> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
-                        child: Column(
+                          child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
                             'Thời gian giao dịch',
-                              style: TextStyle(
-                                  color: ColorApp.textGrey2,
-                                  fontSize: 12,
-                                  height: 1.33
+                            style: TextStyle(
+                                color: ColorApp.textGrey2,
+                                fontSize: 12,
+                                height: 1.33),
+                          ),
+                          SizedBox(height: 4),
+                          Obx(
+                              () => Text(
+                                _displayText,
+                                style: TextStyle(fontSize: 16, height: 1.5),
                               ),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              _displayText,
-                              style: TextStyle(fontSize: 16, height: 1.5),
-                            ),
-                          ],
-                        )
-                      ),
+                          )
+                        ],
+                      )),
                       SvgPicture.asset(
                         'assets/icons/arrow-down-2.svg',
                       ),
@@ -208,28 +251,60 @@ class _HistoryTransState extends State<HistoryTrans> {
               ),
               SizedBox(height: 16),
               Visibility(
-                visible: _currentIndex == 0 ? true : false,
-                child: Container(
-                  margin: EdgeInsets.only(bottom: 16),
-                  child: const Text(
-                    '*Lưu ý: giới hạn khoảng thời gian tìm kiếm trong vòng 3 tháng',
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.33,
-                      color: ColorApp.textGrey2
+                  visible: _currentIndex == 0,
+                  child: Container(
+                    margin: EdgeInsets.only(bottom: 16),
+                    child: const Text(
+                      '*Lưu ý: giới hạn khoảng thời gian tìm kiếm trong vòng 3 tháng',
+                      style: TextStyle(
+                          fontSize: 12,
+                          height: 1.33,
+                          color: ColorApp.textGrey2),
                     ),
-                  ),
-                )
-              ),
+                  )),
+              // First tab: Biến động số dư
               Visibility(
-                visible: _currentIndex == 0 ? true : false,
-                  child: Expanded(
-                    child: ListView.builder(
-                      itemCount: 10,
+                visible: _currentIndex == 0,
+                child: Expanded(
+                  child: Obx(() {
+                    if (controller.isLoading.value && controller.transactions.isEmpty) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (controller.transactions.isEmpty) {
+                      return const Center(
+                        child: Text(
+                          'Không có giao dịch nào',
+                          style: TextStyle(fontSize: 14, color: ColorApp.textGrey2),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      controller: _scrollController,
+                      itemCount: controller.transactions.length + (controller.hasMore.value ? 1 : 0),
                       shrinkWrap: true,
                       itemBuilder: (context, index) {
+                        if (index == controller.transactions.length) {
+                          if (controller.isLoading.value) {
+                            return const Padding(
+                              padding: EdgeInsets.all(8.0),
+                              child: Center(child: CircularProgressIndicator()),
+                            );
+                          }
+                          return const SizedBox();
+                        }
+
+                        final transaction = controller.transactions[index];
+                        final type = transaction['type'] as String;
+                        final amount = transaction['money_txt'];
+                        final date = transaction['created'];
+
+                        final isNegative = type == 'withdraw' || type == 'pay_fee' || type == 'cash_out';
+                        final amountColor = isNegative ? ColorApp.colorRed : ColorApp.colorGreen2;
+
                         return Padding(
-                          padding: EdgeInsets.only(bottom: 14),
+                          padding: const EdgeInsets.only(bottom: 14),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,205 +315,250 @@ class _HistoryTransState extends State<HistoryTrans> {
                                   Container(
                                     width: 32,
                                     height: 32,
-                                    padding: EdgeInsets.all(4),
+                                    padding: const EdgeInsets.all(4),
                                     decoration: BoxDecoration(
-                                        color: ColorApp.backgroundRed3,
-                                        borderRadius: BorderRadius.circular(100)
+                                      color: isNegative ? ColorApp.backgroundRed3 : ColorApp.backgroundGreen,
+                                      borderRadius: BorderRadius.circular(100)
                                     ),
                                     child: SvgPicture.asset(
-                                      'assets/icons/arrow_up_4.svg',
+                                      _getTransactionIcon(type),
                                       width: 20,
                                     ),
                                   ),
-                                  SizedBox(width: 8),
-                                  const Column(
+                                  const SizedBox(width: 8),
+                                  Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Rút tiền về TCB****90',
-                                        style: TextStyle(
-                                            fontSize: 14,
-                                            height: 1.43
+                                      Text(
+                                        transaction['title'],
+                                        style: const TextStyle(fontSize: 14, height: 1.43),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        date,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          height: 1.33,
+                                          color: ColorApp.textGrey2
                                         ),
                                       ),
-                                      SizedBox(height: 4),
-                                      Text('20/08/2021',
-                                        style: TextStyle(
-                                            fontSize: 12,
-                                            height: 1.33,
-                                            color: ColorApp.textGrey2
-                                        ),
-                                      ),
-                                      SizedBox(height: 4),
-                                      Text('Số dư ví: *******',
-                                        style: TextStyle(
-                                            fontSize: 12,
-                                            height: 1.33,
-                                            color: ColorApp.textGrey2
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Số dư ví: ${transaction['remaining_g_point']}đ',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          height: 1.33,
+                                          color: ColorApp.textGrey2
                                         ),
                                       ),
                                     ],
                                   )
                                 ],
                               ),
-                              const Text('-1,100,000đ',
+                              Text(
+                                amount,
                                 style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.43,
-                                    color: ColorApp.colorRed
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.43,
+                                  color: amountColor
                                 ),
                               )
                             ],
                           ),
                         );
                       },
-                    ),
-                  )
+                    );
+                  }),
+                ),
               ),
+
+              // Second tab: Lịch sử yêu cầu rút
               Visibility(
-                  visible: _currentIndex == 1 ? true : false,
-                  child: Expanded(
-                      child: ListView.builder(
-                        itemCount: 10,
-                        shrinkWrap: true,
-                        itemBuilder: (context, index) {
-                          return Container(
-                            padding: EdgeInsets.all(16),
-                            margin: EdgeInsets.only(bottom: 16),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: Colors.white
-                            ),
-                            child: const Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text('Thời gian yêu cầu:',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.66,
-                                          color: ColorApp.textGrey2
-                                      ),
+                visible: _currentIndex == 1,
+                child: Expanded(
+                  child: Obx(() {
+                    if (controller.isLoading2.value && controller.cashOuts.isEmpty) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (controller.cashOuts.isEmpty) {
+                      return const Center(
+                        child: Text(
+                          'Không có yêu cầu rút tiền nào',
+                          style: TextStyle(fontSize: 14, color: ColorApp.textGrey2),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      controller: _scrollController,
+                      itemCount: controller.cashOuts.length + (controller.hasMore2.value ? 1 : 0),
+                      shrinkWrap: true,
+                      itemBuilder: (context, index) {
+                        if (index == controller.cashOuts.length) {
+                          if (controller.isLoading2.value) {
+                            return const Padding(
+                              padding: EdgeInsets.all(8.0),
+                              child: Center(child: CircularProgressIndicator()),
+                            );
+                          }
+                          return const SizedBox();
+                        }
+
+                        final cashout = controller.cashOuts[index];
+                        final status = cashout['type'] as String?;
+                        final statusText = cashout['status_txt'] as String? ?? 'Chờ xử lý';
+                        final statusColor = status == 'success' 
+                          ? ColorApp.colorGreen2 
+                          : status == 'failed'
+                              ? ColorApp.colorRed
+                              : ColorApp.textGrey2;
+                            
+                        return Container(
+                          padding: const EdgeInsets.all(16),
+                          margin: const EdgeInsets.only(bottom: 16),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: Colors.white
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Thời gian yêu cầu:',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      height: 1.66,
+                                      color: ColorApp.textGrey2
                                     ),
-                                    Text('09:41:20, 20/08/2024',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1.66,
-                                        letterSpacing: -0.24
-                                      ),
+                                  ),
+                                  Text(
+                                    cashout['created_at'] ?? '',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      height: 1.66,
+                                      letterSpacing: -0.24
                                     ),
-                                  ],
-                                ),
-                                SizedBox(height: 12),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Thụ hưởng:',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.66,
-                                          color: ColorApp.textGrey2
-                                      ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Thụ hưởng:',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      height: 1.66,
+                                      color: ColorApp.textGrey2
                                     ),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.end,
-                                      children: [
-                                        Text('CHU QUANG ANH',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            height: 1.43
-                                          ),
+                                  ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        cashout['bank_account_name'] ?? '',
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1.43
                                         ),
-                                        Text('0789454545 - MBBank',
-                                          style: TextStyle(
-                                              fontSize: 12,
-                                              height: 1.66,
-                                              color: ColorApp.textGrey2
-                                          ),
+                                      ),
+                                      Text(
+                                        '${cashout['bank_account_no'] ?? ''} - ${cashout['bank_name'] ?? ''}',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          height: 1.66,
+                                          color: ColorApp.textGrey2
                                         ),
-                                      ],
-                                    )
-                                  ],
-                                ),
-                                SizedBox(height: 12),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text('Thụ hưởng:',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.66,
-                                          color: ColorApp.textGrey2
                                       ),
+                                    ],
+                                  )
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Số tiền:',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      height: 1.66,
+                                      color: ColorApp.textGrey2
                                     ),
-                                    Text('1,000,000 đ',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.66,
-                                          letterSpacing: -0.24
-                                      ),
+                                  ),
+                                  Text(
+                                    cashout['money_txt'],
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      height: 1.66,
+                                      letterSpacing: -0.24
                                     ),
-                                  ],
-                                ),
-                                SizedBox(height: 12),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text('Mã yêu cầu:',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.66,
-                                          color: ColorApp.textGrey2
-                                      ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Mã yêu cầu:',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      height: 1.66,
+                                      color: ColorApp.textGrey2
                                     ),
-                                    Text('02384BCTN20596',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.66,
-                                          letterSpacing: -0.24
-                                      ),
+                                  ),
+                                  Text(
+                                    cashout['ma_gd'] ?? '',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      height: 1.66,
+                                      letterSpacing: -0.24
                                     ),
-                                  ],
-                                ),
-                                SizedBox(height: 12),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text('Trạng thái',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.66,
-                                          color: ColorApp.textGrey2
-                                      ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Trạng thái',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      height: 1.66,
+                                      color: ColorApp.textGrey2
                                     ),
-                                    Text('Thành công',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1.66,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.24,
-                                        color: ColorApp.colorGreen2
-                                      ),
+                                  ),
+                                  Text(
+                                    statusText,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      height: 1.66,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: -0.24,
+                                      color: statusColor
                                     ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      )
-                  ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  }),
+                ),
               ),
             ],
           ),
-        )
-
-
-    );
+        ));
   }
-
-
 }

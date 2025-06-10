@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:gfin/views/widgets/button_primary.dart';
-import 'package:gfin/views/widgets/text_input_container.dart';
-import 'dart:math' as math;
+import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
+import '../../controllers/app_controllers/user_controller.dart';
 import '../../utils/colorApp.dart';
 
 
@@ -14,6 +15,49 @@ class PopupRutG extends StatefulWidget {
 }
 
 class _PopupRutGState extends State<PopupRutG> {
+  final UserController userController = Get.find<UserController>();
+  final TextEditingController gController = TextEditingController();
+  final TextEditingController moneyController = TextEditingController();
+  final NumberFormat currencyFormat = NumberFormat('#,###');
+
+  static const double G_RATE = 835;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Lắng nghe thay đổi từ TextField số G
+    gController.addListener(_onGChanged);
+  }
+
+  @override
+  void dispose() {
+    gController.removeListener(_onGChanged);
+    gController.dispose();
+    moneyController.dispose();
+    super.dispose();
+  }
+
+  void _onGChanged() {
+    String gText = gController.text.replaceAll(',', ''); // Bỏ dấu phay
+
+    if (gText.isEmpty) {
+      moneyController.text = '';
+      return;
+    }
+
+    // Parse số G
+    double? gAmount = double.tryParse(gText);
+    if (gAmount != null) {
+      // Tính số tiền = số G × 835
+      double moneyAmount = gAmount * G_RATE;
+
+      // Format số tiền với dấu phân cách
+      moneyController.text = currencyFormat.format(moneyAmount.toInt()) + 'đ';
+    } else {
+      moneyController.text = '';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,8 +96,8 @@ class _PopupRutGState extends State<PopupRutG> {
                   ),
                   Row(
                     children: [
-                      Text('300',
-                        style: TextStyle(
+                      Text('${userController.userRes.value.data!.g_points}',
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           height: 1.5
@@ -85,6 +129,27 @@ class _PopupRutGState extends State<PopupRutG> {
                         ),
                         SizedBox( height: 6),
                         TextField(
+                          controller: gController,
+                          keyboardType: TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                            // Formatter để thêm dấu phân cách cho số G
+                            TextInputFormatter.withFunction((oldValue, newValue) {
+                              if (newValue.text.isEmpty) return newValue;
+
+                              String cleanText = newValue.text.replaceAll(',', '');
+                              double? value = double.tryParse(cleanText);
+
+                              if (value != null) {
+                                String formatted = currencyFormat.format(value.toInt());
+                                return TextEditingValue(
+                                  text: formatted,
+                                  selection: TextSelection.collapsed(offset: formatted.length),
+                                );
+                              }
+                              return newValue;
+                            }),
+                          ],
                           decoration: InputDecoration(
                             prefixIcon: Container(
                               padding: EdgeInsets.fromLTRB(16, 13, 5, 13),
@@ -109,6 +174,7 @@ class _PopupRutGState extends State<PopupRutG> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             contentPadding: EdgeInsets.symmetric(vertical: 13, horizontal: 16),
+                            hintText: 'Nhập số G',
                           ),
                         )
                       ],
@@ -141,21 +207,9 @@ class _PopupRutGState extends State<PopupRutG> {
                           ),
                           SizedBox( height: 6),
                           TextField(
+                            controller: moneyController,
+                            readOnly: true, // Không cho phép chỉnh sửa trực tiếp
                             decoration: InputDecoration(
-                              prefixIcon: Container(
-                                padding: EdgeInsets.fromLTRB(12, 7, 5, 0),
-                                child: const Text('đ',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    letterSpacing: -0.2
-                                  ),
-                                ),
-                              ),
-                              prefixIconConstraints: const BoxConstraints(
-                                minWidth: 32,
-                                minHeight: 32,
-                              ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -168,6 +222,10 @@ class _PopupRutGState extends State<PopupRutG> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               contentPadding: EdgeInsets.symmetric(vertical: 13, horizontal: 16),
+                              hintText: '0',
+                              // Màu nền khác để thể hiện read-only
+                              fillColor: Colors.grey[50],
+                              filled: true,
                             ),
                           )
                         ],
@@ -206,9 +264,9 @@ class _PopupRutGState extends State<PopupRutG> {
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
 
                           ),
-                          child: Text(
+                          child: const Text(
                             'Hủy',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: ColorApp.textBlue2
@@ -250,67 +308,6 @@ class _PopupRutGState extends State<PopupRutG> {
                 ],
               )
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class ControlItem extends StatefulWidget {
-  final bool initialValue;
-
-  const ControlItem({
-    Key? key,
-    this.initialValue = false,
-  }) : super(key: key);
-
-  @override
-  State<ControlItem> createState() => _ControlItemState();
-}
-
-class _ControlItemState extends State<ControlItem> {
-
-  late bool isSwitched;
-
-  @override
-  void initState() {
-    super.initState();
-    isSwitched = widget.initialValue;
-  }
-
-  void _toggleSwitch() {
-    setState(() {
-      isSwitched = !isSwitched;
-    });
-  }
-
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _toggleSwitch,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        width: 36,
-        height: 20,
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: isSwitched ? ColorApp.main : Color.fromRGBO(0, 0, 0, 0.1),
-        ),
-        child: AnimatedAlign(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          alignment: isSwitched ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            width: 16,
-            height: 16,
-            padding: EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isSwitched ? ColorApp.backgroundPurple : Colors.white,
-            ),
           ),
         ),
       ),

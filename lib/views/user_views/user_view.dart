@@ -19,33 +19,20 @@ class UserView extends StatefulWidget {
 }
 
 class _UserViewState extends State<UserView>{
-  UserController userController = Get.put(UserController());
+  UserController userController = Get.find<UserController>();
   bool isAdmin = false;
 
   int _currentIndex = 0;
   int status = 1;
   bool isExpanded = false;
+  bool needsExpansion = false;
+  final GlobalKey _contentKey = GlobalKey();
 
   int get itemCount => 8;
 
-  List<Widget> items = List.generate(8, (index) => CategoryFollowItem());
+  List<Widget> items = List.generate(8, (index) => CategoryFollowItem(item: null,));
 
   List<Widget> category_items = List.generate(20, (index) => CategoryUserItem());
-
-  final List<Map<String, dynamic>> tabItems = [
-    {
-      'icon': 'assets/icons/search.svg'
-    },
-    {
-      'title': 'Danh mục đã tạo',
-    },
-    {
-      'title': 'Đang theo dõi'
-    },
-    {
-      'title': 'Bất động sản',
-    },
-  ];
 
   void _showPopup() {
     showDialog(
@@ -55,10 +42,12 @@ class _UserViewState extends State<UserView>{
   }
 
   List<Tab> buildTabs(int currentIndex) {
-    return List.generate(tabItems.length, (index) {
-      final item = tabItems[index];
+    return List.generate(userController.tabItems.length, (index) {
+      final item = userController.tabItems[index];
       final bool hasIcon = item['icon'] != null;
       final bool hasTitle = item['title'] != null;
+
+      if (index == 2 && isAdmin != true) return Tab(child: SizedBox.shrink());
 
       return
         Tab(
@@ -90,8 +79,11 @@ class _UserViewState extends State<UserView>{
   }
 
   List<Widget> buildTabViews() {
-    return List.generate(tabItems.length, (index) {
+    return List.generate(userController.tabData.length, (index) {
+
       if (_currentIndex != index) return Container();
+
+      if (index == 2 && isAdmin != true) return SizedBox.shrink();
 
       if (_currentIndex == 0) {
         return Expanded(
@@ -138,18 +130,28 @@ class _UserViewState extends State<UserView>{
       // Giao diện mặc định cho các tab khác
       return Expanded(
         child: ListView.builder(
-          itemCount: 20,
+          itemCount: userController.tabData[index]?.length,
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 16),
-          itemBuilder: (context, index) {
+          itemBuilder: (context, userIndex) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 16),
-              child: CategoryUserItem(),
+              child: CategoryUserItem(item: userController.tabData[index]?[userIndex]),
             );
           },
         ),
       );
     });
+  }
+
+  void _checkContentHeight() {
+    final RenderBox? renderBox = _contentKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox != null) {
+      final contentHeight = renderBox.size.height;
+      setState(() {
+        needsExpansion = contentHeight > 110;
+      });
+    }
   }
 
   @override
@@ -162,12 +164,22 @@ class _UserViewState extends State<UserView>{
     if (args != null) {
       isAdmin = args['isAdmin'] ?? false;
     }
+
+    if (args?['userId'] != null) {
+      userController = Get.find<UserController>();
+      userController.idUser.value = args?['userId'];
+
+      userController.loadData();
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkContentHeight();
+    });
   }
 
 
   @override
   Widget build(BuildContext context) {
-
     return SafeArea(
         child: Scaffold(
             backgroundColor: ColorApp.textPrimary,
@@ -220,10 +232,10 @@ class _UserViewState extends State<UserView>{
                                             borderRadius: BorderRadius.circular(50)
                                         ),
                                         child: Obx(
-                                            () => userController.userRes.value.data?.avatar != null &&
-                                                userController.userRes.value.data!.avatar!.isNotEmpty
+                                            () => userController.userDetail['avatar'] != null &&
+                                                userController.userDetail['avatar'].isNotEmpty
                                                 ? Image.network(
-                                              userController.userRes.value.data!.avatar!,
+                                              userController.userDetail['avatar'],
                                               width: 80,
                                               height: 80,
                                               fit: BoxFit.cover,
@@ -245,7 +257,7 @@ class _UserViewState extends State<UserView>{
                                           children: [
                                             Obx(
                                               () => Text(
-                                                userController.userRes.value.data?.fullname ?? '',
+                                                userController.userDetail['fullname'],
                                                 style: const TextStyle(
                                                     fontSize: 20,
                                                     fontWeight: FontWeight.w600,
@@ -256,9 +268,9 @@ class _UserViewState extends State<UserView>{
                                               )
                                             ),
                                             const SizedBox(height: 12),
-                                            if(userController.userRes.value.data?.level != 0)
+                                            if(userController.userDetail['level'] != 0 && userController.userDetail['level'] != null)
                                               SvgPicture.asset(
-                                                'assets/icons/Vip${userController.userRes.value.data!.level}.svg',
+                                                'assets/icons/Vip${userController.userDetail['level']}.svg',
                                                 fit: BoxFit.cover,
                                               ),
                                           ],
@@ -335,21 +347,21 @@ class _UserViewState extends State<UserView>{
                                             padding: const EdgeInsets.symmetric(horizontal: 6),
                                             decoration: BoxDecoration(
                                                 borderRadius: BorderRadius.circular(10),
-                                                color: userController.userRes.value.data!.avg_profit_loss == 0 ? ColorApp.colorYellow : (userController.userRes.value.data!.avg_profit_loss > 0 ? ColorApp.colorGreen : ColorApp.colorRed)
+                                                color: userController.userDetail['avg_profit_loss'] == 0 ? ColorApp.colorYellow : (userController.userDetail['avg_profit_loss'] > 0 ? ColorApp.colorGreen : ColorApp.colorRed)
                                             ),
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
-                                                if(userController.userRes.value.data?.avg_profit_loss != 0)
+                                                if(userController.userDetail['avg_profit_loss'] != 0)
                                                   SvgPicture.asset(
-                                                    userController.userRes.value.data!.avg_profit_loss > 0 ? 'assets/icons/up.svg' : 'assets/icons/down.svg',
+                                                    userController.userDetail['avg_profit_loss'] > 0 ? 'assets/icons/up.svg' : 'assets/icons/down.svg',
                                                   )
                                                 ,
                                                 const SizedBox(width: 3),
                                                 Text(
-                                                  userController.userRes.value.data?.avg_profit_loss_txt != null &&
-                                                      userController.userRes.value.data!.avg_profit_loss_txt != ''
-                                                  ? '${userController.userRes.value.data?.avg_profit_loss_txt}' : '0.00%',
+                                                  userController.userDetail['avg_profit_loss_txt'] != null &&
+                                                      userController.userDetail['avg_profit_loss_txt'] != ''
+                                                  ? '${userController.userDetail['avg_profit_loss_txt']}' : '0.00%',
                                                   style: const TextStyle(
                                                       fontSize: 12,
                                                       fontWeight: FontWeight.w500,
@@ -386,7 +398,7 @@ class _UserViewState extends State<UserView>{
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
-                                            '${userController.userRes.value.data!.total_followers}',
+                                            '${userController.userDetail['total_followers']}',
                                             style: const TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w600,
@@ -425,7 +437,7 @@ class _UserViewState extends State<UserView>{
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
-                                            '${userController.userRes.value.data!.total_followed}',
+                                            '${userController.userDetail['total_followed']}',
                                             style: const TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w600,
@@ -442,13 +454,14 @@ class _UserViewState extends State<UserView>{
                             ),
                           ),
                           SizedBox(
-                            height: isExpanded ? null : 110,
+                            height: needsExpansion ? (isExpanded ? null : 110) : null,
                             child: ClipRect(
                               child: Stack(
                                 children: [
                                   SingleChildScrollView(
                                     physics: NeverScrollableScrollPhysics(),
                                     child: Column(
+                                      key: _contentKey,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         SizedBox(height: 16),
@@ -462,7 +475,7 @@ class _UserViewState extends State<UserView>{
                                         ),
                                         Obx(
                                           () => Text(
-                                            userController.userRes.value.data!.introduction ?? '',
+                                            userController.userDetail['introduction'] ?? '',
                                             style: const TextStyle(
                                                 fontSize: 14,
                                                 letterSpacing: -0.28,
@@ -471,7 +484,7 @@ class _UserViewState extends State<UserView>{
                                           )
                                         ),
 
-                                        if(userController.userRes.value.data!.investment_experience != null)
+                                        if(userController.userDetail['investment_experience'] != '')
                                           Column(
                                             mainAxisSize: MainAxisSize.min,
                                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -487,7 +500,7 @@ class _UserViewState extends State<UserView>{
                                               ),
                                               Obx(
                                                 () => Text(
-                                                  userController.userRes.value.data!.investment_experience ?? '',
+                                                  userController.userDetail['investment_experience'] ?? '',
                                                   style: const TextStyle(
                                                       fontSize: 14,
                                                       letterSpacing: -0.28,
@@ -498,7 +511,7 @@ class _UserViewState extends State<UserView>{
                                             ],
                                           ),
 
-                                        if(userController.userRes.value.data!.education_level != null)
+                                        if(userController.userDetail['education_level'] != '')
                                           Column(
                                             mainAxisSize: MainAxisSize.min,
                                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -514,7 +527,7 @@ class _UserViewState extends State<UserView>{
                                               ),
                                               Obx(
                                                 () => Text(
-                                                  userController.userRes.value.data!.education_level ?? '',
+                                                  userController.userDetail['education_level'] ?? '',
                                                   style: const TextStyle(
                                                       fontSize: 14,
                                                       letterSpacing: -0.28,
@@ -525,7 +538,7 @@ class _UserViewState extends State<UserView>{
                                             ],
                                           ),
 
-                                        if(userController.userRes.value.data!.archievement != null)
+                                        if(userController.userDetail['archievement'] != '')
                                           Column(
                                             mainAxisSize: MainAxisSize.min,
                                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -541,7 +554,7 @@ class _UserViewState extends State<UserView>{
                                               ),
                                               Obx(
                                                 () => Text(
-                                                  userController.userRes.value.data?.archievement ?? '',
+                                                  userController.userDetail['archievement'] ?? '',
                                                   style: const TextStyle(
                                                       fontSize: 14,
                                                       letterSpacing: -0.28,
@@ -554,7 +567,9 @@ class _UserViewState extends State<UserView>{
                                       ],
                                     ),
                                   ),
-                                  Positioned(
+
+                                  if (needsExpansion)
+                                    Positioned(
                                     top: 0,
                                     bottom: 0,
                                     left: 0,
@@ -577,34 +592,36 @@ class _UserViewState extends State<UserView>{
                               ),
                             ),
                           ),
-                          SizedBox(height: 19),
-                          GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  isExpanded = !isExpanded;
-                                });
-                              },
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Text(isExpanded ? 'Thu gọn' : 'Mở rộng',
-                                    style: const TextStyle(
-                                        fontSize: 14,
-                                        letterSpacing: -0.28,
-                                        color: ColorApp.colorPurple
+                          if (needsExpansion) ...[
+                            SizedBox(height: 19),
+                            GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    isExpanded = !isExpanded;
+                                  });
+                                },
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    Text(isExpanded ? 'Thu gọn' : 'Mở rộng',
+                                      style: const TextStyle(
+                                          fontSize: 14,
+                                          letterSpacing: -0.28,
+                                          color: ColorApp.colorPurple
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(width: 4),
-                                  Transform.rotate(
-                                    angle: isExpanded ? math.pi : 0,
-                                    child: SvgPicture.asset(
-                                      'assets/icons/arrow-down-4.svg',
+                                    SizedBox(width: 4),
+                                    Transform.rotate(
+                                      angle: isExpanded ? math.pi : 0,
+                                      child: SvgPicture.asset(
+                                        'assets/icons/arrow-down-4.svg',
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              )
-                          ),
+                                  ],
+                                )
+                            ),
+                          ],
                           SizedBox(height: 16)
                         ],
                       ),
@@ -615,7 +632,7 @@ class _UserViewState extends State<UserView>{
                       child: Column(
                         children: [
                           DefaultTabController(
-                            length: tabItems.length,
+                            length: userController.tabItems.length,
                             child: TabBar(
                                 tabAlignment: TabAlignment.start,
                                 onTap: (index) {
@@ -644,7 +661,7 @@ class _UserViewState extends State<UserView>{
                                 GestureDetector(
                                   child: Row(
                                     children: [
-                                      Text('No. followers',
+                                      const Text('No. followers',
                                         style: TextStyle(
                                             fontSize: 12,
                                             height: 1.16,
@@ -673,7 +690,7 @@ class _UserViewState extends State<UserView>{
                                 GestureDetector(
                                   child: Row(
                                     children: [
-                                      Text('Rating',
+                                      const Text('Rating',
                                         style: TextStyle(
                                             fontSize: 12,
                                             height: 1.16,
@@ -702,7 +719,7 @@ class _UserViewState extends State<UserView>{
                                 GestureDetector(
                                   child: Row(
                                     children: [
-                                      Text('% lợi nhuận',
+                                      const Text('% lợi nhuận',
                                         style: TextStyle(
                                             fontSize: 12,
                                             height: 1.16,

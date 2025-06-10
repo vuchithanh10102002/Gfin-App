@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:intl/intl.dart';
 
 import '../../utils/colorApp.dart';
 
@@ -10,6 +12,7 @@ class TextInput2 extends StatefulWidget {
   final bool obscureText;
   final String? tooltipMessage;
   final String? suffixIcon;
+  final int? maxValue; // Giới hạn số tối đa
 
   const TextInput2({
     super.key,
@@ -18,12 +21,12 @@ class TextInput2 extends StatefulWidget {
     this.keyboardType = TextInputType.text,
     this.obscureText = false,
     this.tooltipMessage,
-    this.suffixIcon
+    this.suffixIcon,
+    this.maxValue, // Thêm parameter này
   });
 
   @override
-  State<TextInput2> createState() =>
-      _TextInput2State();
+  State<TextInput2> createState() => _TextInput2State();
 }
 
 class _TextInput2State extends State<TextInput2> {
@@ -46,10 +49,35 @@ class _TextInput2State extends State<TextInput2> {
 
   void _handleFocusChange() => setState(() {});
 
+  // Kiểm tra có lỗi không (số vượt quá max)
+  bool get _hasError {
+    if (widget.maxValue == null) return false;
+    if (widget.controller.text.isEmpty) return false;
+
+    // Lấy số thực (bỏ dấu phẩy)
+    String cleanText = widget.controller.text.replaceAll(',', '');
+    final int? value = int.tryParse(cleanText);
+    if (value == null) return false;
+
+    return value > widget.maxValue!;
+  }
+
+  // Lấy input formatters
+  List<TextInputFormatter> _getInputFormatters() {
+    List<TextInputFormatter> formatters = [];
+
+    // Nếu là number input
+    if (widget.keyboardType == TextInputType.number) {
+      formatters.add(FilteringTextInputFormatter.digitsOnly);
+      formatters.add(_NumberFormatterWithMax(widget.maxValue));
+    }
+
+    return formatters;
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool float = _hasFocus || _hasText;
-    bool error = false;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -57,57 +85,57 @@ class _TextInput2State extends State<TextInput2> {
         Container(
           height: 64,
           decoration: BoxDecoration(
-            color: error ? ColorApp.backgroundRed4 : Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: error ? Border.all(width: 1, color: ColorApp.borderColor15) : null
+              color: _hasError ? ColorApp.backgroundRed4 : Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: _hasError ? Border.all(width: 1, color: ColorApp.borderColor15) : null
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Expanded(
-                child: Stack(
-                  alignment: Alignment.centerLeft,
-                  children: [
-                    // Label
-                    AnimatedPositioned(
-                      duration: const Duration(milliseconds: 100),
-                      top: float ? 10 : 22,
-                      left: 0,
-                      child: Text(
-                        widget.label,
-                        style: TextStyle(
-                          fontSize: float ? 12 : 16,
-                          color: ColorApp.textGrey2,
+                  child: Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      // Label
+                      AnimatedPositioned(
+                        duration: const Duration(milliseconds: 100),
+                        top: float ? 10 : 22,
+                        left: 0,
+                        child: Text(
+                          widget.label,
+                          style: TextStyle(
+                            fontSize: float ? 12 : 16,
+                            color: ColorApp.textGrey2,
+                          ),
                         ),
                       ),
-                    ),
-                    Positioned(
-                        top: 26,
-                        left: 0,
-                        right: 0,
-                        child: Row(
-                          children: [
-                            Expanded(
-                                child: TextField(
-                                  focusNode: _focusNode,
-                                  controller: widget.controller,
-                                  keyboardType: widget.keyboardType,
-                                  obscureText: widget.obscureText,
-                                  style: const TextStyle(fontSize: 16, height: 1.5),
-                                  decoration: const InputDecoration(
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                  ),
-                                )
-                            ),
-                          ],
-                        )
-
-                    ),
-                  ],
-                )
+                      Positioned(
+                          top: 26,
+                          left: 0,
+                          right: 0,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                  child: TextField(
+                                    focusNode: _focusNode,
+                                    controller: widget.controller,
+                                    keyboardType: widget.keyboardType,
+                                    obscureText: widget.obscureText,
+                                    inputFormatters: _getInputFormatters(),
+                                    style: const TextStyle(fontSize: 16, height: 1.5),
+                                    decoration: const InputDecoration(
+                                      border: InputBorder.none,
+                                      isDense: true,
+                                      contentPadding: EdgeInsets.zero,
+                                    ),
+                                  )
+                              ),
+                            ],
+                          )
+                      ),
+                    ],
+                  )
               ),
               if (widget.suffixIcon != null)
                 SizedBox(width: 10),
@@ -175,20 +203,67 @@ class _TextInput2State extends State<TextInput2> {
             ],
           ),
         ),
-        if(error)
+
+        // Error message khi vượt quá max
+        if (_hasError)
           Container(
             alignment: Alignment.centerLeft,
             padding: EdgeInsets.fromLTRB(16, 8, 0, 0),
-            child: const Text(
-              'Số tiền tối thiểu là 50,000đ. Vui lòng nhập lại.',
-              style: TextStyle(
-                fontSize: 12,
-                height: 1.33,
-                color: ColorApp.colorRed
+            child: Text(
+              'Số tối đa là ${widget.maxValue}. Vui lòng nhập lại.',
+              style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.33,
+                  color: ColorApp.colorRed
               ),
             ),
           )
       ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+}
+
+// Custom InputFormatter để format số và giới hạn max
+class _NumberFormatterWithMax extends TextInputFormatter {
+  final int? maxValue;
+  final NumberFormat _formatter = NumberFormat('#,###');
+
+  _NumberFormatterWithMax(this.maxValue);
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
+    if (newValue.text.isEmpty) {
+      return newValue;
+    }
+
+    // Bỏ tất cả dấu phẩy để lấy số thực
+    String digitsOnly = newValue.text.replaceAll(',', '');
+
+    final int? value = int.tryParse(digitsOnly);
+    if (value == null) {
+      return oldValue; // Không phải số
+    }
+
+    // Kiểm tra giới hạn max nếu có
+    if (maxValue != null && value > maxValue!) {
+      return oldValue; // Vượt quá max, giữ giá trị cũ
+    }
+
+    // Format số với dấu phẩy
+    String formatted = _formatter.format(value);
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
     );
   }
 }

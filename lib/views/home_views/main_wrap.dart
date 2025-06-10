@@ -14,7 +14,9 @@ import '../../utils/colorApp.dart';
 import 'home/home_screen.dart';
 
 class MainWrap extends StatefulWidget {
-  const MainWrap({super.key});
+  MainWrap({super.key, this.page = 0});
+
+  int page;
 
   @override
   State<MainWrap> createState() => _MainWrapState();
@@ -22,23 +24,7 @@ class MainWrap extends StatefulWidget {
 
 class _MainWrapState extends State<MainWrap> {
   HomeController homeController = Get.put(HomeController());
-  PageController pageController = PageController(initialPage: 0);
   UserController userController = Get.put(UserController());
-  int _currentPage = 0;
-
-  void goToTab(int page) {
-    _currentPage = page;
-    pageController.jumpToPage(page);
-  }
-
-  void animateToTab(int page) {
-    _currentPage = page;
-    pageController.animateToPage(
-      page,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.ease,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -132,7 +118,7 @@ class _MainWrapState extends State<MainWrap> {
                                   const SizedBox(width: 8),
                                   if(userController.userRes.value.data?.level != 0)
                                     SvgPicture.asset(
-                                      'assets/icons/Vip${userController.userRes.value.data!.level}.svg',
+                                      'assets/icons/Vip${userController.userRes.value.data?.level}.svg',
                                       fit: BoxFit.cover,
                                     )
                                 ],
@@ -201,27 +187,27 @@ class _MainWrapState extends State<MainWrap> {
                           page: Routes.userInfo,
                           isAdmin: true
                         ),
-                        _menuBarItem(
-                          icon: 'crown',
-                          title: 'Gói hội viên',
-                          page: Routes.ticket,
-                        ),
-                        _menuBarItem(
-                          icon: 'ticket',
-                          title: 'Ticket',
-                          page: Routes.ticket,
-                        ),
+                        // _menuBarItem(
+                        //   icon: 'crown',
+                        //   title: 'Gói hội viên',
+                        //   page: Routes.ticket,
+                        // ),
+                        // _menuBarItem(
+                        //   icon: 'ticket',
+                        //   title: 'Ticket',
+                        //   page: Routes.ticket,
+                        // ),
                         _menuBarItem(
                           icon: 'message-square',
                           title: 'Chat hỗ trợ',
                           page: Routes.categoryCreate,
                         ),
-                        _menuBarItem(
-                            icon: 'global',
-                            title: 'Chọn ngôn ngữ',
-                            page: Routes.languageList,
-                            isLang: true
-                        ),
+                        // _menuBarItem(
+                        //     icon: 'global',
+                        //     title: 'Chọn ngôn ngữ',
+                        //     page: Routes.languageList,
+                        //     isLang: true
+                        // ),
                         _menuBarItem(
                           icon: 'lock',
                           title: 'Cập nhật mật khẩu',
@@ -243,15 +229,16 @@ class _MainWrapState extends State<MainWrap> {
           ),
         ),
         endDrawer: SidebarFilter(),
+        endDrawerEnableOpenDragGesture: false,
         body: PageView(
           physics: NeverScrollableScrollPhysics(),
-          onPageChanged: animateToTab,
-          controller: pageController,
-          children: const [
-            HomeScreen(),
+          onPageChanged: homeController.animateToTab,
+          controller: homeController.pageController,
+          children: [
+            const HomeScreen(),
             RankingViews(),
-            CategoryListViews(),
-            GView()
+            const CategoryListViews(),
+            const GView()
           ],
         ),
         bottomNavigationBar: BottomAppBar(
@@ -260,8 +247,7 @@ class _MainWrapState extends State<MainWrap> {
             notchMargin: 10,
             elevation: 0.0,
             color: Colors.transparent,
-            child:
-            Container(
+            child: Container(
               decoration: const BoxDecoration(
                 boxShadow: [
                   BoxShadow(
@@ -326,7 +312,6 @@ class _MainWrapState extends State<MainWrap> {
                   Container(
                     padding: const EdgeInsets.only(top: 30),
                     child: Row(
-                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         _bottomAppBarItem(
                           context,
@@ -377,9 +362,9 @@ class _MainWrapState extends State<MainWrap> {
     return Expanded(
       child: GestureDetector(
         onTap: () => {
-          goToTab(page),
+          homeController.goToTab(page),
           setState(() {
-            _currentPage = page;
+            homeController.currentPage.value = page;
           })
         },
         child: Container(
@@ -387,25 +372,29 @@ class _MainWrapState extends State<MainWrap> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  alignment: Alignment.center,
-                  width: 24,
-                  height: 24,
-                  child: SvgPicture.asset(
-                    _currentPage == page ? 'assets/icons/${icon}-light.svg' : 'assets/icons/${icon}.svg',
-                    color: _currentPage == page ? null : ColorApp.iconColor,
-                  ),
+                Obx(
+                  () => Container(
+                    alignment: Alignment.center,
+                    width: 24,
+                    height: 24,
+                    child: SvgPicture.asset(
+                      homeController.currentPage.value == page ? 'assets/icons/${icon}-light.svg' : 'assets/icons/${icon}.svg',
+                      color: homeController.currentPage.value == page ? null : ColorApp.iconColor,
+                    ),
+                  )
                 ),
                 const SizedBox(
                   height: 4,
                 ),
-                Text(
-                  lable,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: _currentPage == page ? ColorApp.main : ColorApp.textIcon,
-                  ),
+                Obx(
+                    () => Text(
+                      lable,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: homeController.currentPage.value == page ? ColorApp.main : ColorApp.textIcon,
+                      ),
+                    )
                 ),
               ],
             )
@@ -436,13 +425,15 @@ class _MainWrapState extends State<MainWrap> {
         ).copyWith(
           shadowColor: WidgetStateProperty.all(Colors.transparent),
         ),
-        onPressed: () {
+        onPressed: () async {
           if(isLogin) {
             homeController.handleLogout();
           } else {
             if(isAdmin) {
+              await userController.handleGetUserDetail(userController.userRes.value.data!.id);
               Get.toNamed(page, arguments: {
-                'isAdmin': true
+                'isAdmin': true,
+                'userId': userController.userRes.value.data!.id,
               });
             } else {
               Get.toNamed(page);

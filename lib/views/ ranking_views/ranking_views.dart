@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/ranking_controllers/search_controller.dart';
 import 'package:gfin/views/element/category_ranking.dart';
 import 'package:get/get.dart';
 
@@ -7,8 +8,7 @@ import '../../app/routes.dart';
 import '../../utils/colorApp.dart';
 
 class RankingViews extends StatelessWidget {
-  const RankingViews({super.key});
-
+  final SearchPortfolioController searchController = Get.put(SearchPortfolioController());
 
 
   @override
@@ -29,12 +29,14 @@ class RankingViews extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('BẢNG XẾP HẠNG DANH MỤC',
-                  style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      height: 1.6
-                  ),
+                Obx(
+                  () => Text(searchController.checkSearch.value ? 'DANH SÁCH DANH MỤC' : 'BẢNG XẾP HẠNG DANH MỤC',
+                    style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        height: 1.6
+                    ),
+                  )
                 ),
                 SizedBox(height: 20),
                 Stack(

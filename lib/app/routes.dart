@@ -23,6 +23,7 @@ import 'package:gfin/views/menu_views/ticket/ticket_view.dart';
 import 'package:gfin/views/menu_views/update_password.dart';
 import 'package:gfin/views/menu_views/xacthuc/xacthuc_notify.dart';
 import 'package:gfin/views/menu_views/xacthuc/xacthuc_view.dart';
+import 'package:gfin/views/user_views/edit_email.dart';
 import 'package:gfin/views/user_views/edit_user.dart';
 import 'package:gfin/views/user_views/user_view.dart';
 
@@ -58,6 +59,7 @@ class Routes {
   static const languageList = '/language-list';
   static const updatePassword = '/update-password';
   static const ticket = '/ticket';
+  static const editEmail = '/edit-email';
 
   static final routes = [
     GetPage(name: splashScreen, page: () => SplashScreen()),
@@ -87,6 +89,7 @@ class Routes {
     GetPage(name: languageList, page: () => LanguageList()),
     GetPage(name: updatePassword, page: () => UpdatePassword()),
     GetPage(name: ticket, page: () => TicketView()),
+    GetPage(name: editEmail, page: () => EditEmail()),
     GetPage(name: home, page: () => MainWrap()),
   ];
 

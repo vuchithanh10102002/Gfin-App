@@ -43,7 +43,6 @@ class TextInputContainer extends StatelessWidget {
     this.radius = 10,
     this.colorLabel = ColorApp.textGrey,
     this.weightLabel = FontWeight.w500
-
   });
 
   @override
@@ -83,7 +82,7 @@ class TextInputContainer extends StatelessWidget {
               color: borderColor,
               width: 1,
             ),
-            color: Colors.transparent,
+            color: readOnly ? ColorApp.backgroundGrey3 : Colors.transparent,
           ),
           height: size.height * 0.06,
           child: Row(

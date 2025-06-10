@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+import 'package:gfin/controllers/g_controllers/qlthunhap_controller.dart';
 import 'package:gfin/utils/colorApp.dart';
-
 
 class SliderYear extends StatefulWidget {
   @override
@@ -10,25 +11,36 @@ class SliderYear extends StatefulWidget {
 
 class _SliderYearState extends State<SliderYear> {
   final PageController _pageController = PageController();
+  final QLThuNhapController _controller = Get.find<QLThuNhapController>();
   int _currentPage = 0;
 
-  final List<Map<String, String>> slides = [
-    {'year': '2025', 'price': '100.000'},
-    {'year': '2026', 'price': '120.000'},
-    {'year': '2027', 'price': '110.000'},
-    {'year': '2028', 'price': '130.000'},
-    {'year': '2029', 'price': '150.000'},
-    {'year': '2030', 'price': '140.000'},
-    {'year': '2031', 'price': '160.000'},
-    {'year': '2032', 'price': '170.000'},
-    {'year': '2033', 'price': '180.000'},
-    {'year': '2034', 'price': '200.000'},
-    {'year': '2035', 'price': '190.000'},
-    {'year': '2036', 'price': '210.000'},
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _pageController.addListener(_onScroll);
+    // Kiểm tra nếu chưa có data thì mới fetch
+    if (_controller.yearlyIncomes.isEmpty) {
+      _controller.fetchIncome(type: 'year');
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.removeListener(_onScroll);
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_controller.yearlyIncomes.length - _currentPage <= 2 &&
+        _controller.hasMoreYearData.value &&
+        !_controller.isLoadingMore.value) {
+      _controller.loadMoreMonths(type: 'year');
+    }
+  }
 
   void _nextSlide() {
-    if (_currentPage < slides.length - 1) {
+    if (_currentPage < _controller.yearlyIncomes.length - 1) {
       _currentPage++;
       _pageController.animateToPage(
         _currentPage,
@@ -51,42 +63,57 @@ class _SliderYearState extends State<SliderYear> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
-    return
-      Stack(
+    return Obx(() {
+      final incomes = _controller.yearlyIncomes;
+
+      if (incomes.isEmpty && _controller.yearDataLoaded.value == false) {
+        return Center(child: CircularProgressIndicator());
+      }
+
+      if (incomes.isEmpty && _controller.yearDataLoaded.value) {
+        return Center(child: Text('Không có dữ liệu'));
+      }
+
+      return Stack(
         clipBehavior: Clip.none,
         children: [
           SizedBox(
             height: 64,
             child: PageView.builder(
               controller: _pageController,
-              itemCount: slides.length,
+              itemCount: incomes.length,
               onPageChanged: (index) {
                 setState(() => _currentPage = index);
               },
               itemBuilder: (context, index) {
-                var data = slides[index];
+                final data = incomes[index];
                 return Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
                         'NĂM ${data['year']}',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.45, letterSpacing: -0.28, color: ColorApp.colorGrey),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          height: 1.45,
+                          letterSpacing: -0.28,
+                          color: ColorApp.colorGrey
+                        ),
                       ),
                       SizedBox(height: 4),
                       RichText(
                         text: TextSpan(
                           children: [
                             TextSpan(
-                              text: '${data['price']}',
+                              text: data['income_txt'],
                               style: const TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.25,
-                                  color: ColorApp.colorBlue2
+                                fontSize: 32,
+                                fontWeight: FontWeight.w600,
+                                height: 1.25,
+                                color: ColorApp.colorBlue2
                               ),
                             ),
                             const TextSpan(
@@ -112,42 +139,49 @@ class _SliderYearState extends State<SliderYear> {
           ),
           if (_currentPage > 0)
             Positioned(
-                top: 10,
-                left: -8,
-                child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      minimumSize: Size(28, 28),
-                      padding: EdgeInsets.zero,
-                      shadowColor: Colors.transparent,
-                      elevation: 0,
-                    ),
-                    onPressed: _previousSlide,
-                    child: SvgPicture.asset(
-                      'assets/icons/prev-icon.svg',
-                    )
-                )
+              top: 10,
+              left: -8,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  minimumSize: Size(28, 28),
+                  padding: EdgeInsets.zero,
+                  shadowColor: Colors.transparent,
+                  elevation: 0,
+                ),
+                onPressed: _previousSlide,
+                child: SvgPicture.asset('assets/icons/prev-icon.svg'),
+              )
             ),
-          if (_currentPage < slides.length - 1)
+          if (_currentPage < incomes.length - 1)
             Positioned(
-                top: 10,
-                right: -8,
-                child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      minimumSize: Size(28, 28),
-                      shadowColor: Colors.transparent,
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                    ),
-                    onPressed: _nextSlide,
-                    child: SvgPicture.asset(
-                      'assets/icons/next-icon.svg',
-                    )
-                )
+              top: 10,
+              right: -8,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  minimumSize: Size(28, 28),
+                  shadowColor: Colors.transparent,
+                  elevation: 0,
+                  padding: EdgeInsets.zero,
+                ),
+                onPressed: _nextSlide,
+                child: SvgPicture.asset('assets/icons/next-icon.svg'),
+              )
+            ),
+          if (_controller.isLoadingMore.value)
+            Positioned(
+              right: -40,
+              top: 20,
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
             ),
         ],
       );
+    });
   }
 }
 

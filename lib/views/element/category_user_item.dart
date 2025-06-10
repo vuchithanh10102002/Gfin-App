@@ -2,28 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gfin/utils/colorApp.dart';
 import 'package:gfin/views/element/popup_notify.dart';
+import 'package:get/get.dart';
+
+import '../../controllers/app_controllers/user_controller.dart';
+import '../../controllers/home_controllers/category_controllers/category_controller.dart';
 
 class CategoryUserItem extends StatefulWidget {
-  // const CategoryItem({
-  //   super.key,
-  //   this.event,
-  //   required this.title,
-  //   this.size = double.infinity,
-  //   this.background = ColorApp.main,
-  //   this.vertical = 14,
-  //   this.horizontal = 0,
-  //   this.icon,
-  //   this.radius = 10
-  // });
-  //
-  // final void Function()? event;
-  // final String title;
-  // final double? size;
-  // final Color background;
-  // final double vertical;
-  // final double horizontal;
-  // final String? icon;
-  // final double radius;
+  const CategoryUserItem({
+    this.item,
+  });
+
+  final dynamic item;
 
   @override
   _CategoryUserItemState createState() => _CategoryUserItemState();
@@ -33,6 +22,8 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
   bool isExpanded = false;
   int get itemCount => isExpanded ? 8 : 4;
   int status = 2;
+  CategoryController categoryController = Get.put(CategoryController());
+  UserController userController = Get.find<UserController>();
 
 
   void _showPopup() {
@@ -44,6 +35,16 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
+    bool checkAdmin = false;
+    if(widget.item['owner_id'] == userController.userRes.value.data?.id) {
+      checkAdmin = true;
+    }
+
+    Color colorButton = categoryController.getButtonProperty(id: widget.item['id'], total: widget.item['total_followers'], limit: widget.item['limit_followers'], type: 'color', isAdmin: checkAdmin);
+    String iconButton = categoryController.getButtonProperty(id: widget.item['id'], total: widget.item['total_followers'], limit: widget.item['limit_followers'], type: 'icon', isAdmin: checkAdmin);
+    String textButton = categoryController.getButtonProperty(id: widget.item['id'], total: widget.item['total_followers'], limit: widget.item['limit_followers'], type: 'text', isAdmin: checkAdmin);
+    Color colorText = categoryController.getButtonProperty(id: widget.item['id'], total: widget.item['total_followers'], limit: widget.item['limit_followers'], type: 'colorText', isAdmin: checkAdmin);
+
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -63,15 +64,23 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8)
                     ),
-                    child: Image.asset('assets/images/ava1.png'),
+                    child: widget.item['image'] != null &&
+                        widget.item['image'].isNotEmpty
+                        ? Image.network(
+                      widget.item['image'],
+                      errorBuilder: (context, error, stackTrace) => Image.asset(
+                        'assets/images/ava1.png',
+                      ),
+                    )
+                        : Image.asset('assets/images/ava1.png'),
                   ),
                   SizedBox(width: 12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Market trends',
-                        style: TextStyle(
+                      Text(
+                        widget.item['title'],
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.28,
@@ -85,8 +94,8 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text('489,234',
-                                style: TextStyle(
+                              Text(widget.item['avg_profit_loss_txt'],
+                                style: const TextStyle(
                                     fontSize: 12,
                                     height: 1,
                                     letterSpacing: -0.24,
@@ -100,8 +109,8 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                             ],
                           ),
                           SizedBox(width: 16),
-                          Text('18 mã',
-                            style: TextStyle(
+                          Text('${widget.item['total_stock_symbols']} mã',
+                            style: const TextStyle(
                                 fontSize: 12,
                                 height: 1,
                                 letterSpacing: -0.24,
@@ -123,7 +132,7 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      backgroundColor: status == 1 ? ColorApp.backgroundPurple : (status == 2 ? ColorApp.main : ColorApp.backgroundGrey6) ,
+                      backgroundColor: colorButton,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                     ),
                     onPressed: () {},
@@ -131,16 +140,16 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         SvgPicture.asset(
-                          status == 1 ? 'assets/icons/tick-circle.svg' : (status == 2 ? 'assets/icons/add.svg' : 'assets/icons/bell-ring-2.svg'),
+                          iconButton,
                         ),
                         SizedBox(width: 6),
-                        Text(status == 1 ? 'Đã theo dõi' : (status == 2 ? 'Theo dõi' : 'Hết slot'),
+                        Text(textButton,
                           style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: -0.28,
-                              height: 0.7,
-                              color: status == 1 ? ColorApp.textGrey3 : (status == 2 ? Colors.white : ColorApp.textGrey3)
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: -0.28,
+                            height: 0.7,
+                            color: colorText
                           ),
                         )
                       ],
@@ -162,10 +171,10 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                         right: BorderSide(width: 1, color: ColorApp.borderColor5)
                       )
                     ),
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Tỷ lệ lãi/lỗ BQ ',
+                        const Text('Tỷ lệ lãi/lỗ BQ ',
                           style: TextStyle(
                             fontSize: 12,
                             height: 1,
@@ -174,12 +183,12 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                           ),
                         ),
                         SizedBox(height: 4),
-                        Text('17.3%',
+                        Text('${widget.item['avg_profit_loss_txt'] != '' ? widget.item['avg_profit_loss_txt'] : '0.0'}%',
                           style: TextStyle(
                               fontSize: 12,
                               height: 1,
                               fontWeight: FontWeight.w600,
-                              color: ColorApp.colorGreen,
+                              color: widget.item['avg_profit_loss'] == 0.0 ? ColorApp.colorYellow : (widget.item['avg_profit_loss'] > 0 ? ColorApp.colorGreen : ColorApp.colorRed),
                               letterSpacing: -0.24
                           ),
                         ),
@@ -211,8 +220,8 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              const Text('9',
-                                style: TextStyle(
+                              Text('${widget.item['fee']}',
+                                style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                   height: 1.43,
@@ -250,11 +259,11 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                               height: 20,
                               padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                               decoration: BoxDecoration(
-                                  color: ColorApp.colorRed,
+                                  color: widget.item['status'] == 0 ? ColorApp.colorYellow : ColorApp.colorRed,
                                   borderRadius: BorderRadius.circular(16)
                               ),
-                              child: const Text('ĐÃ CHỐT',
-                                style: TextStyle(
+                              child: Text(widget.item['status'] == 0 ? 'CHƯA CHỐT' : 'ĐÃ CHỐT',
+                                style: const TextStyle(
                                     fontSize: 10,
                                     letterSpacing: 0.4,
                                     color: Colors.white,

@@ -61,13 +61,13 @@ class AccessServerRepository implements BaseRepository<Map<String, dynamic>> {
           jsonBody: resquestData,
         );
 
-        print('call api');
+        // print('call api');
         if (response is List) {
           // List<DataMessage> jsonData =
           //     response.map((item) => DataMessage.fromJson(item)).toList();
           // return jsonData;
         } else if (response is Map) {
-          print(response);
+          // print(response);
           if (response['res'] == 'done') {
             responseValue = response['data'];
           } else {

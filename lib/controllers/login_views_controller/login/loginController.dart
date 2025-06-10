@@ -46,7 +46,6 @@ class LoginController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     rememberMe.value = prefs.getBool('remember_me') ?? false;
 
-
     if (rememberMe.value) {
       emailController.text = prefs.getString('email') ?? '';
       passwordController.text = prefs.getString('password') ?? '';
@@ -55,6 +54,8 @@ class LoginController extends GetxController {
 
   Future<void> saveCredentials(email, password) async {
     final prefs = await SharedPreferences.getInstance();
+
+    prefs.setString('passwordConfirm', password);
 
     if (rememberMe.value) {
       await prefs.setBool('remember_me', true);
@@ -65,6 +66,23 @@ class LoginController extends GetxController {
       await prefs.remove('email');
       await prefs.remove('password');
     }
+  }
+
+  Future<void> updateCredentials(email, password) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    String? emailCheck = prefs.getString('email');
+    String? passwordCheck = prefs.getString('password');
+
+    if (emailCheck != null && emailCheck.isNotEmpty && email != '') {
+      await prefs.setString('email', email);
+    }
+
+    if(passwordCheck != null && passwordCheck.isNotEmpty && password != '') {
+      await prefs.setString('password', password);
+    }
+
+    prefs.setString('passwordConfirm', password);
   }
 
   void toggleRememberMe(bool? value) {
@@ -87,13 +105,18 @@ class LoginController extends GetxController {
       final Map<String, dynamic> data = await _accessServerRepository.postData(req.toMap());
 
       User user = User.fromMap(data['user_info']);
+      print('kkkk');
+      print(user);
       user.is_login = 1;
+
 
       Token? value = await TokensTable.getToken();
 
       if (value == null || value.app_id.isEmpty) {
         throw Exception('Lỗi không có App id.');
       }
+
+
 
       Token token = Token(
         app_id: value.app_id,
@@ -136,6 +159,7 @@ class LoginController extends GetxController {
       query: 'login',
       data: loginData.toJson(),
     );
+
     // if(loginData.email == 'a@gmail.com' && loginData.password == '1@Abbbb') {
     //   Get.offAllNamed(Routes.home);
     //
@@ -183,6 +207,4 @@ class LoginController extends GetxController {
       _handleLogin(loginData);
     }
   }
-
-
 }

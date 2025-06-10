@@ -1,98 +1,107 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/utils/colorApp.dart';
+import 'package:get/get.dart';
 
 class UserItem extends StatefulWidget {
-  // const CategoryItem({
-  //   super.key,
-  //   this.event,
-  //   required this.title,
-  //   this.size = double.infinity,
-  //   this.background = ColorApp.main,
-  //   this.vertical = 14,
-  //   this.horizontal = 0,
-  //   this.icon,
-  //   this.radius = 10
-  // });
-  //
-  // final void Function()? event;
-  // final String title;
-  // final double? size;
-  // final Color background;
-  // final double vertical;
-  // final double horizontal;
-  // final String? icon;
-  // final double radius;
+  final dynamic data;
+  final int index;
+
+  const UserItem({
+    Key? key,
+    this.data,
+    required this.index,
+  }) : super(key: key);
 
   @override
   _UserItemState createState() => _UserItemState();
 }
 
 class _UserItemState extends State<UserItem> with SingleTickerProviderStateMixin {
-  bool isExpanded = false;
-  int get itemCount => isExpanded ? 8 : 4;
-  int status = 1;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Row(
+    return 
+      GestureDetector(
+        onTap: () async {
+          UserController userController = Get.find<UserController>();
+
+          await userController.handleGetUserDetail(widget.data['id']);
+
+          Get.toNamed('user-info', arguments: {
+            'isAdmin': false,
+            'userId': widget.data['id'],
+          });
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              width: 16,
-              child: Text(
-                '1',
-                style: TextStyle(
+            Row(
+              children: [
+                Container(
+                  width: 16,
+                  child: Text(
+                    '${widget.index + 1}',
+                    style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        height: 1,
+                        letterSpacing: -0.28
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12),
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(40)
+                  ),
+                  child: widget.data['avatar'] != null &&
+                      widget.data['avatar'].isNotEmpty
+                      ? Image.network(
+                    widget.data['avatar'],
+                    errorBuilder: (context, error, stackTrace) => Image.asset(
+                      'assets/images/user.png',
+                    ),
+                  )
+                      : Image.asset('assets/images/user.png'),
+                ),
+                SizedBox(width: 12),
+                Text(
+                  widget.data['fullname'],
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
+                    letterSpacing: -0.28,
                     height: 1,
-                    letterSpacing: -0.28
+                  ),
                 ),
-              ),
+              ],
             ),
-            SizedBox(width: 12),
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(40)
-              ),
-              child: Image.asset('assets/images/Avatar.png'),
-            ),
-            SizedBox(width: 12),
-            const Text(
-              'Chu Quang Anh',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.28,
-                height: 1,
-              ),
-            ),
+            Row(
+              children: [
+                if(widget.data['avg_profit_loss'] != 0)
+                  SvgPicture.asset(
+                    widget.data['avg_profit_loss'] > 0 ? 'assets/icons/arrow-up.svg' : 'assets/icons/arrow-down-7.svg',
+                  ),
+                const SizedBox(width: 2),
+                Text(
+                  widget.data['avg_profit_loss_txt'],
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.28,
+                      height: 1,
+                      color: widget.data['avg_profit_loss'] == 0 ? ColorApp.colorYellow : (widget.data['avg_profit_loss'] > 0 ? ColorApp.colorGreen : ColorApp.colorRed)
+                  ),
+                ),
+              ],
+            )
           ],
         ),
-        Row(
-          children: [
-            SvgPicture.asset(
-              'assets/icons/arrow-up.svg',
-            ),
-            SizedBox(width: 2),
-            const Text(
-              '49.0%',
-              style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.28,
-                  height: 1,
-                  color: ColorApp.colorGreen
-              ),
-            ),
-          ],
-        )
-      ],
-    );
+      );
   }
 
 }

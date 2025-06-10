@@ -8,8 +8,21 @@ import '../../utils/colorApp.dart';
 
 
 class PopupNotifyCmt extends StatefulWidget {
-  @override
+  final String message;
+  final String btnConfirmText;
+  final String btnCancelText;
+  final VoidCallback? onConfirm;
 
+  const PopupNotifyCmt({
+    Key? key,
+    required this.message,
+    this.btnCancelText = 'Hủy',
+    this.btnConfirmText = 'Xác nhận',
+    this.onConfirm,
+  }) : super(key: key);
+
+
+  @override
   _PopupNotifyCmtState createState() => _PopupNotifyCmtState();
 }
 
@@ -67,8 +80,8 @@ class _PopupNotifyCmtState extends State<PopupNotifyCmt> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('Để thực hiện chức năng rút tiền bạn cần xác thực Căn cước Công dân của mình.',
-                style: TextStyle(
+              Text(widget.message,
+                style: const TextStyle(
                   fontSize: 14,
                   height: 1.71,
                   letterSpacing: -0.2
@@ -94,10 +107,9 @@ class _PopupNotifyCmtState extends State<PopupNotifyCmt> {
                             minimumSize: Size.zero,
                             padding: EdgeInsets.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-
                           ),
                           child: Text(
-                            'Lần sau',
+                            widget.btnCancelText,
                             style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -114,7 +126,7 @@ class _PopupNotifyCmtState extends State<PopupNotifyCmt> {
                       child: SizedBox(
                         height: 40,
                         child: FilledButton(
-                          onPressed: () {},
+                          onPressed: widget.onConfirm,
                           style: FilledButton.styleFrom(
                             backgroundColor: ColorApp.main,
                             foregroundColor: ColorApp.main,
@@ -126,9 +138,9 @@ class _PopupNotifyCmtState extends State<PopupNotifyCmt> {
                             padding: EdgeInsets.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          child: const Text(
-                            'Xác thực ngay',
-                            style: TextStyle(
+                          child: Text(
+                            widget.btnConfirmText,
+                            style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white
@@ -140,67 +152,6 @@ class _PopupNotifyCmtState extends State<PopupNotifyCmt> {
                 ],
               )
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class ControlItem extends StatefulWidget {
-  final bool initialValue;
-
-  const ControlItem({
-    Key? key,
-    this.initialValue = false,
-  }) : super(key: key);
-
-  @override
-  State<ControlItem> createState() => _ControlItemState();
-}
-
-class _ControlItemState extends State<ControlItem> {
-
-  late bool isSwitched;
-
-  @override
-  void initState() {
-    super.initState();
-    isSwitched = widget.initialValue;
-  }
-
-  void _toggleSwitch() {
-    setState(() {
-      isSwitched = !isSwitched;
-    });
-  }
-
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: _toggleSwitch,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        width: 36,
-        height: 20,
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: isSwitched ? ColorApp.main : Color.fromRGBO(0, 0, 0, 0.1),
-        ),
-        child: AnimatedAlign(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          alignment: isSwitched ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            width: 16,
-            height: 16,
-            padding: EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isSwitched ? ColorApp.backgroundPurple : Colors.white,
-            ),
           ),
         ),
       ),

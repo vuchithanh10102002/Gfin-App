@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
+import 'package:gfin/controllers/user_controllers/edit_controller.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
 import 'package:pinput/pinput.dart';
 import 'package:get/get.dart';
@@ -19,6 +20,7 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
   bool checkSubmit = false;
   String strPin = '';
   final AccuracyOtpController _accuracyOtpController = Get.put(AccuracyOtpController());
+  final EditController editController = Get.put(EditController());
 
 
   @override
@@ -39,7 +41,8 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
       ),
     );
 
-    print(_accuracyOtpController.showIndicator.value);
+    // print(_accuracyOtpController.showIndicator.value);
+    print(_accuracyOtpController.checkUpdateEmail.value);
 
 
     return ScreenContainer(
@@ -51,6 +54,10 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
 
         if(_accuracyOtpController.checkResetPass.value) {
           _accuracyOtpController.setAccuracyOtpChangePass(strPin);
+        }
+
+        if(_accuracyOtpController.checkUpdateEmail.value) {
+          _accuracyOtpController.setAccuracyOtpUpdateEmail(strPin);
         }
       },
       title: '',

@@ -345,7 +345,7 @@ class _HistoryViewState extends State<HistoryView> {
                               GestureDetector(
                                 child: Row(
                                   children: [
-                                    Text('%LL/TG nắm giữ',
+                                    const Text('%LL/TG nắm giữ',
                                       style: TextStyle(
                                           fontSize: 12,
                                           height: 1.16,

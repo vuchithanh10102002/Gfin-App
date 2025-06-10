@@ -13,7 +13,9 @@ import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'dart:math' as math;
 
 import '../../../utils/colorApp.dart';
+import '../../app/routes.dart';
 import '../../controllers/app_controllers/user_controller.dart';
+import '../element/popup_notify_cmt.dart';
 import '../widgets/button_primary.dart';
 import '../widgets/text_area_container.dart';
 import '../widgets/text_input_container.dart';
@@ -161,6 +163,21 @@ class _EditUserState extends State<EditUser> {
     ));
   }
 
+  void _showPopup() {
+    showDialog(
+      context: context,
+      builder: (context) => PopupNotifyCmt(
+        message: 'Bạn có muốn thay đổi email của mình?',
+        btnCancelText: 'Hủy',
+        btnConfirmText: 'Xác nhận',
+        onConfirm: () {
+          Navigator.of(context).pop();
+          Get.toNamed(Routes.editEmail);
+        },
+      ),
+    );
+  }
+
   // Method để handle save
   void _handleSave() {
     editController.validate(
@@ -231,18 +248,33 @@ class _EditUserState extends State<EditUser> {
               SizedBox(height: 16),
 
               // Email field (read-only)
-              TextInputContainer(
-                controller: editController.emailController,
-                label: 'Email',
-                textHint: 'Nhập email',
-                requiredValue: true,
-                event: () {},
-                sizeLabel: 14,
-                borderColor: ColorApp.borderColor10,
-                colorLabel: ColorApp.textPrimary,
-                weightLabel: FontWeight.w600,
-                radius: 6,
-                readOnly: true,
+              Stack(
+                children: [
+                  TextInputContainer(
+                    controller: editController.emailController,
+                    label: 'Email',
+                    textHint: 'Nhập email',
+                    requiredValue: true,
+                    event: () {},
+                    sizeLabel: 14,
+                    borderColor: ColorApp.borderColor10,
+                    colorLabel: ColorApp.textPrimary,
+                    weightLabel: FontWeight.w600,
+                    radius: 6,
+                    readOnly: true,
+                  ),
+
+                  Positioned(
+                    top: 23,
+                    right: 3,
+                    child: IconButton(
+                      onPressed: _showPopup,
+                      icon: SvgPicture.asset(
+                        'assets/icons/update.svg',
+                      )
+                    )
+                  )
+                ]
               ),
               SizedBox(height: 16),
 

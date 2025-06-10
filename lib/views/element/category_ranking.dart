@@ -1,273 +1,344 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/ranking_controllers/ranking_controller.dart';
+import 'package:gfin/models/portfolio/portfolio.dart';
 import 'package:gfin/utils/colorApp.dart';
-import 'dart:math' as math;
+import 'package:get/get.dart';
 
+import '../../controllers/ranking_controllers/search_controller.dart';
+import '../../services/response/api_status.dart';
 import '../widgets/button_primary.dart';
 import 'category_item.dart';
-
 
 class CategoryRanking extends StatefulWidget {
   @override
   _CategoryRankingState createState() => _CategoryRankingState();
 }
 
-class _CategoryRankingState extends State<CategoryRanking> with SingleTickerProviderStateMixin {
+class _CategoryRankingState extends State<CategoryRanking>
+    with SingleTickerProviderStateMixin {
+  final SearchPortfolioController searchController =
+      Get.put(SearchPortfolioController());
+  final RankingController rankingController = Get.put(RankingController());
+
   int _currentIndex = 0;
-  bool isExpanded = true;
+  ScrollController? _scrollController;
 
-  int get itemCount => 20;
-  int status = 1;
+  @override
+  void initState() {
+    super.initState();
+    _initScrollController();
+  }
 
-  List<Widget> items = List.generate(20, (index) => CategoryItem());
+  void _initScrollController() {
+    _scrollController = ScrollController();
+    _scrollController!.addListener(_scrollListener);
+  }
 
-  final List<Map<String, dynamic>> tabItems = [
-    {
-      'icon': 'assets/icons/pin.svg'
-    },
-    {
-      'title': 'Hot',
-    },
-    {
-      'title': 'Mới nhất'
-    },
-    {
-      'title': 'Bất động sản',
-    },
-    {
-      'title': 'Ngân hàng',
-    },
-  ];
+  @override
+  void dispose() {
+    _scrollController?.removeListener(_scrollListener);
+    _scrollController?.dispose();
+    super.dispose();
+  }
+
+  void _scrollListener() {
+    if (_scrollController != null &&
+        _scrollController!.hasClients &&
+        _scrollController!.position.pixels >=
+            _scrollController!.position.maxScrollExtent - 200) {
+      if (rankingController.hasMoreData && !rankingController.isLoadingMore) {
+        rankingController.loadMoreCurrentTab();
+      }
+    }
+  }
 
   List<Tab> buildTabs(int currentIndex) {
-    return List.generate(tabItems.length, (index) {
-      final item = tabItems[index];
+    return List.generate(rankingController.tabItems.length, (index) {
+      final item = rankingController.tabItems[index];
       final bool hasIcon = item['icon'] != null;
       final bool hasTitle = item['title'] != null;
 
-      return
-        Tab(
-          child: Container(
-            padding: EdgeInsets.symmetric(vertical: 8, horizontal: hasIcon ? 16 : 12),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                hasIcon ? SvgPicture.asset(
+      return Tab(
+        child: Container(
+          padding:
+              EdgeInsets.symmetric(vertical: 8, horizontal: hasIcon ? 16 : 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (hasIcon) ...[
+                SvgPicture.asset(
                   item['icon'],
                   width: 16,
-                  color: _currentIndex == index ? ColorApp.main : ColorApp.textGrey2,
-                ) : const SizedBox(),
-                hasIcon ? const SizedBox(width: 4) : const SizedBox(),
-                hasTitle ? Text(item['title'],
+                  color: _currentIndex == index
+                      ? ColorApp.main
+                      : ColorApp.textGrey2,
+                ),
+                const SizedBox(width: 4),
+              ],
+              if (hasTitle)
+                Text(
+                  item['title'],
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     height: 1.43,
-                    color: _currentIndex == index ? ColorApp.main : ColorApp.textGrey2,
+                    color: _currentIndex == index
+                        ? ColorApp.main
+                        : ColorApp.textGrey2,
                   ),
-                ) : const SizedBox()
-              ],
-            ),
-          )
-        );
+                ),
+            ],
+          ),
+        ),
+      );
     });
   }
 
-  List<Widget> buildTabViews() {
-    return List.generate(tabItems.length, (index) {
-      return _currentIndex == index
-          ? Expanded(
-          child: ListView.builder(
-            itemCount: 20,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 16),
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: CategoryItem(),
+  Widget _buildDataContent(List<dynamic> data, bool isLoadingMore) {
+    return Expanded(
+      child: RefreshIndicator(
+        onRefresh: () => rankingController.refreshCurrentTab(),
+        color: ColorApp.main,
+        child: ListView.builder(
+          controller: _scrollController,
+          itemCount: data.length + (isLoadingMore ? 1 : 0),
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          itemBuilder: (context, index) {
+            if (index == data.length) {
+              return Container(
+                padding: EdgeInsets.all(16),
+                alignment: Alignment.center,
+                child: const CircularProgressIndicator(
+                  color: ColorApp.main,
+                ),
               );
-            },
-          )
-      )
-          : Container();
-    });
+            }
+
+            return Padding(
+              padding: EdgeInsets.only(bottom: 16),
+              child: CategoryItem(
+                data: Portfolio.fromMap(data[index]),
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12)
-      ),
-      height: MediaQuery.of(context).size.height * 0.74,
-      child: Column(
-        children: [
-          DefaultTabController(
-            length: tabItems.length,
-            child: TabBar(
-                tabAlignment: TabAlignment.start,
-                onTap: (index) {
-                  setState(() {
-                    _currentIndex = index;
-                  });
-                },
-                padding: EdgeInsets.zero,
-                labelPadding: EdgeInsets.zero,
-                labelColor: ColorApp.main,
-                indicator: const UnderlineTabIndicator(
-                  borderSide: BorderSide(color: ColorApp.main, width: 2),
-                  // insets: EdgeInsets.symmetric(horizontal: 16.0),
-                ),
-                isScrollable: true,
-                indicatorWeight: 2.0,
-                tabs: buildTabs(_currentIndex)
-            )
+  Widget buildTabContent() {
+    return Obx(() {
+      final apiResponse = rankingController.currentTabApiResponse;
+      final data = rankingController.currentTabData;
+      final isLoadingMore = rankingController.isLoadingMore;
+
+      if (apiResponse.status == Status.loading && data.isEmpty) {
+        return Container(
+          height: 200,
+          child: Center(
+            child: CircularProgressIndicator(
+              color: ColorApp.main,
+            ),
           ),
-          // Container(
-          //   width: double.infinity,
-          //   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-          //   decoration: const BoxDecoration(
-          //     color: ColorApp.main,
-          //     borderRadius: BorderRadius.only(
-          //       topLeft: Radius.circular(12),
-          //       topRight: Radius.circular(12),
-          //     ),
-          //   ),
-          //   child: const Text(
-          //     '12.4560 Danh mục',
-          //     style: TextStyle(
-          //       fontSize: 18,
-          //       height: 1.3,
-          //       fontWeight: FontWeight.w600,
-          //       color: Colors.white
-          //     ),
-          //   ),
-          // ),
-          SizedBox(height: 2),
-          Container(
-            height: 30,
-            padding: EdgeInsets.symmetric(horizontal: 15),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        );
+      }
+
+      if (apiResponse.status == Status.error && data.isEmpty) {
+        return Container(
+          height: 200,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                GestureDetector(
-                  child: Row(
-                    children: [
-                      Text('No. followers',
-                        style: TextStyle(
-                            fontSize: 12,
-                            height: 1.16,
-                            fontWeight: FontWeight.w500,
-                            color: ColorApp.textGrey2
-                        ),
-                      ),
-                      SizedBox(width: 4),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
-                            'assets/icons/fillter-top.svg',
-                            color: ColorApp.textGrey2,
-                          ),
-                          SizedBox(height: 2),
-                          SvgPicture.asset(
-                            'assets/icons/fillter-bottom.svg',
-                            color: ColorApp.main,
-                          )
-                        ],
-                      )
-                    ],
+                const Text(
+                  'Có lỗi xảy ra',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: ColorApp.textGrey2,
                   ),
                 ),
-                GestureDetector(
-                  child: Row(
-                    children: [
-                      Text('Rating',
-                        style: TextStyle(
-                            fontSize: 12,
-                            height: 1.16,
-                            fontWeight: FontWeight.w500,
-                            color: ColorApp.textGrey2
-                        ),
-                      ),
-                      SizedBox(width: 4),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
-                            'assets/icons/fillter-top.svg',
-                            color: ColorApp.textGrey2,
-                          ),
-                          SizedBox(height: 2),
-                          SvgPicture.asset(
-                            'assets/icons/fillter-bottom.svg',
-                            color: ColorApp.main,
-                          )
-                        ],
-                      )
-                    ],
-                  ),
+                SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => rankingController.refreshCurrentTab(),
+                  child: Text('Thử lại'),
                 ),
-                GestureDetector(
-                  child: Row(
-                    children: [
-                      Text('% lợi nhuận',
-                        style: TextStyle(
-                            fontSize: 12,
-                            height: 1.16,
-                            fontWeight: FontWeight.w500,
-                            color: ColorApp.textGrey2
-                        ),
-                      ),
-                      SizedBox(width: 4),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
-                            'assets/icons/fillter-top.svg',
-                            color: ColorApp.textGrey2,
-                          ),
-                          SizedBox(height: 2),
-                          SvgPicture.asset(
-                            'assets/icons/fillter-bottom.svg',
-                            color: ColorApp.main,
-                          )
-                        ],
-                      )
-                    ],
-                  ),
-                )
               ],
             ),
           ),
-          SizedBox(height: 10),
-          // Container(
-          //   padding: EdgeInsets.symmetric(horizontal: 16),
-          //   height: MediaQuery.of(context).size.height * 0.62,
-          //   child: ListView.builder(
-          //     itemCount: 20,
-          //     physics: const BouncingScrollPhysics(),
-          //     padding: const EdgeInsets.only(bottom: 16),
-          //     itemBuilder: (context, index) {
-          //       return Padding(
-          //         padding: const EdgeInsets.only(bottom: 16),
-          //         child: CategoryItem(),
-          //       );
-          //     },
-          //   ),
-          // )
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            height: MediaQuery.of(context).size.height * 0.62,
-            child: Column(
-              children: buildTabViews(),
+        );
+      }
+
+      if (data.isEmpty) {
+        return Container(
+          height: 200,
+          child: Center(
+            child: Text(
+              'Không có dữ liệu',
+              style: TextStyle(
+                fontSize: 16,
+                color: ColorApp.textGrey2,
+              ),
             ),
+          ),
+        );
+      }
+
+      return Container(
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildDataContent(data, isLoadingMore),
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildFilterHeader() {
+    return Container(
+      height: 30,
+      padding: EdgeInsets.symmetric(horizontal: 15),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _buildFilterItem('No. followers'),
+          _buildFilterItem('Rating'),
+          _buildFilterItem('% lợi nhuận'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterItem(String title) {
+    return GestureDetector(
+      child: Row(
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 12,
+              height: 1.16,
+              fontWeight: FontWeight.w500,
+              color: ColorApp.textGrey2,
+            ),
+          ),
+          SizedBox(width: 4),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SvgPicture.asset(
+                'assets/icons/fillter-top.svg',
+                color: ColorApp.textGrey2,
+              ),
+              SizedBox(height: 2),
+              SvgPicture.asset(
+                'assets/icons/fillter-bottom.svg',
+                color: ColorApp.main,
+              )
+            ],
           )
         ],
       ),
     );
   }
-}
 
+  @override
+  Widget build(BuildContext context) {
+    return Obx(
+      () => Container(
+        decoration: BoxDecoration(
+            color: Colors.white, borderRadius: BorderRadius.circular(12)),
+        height: MediaQuery.of(context).size.height * 0.74,
+        child: searchController.searchList.value.status == Status.loading ||
+                rankingController.currentTabApiResponse.status == Status.loading
+            ? const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            : Column(
+                children: [
+                  if (searchController.checkSearch.value)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 8, horizontal: 16),
+                      decoration: const BoxDecoration(
+                        color: ColorApp.main,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(12),
+                          topRight: Radius.circular(12),
+                        ),
+                      ),
+                      child: Obx(() => Text(
+                            '${searchController.searchList.value.data?['total']} Danh mục',
+                            style: const TextStyle(
+                                fontSize: 18,
+                                height: 1.3,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white),
+                          )),
+                    )
+                  else
+                    DefaultTabController(
+                      length: rankingController.tabItems.length,
+                      child: TabBar(
+                        tabAlignment: TabAlignment.start,
+                        onTap: (index) {
+                          setState(() {
+                            _currentIndex = index;
+                            rankingController.currentIndex.value = index;
+                          });
+                        },
+                        padding: EdgeInsets.zero,
+                        labelPadding: EdgeInsets.zero,
+                        labelColor: ColorApp.main,
+                        indicator: const UnderlineTabIndicator(
+                          borderSide:
+                              BorderSide(color: ColorApp.main, width: 2),
+                        ),
+                        isScrollable: true,
+                        indicatorWeight: 2.0,
+                        tabs: buildTabs(_currentIndex),
+                      ),
+                    ),
+                  SizedBox(height: 2),
+                  _buildFilterHeader(),
+                  SizedBox(height: 10),
+                  if (searchController.checkSearch.value)
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      height: MediaQuery.of(context).size.height * 0.62,
+                      child: Obx(() => ListView.builder(
+                            itemCount: searchController
+                                    .searchList.value.data?['data'].length ??
+                                0,
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsets.only(bottom: 16),
+                            itemBuilder: (context, index) {
+                              Portfolio portfolio = Portfolio.fromMap(
+                                  searchController
+                                      .searchList.value.data?['data'][index]);
+                              return Padding(
+                                padding: EdgeInsets.only(bottom: 16),
+                                child: CategoryItem(
+                                  data: portfolio,
+                                ),
+                              );
+                            },
+                          )),
+                    )
+                  else
+                    Expanded(child: buildTabContent()),
+                ],
+              ),
+      ),
+    );
+  }
+}

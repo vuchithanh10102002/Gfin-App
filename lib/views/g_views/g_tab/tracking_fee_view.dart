@@ -2,6 +2,8 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gfin/controllers/app_controllers/user_controller.dart';
+import 'package:gfin/controllers/g_controllers/tracking_fee_controller.dart';
 
 import '../../../app/routes.dart';
 import '../../../utils/colorApp.dart';
@@ -17,9 +19,46 @@ class TrackingFeeView extends StatefulWidget {
 }
 
 class _TrackingFeeViewState extends State<TrackingFeeView> {
-  final List<String> itemsSelect = ['Option 1', 'Option 2', 'Option 3'];
-  String? selectedValue;
+  final TrackingFeeController controller = Get.put(TrackingFeeController());
+  final UserController userController = Get.find<UserController>();
+  final ScrollController scrollController = ScrollController();
   bool isDropdownOpened = false;
+
+  String _getTransactionIcon(String? type) {
+    switch (type) {
+      case 'charge':
+        return 'assets/icons/wallet-add.svg';
+      case 'withdraw':
+        return 'assets/icons/wallet-minus.svg';
+      case 'earn_fee':
+        return 'assets/icons/arrow-up-2.svg';
+      case 'pay_fee':
+        return 'assets/icons/arrow-down-5.svg';
+      case 'cash_out':
+        return 'assets/icons/arrow-down-5.svg';
+      default:
+        return 'assets/icons/wallet-add.svg';
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (scrollController.position.pixels >=
+        scrollController.position.maxScrollExtent - 200) {
+      controller.fetchHistoryTrackingFee(isLoadMore: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
 
   void _showPopup() {
     showDialog(
@@ -40,31 +79,30 @@ class _TrackingFeeViewState extends State<TrackingFeeView> {
                   image: AssetImage('assets/images/bg-coin.png'),
                   fit: BoxFit.cover,
                 ),
-                borderRadius: BorderRadius.circular(16)
-            ),
+                borderRadius: BorderRadius.circular(16)),
             padding: EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Số dư G',
+                const Text(
+                  'Số dư G',
                   style: TextStyle(
                       fontSize: 14,
                       height: 1.45,
                       letterSpacing: -0.28,
-                      color: Colors.white
-                  ),
+                      color: Colors.white),
                 ),
                 SizedBox(height: 4),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('300',
-                      style: TextStyle(
+                    Text(
+                      '${userController.userRes.value.data!.g_points}',
+                      style: const TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.w600,
                           height: 1.25,
-                          color: Colors.white
-                      ),
+                          color: Colors.white),
                     ),
                     SizedBox(width: 4),
                     SvgPicture.asset(
@@ -87,8 +125,7 @@ class _TrackingFeeViewState extends State<TrackingFeeView> {
                           },
                           icon: 'assets/icons/arrow-up-2.svg',
                           radius: 8,
-                        )
-                    ),
+                        )),
                     SizedBox(width: 16),
                     Expanded(
                         flex: 1,
@@ -109,8 +146,7 @@ class _TrackingFeeViewState extends State<TrackingFeeView> {
                                 ),
                                 elevation: 0,
                                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                alignment: Alignment.center
-                            ),
+                                alignment: Alignment.center),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -129,9 +165,7 @@ class _TrackingFeeViewState extends State<TrackingFeeView> {
                               ],
                             ),
                           ),
-                        )
-
-                    )
+                        ))
                   ],
                 )
               ],
@@ -141,183 +175,225 @@ class _TrackingFeeViewState extends State<TrackingFeeView> {
           Container(
             padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: Colors.white
-            ),
+                borderRadius: BorderRadius.circular(12), color: Colors.white),
             child: Column(
               children: [
-                const Text('Lịch sử giao dịch',
+                const Text(
+                  'Lịch sử giao dịch',
                   style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      height: 1.33
-                  ),
+                      fontSize: 18, fontWeight: FontWeight.w600, height: 1.33),
                 ),
                 SizedBox(height: 16),
-                DropdownButton2<String>(
-                  isExpanded: true,
-                  hint: const Text('Chọn---', style: TextStyle(fontSize: 14, color: Color(0xFF333333))),
-                  underline: SizedBox(),
-                  items: itemsSelect.map((item) {
-                    return DropdownMenuItem<String>(
-                      value: item,
-                      child: Text(item),
-                    );
-                  }).toList(),
-                  value: selectedValue,
-                  customButton: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 14),
-                    height: 44,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: ColorApp.borderColor8, width: 1.5),
-                      color: Colors.white,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          selectedValue ?? 'Tất cả',
-                          style: const TextStyle(fontSize: 16, color: Color(0xFF333333)),
+                Obx(() => DropdownButton2<String>(
+                      isExpanded: true,
+                      hint: const Text('Tất cả',
+                          style: TextStyle(
+                              fontSize: 14, color: Color(0xFF333333))),
+                      underline: SizedBox(),
+                      items: controller.filterOptions.entries.map((entry) {
+                        return DropdownMenuItem<String>(
+                          value: entry.key,
+                          child: Text(entry.value),
+                        );
+                      }).toList(),
+                      value: controller.currentFilter.value,
+                      customButton: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 14),
+                        height: 44,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                              color: ColorApp.borderColor8, width: 1.5),
+                          color: Colors.white,
                         ),
-                        Row(
-                          children: [
-                            Container(
-                              width: 1.5,
-                              height: 16,
-                              color: ColorApp.borderColor8,
-                            ),
-                            SizedBox(width: 8),
-                            TweenAnimationBuilder(
-                              duration: const Duration(milliseconds: 200),
-                              tween: Tween<double>(
-                                begin: 0,
-                                end: isDropdownOpened ? math.pi : 0,
-                              ),
-                              builder: (context, angle, child) {
-                                return Transform.rotate(
-                                  angle: angle,
-                                  child: SvgPicture.asset('assets/icons/down-2.svg'),
-                                );
-                              },
-                            )
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedValue = value;
-                    });
-                  },
-                  onMenuStateChange: (isOpen) {
-                    setState(() {
-                      isDropdownOpened = isOpen;
-                    });
-                  },
-                  dropdownStyleData: DropdownStyleData(
-                    maxHeight: 200,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(4),
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                SizedBox(height: 24),
-                SizedBox(
-                  height: 284,
-                  child: ListView.builder(
-                    itemCount: 5,
-                    shrinkWrap: true,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: 14),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
+                            Text(
+                              controller.filterOptions[
+                                      controller.currentFilter.value] ??
+                                  'Tất cả',
+                              style: const TextStyle(
+                                  fontSize: 16, color: Color(0xFF333333)),
+                            ),
                             Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
-                                  width: 32,
-                                  height: 32,
-                                  padding: EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                      color: ColorApp.backgroundRed3,
-                                      borderRadius: BorderRadius.circular(100)
-                                  ),
-                                  child: SvgPicture.asset(
-                                    'assets/icons/wallet-add.svg',
-                                  ),
+                                  width: 1.5,
+                                  height: 16,
+                                  color: ColorApp.borderColor8,
                                 ),
                                 SizedBox(width: 8),
-                                const Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Rút G về ví G-Finance',
-                                      style: TextStyle(
-                                          fontSize: 14,
-                                          height: 1.43
-                                      ),
-                                    ),
-                                    SizedBox(height: 4),
-                                    Text('20:30 -20/08/2021',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.33,
-                                          color: ColorApp.textGrey2
-                                      ),
-                                    ),
-                                    SizedBox(height: 4),
-                                    Text('Số dư G: 300',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.33,
-                                          color: ColorApp.textGrey2
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              ],
-                            ),
-                            Column(
-                              children: [
-                                Row(
-                                  children: [
-                                    Text('-90',
-                                      style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500,
-                                          height: 1.43,
-                                          color: ColorApp.colorRed
-                                      ),
-                                    ),
-                                    SizedBox(width: 4),
-                                    SvgPicture.asset(
-                                      'assets/icons/coin.svg',
-                                      width: 16,
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 2),
-                                const Text('+100.000đ',
-                                  style: TextStyle(
-                                      fontSize: 10,
-                                      height: 1.6,
-                                      color: ColorApp.textGrey2
+                                TweenAnimationBuilder(
+                                  duration: const Duration(milliseconds: 200),
+                                  tween: Tween<double>(
+                                    begin: 0,
+                                    end: isDropdownOpened ? math.pi : 0,
                                   ),
+                                  builder: (context, angle, child) {
+                                    return Transform.rotate(
+                                      angle: angle,
+                                      child: SvgPicture.asset(
+                                          'assets/icons/down-2.svg'),
+                                    );
+                                  },
                                 )
                               ],
                             )
                           ],
                         ),
-                      );
-                    },
-                  ),
-                ),
+                      ),
+                      onChanged: (value) {
+                        controller.setFilter(value ?? '');
+                      },
+                      onMenuStateChange: (isOpen) {
+                        setState(() {
+                          isDropdownOpened = isOpen;
+                        });
+                      },
+                      dropdownStyleData: DropdownStyleData(
+                        maxHeight: 200,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          color: Colors.white,
+                        ),
+                      ),
+                    )),
+                SizedBox(height: 24),
+                Obx(() => SizedBox(
+                      height: 284,
+                      child: controller.isLoading.value && controller.transactions.isEmpty
+                          ? const Center(child: CircularProgressIndicator())
+                          : controller.transactions.isEmpty
+                              ? const Center(
+                                  child: Text(
+                                    'Không có giao dịch nào',
+                                    style: TextStyle(
+                                        fontSize: 14, color: ColorApp.textGrey2),
+                                  ),
+                                )
+                              : ListView.builder(
+                                  controller: scrollController,
+                                  itemCount: controller.transactions.length +
+                                      (controller.hasMore.value ? 1 : 0),
+                                  shrinkWrap: true,
+                                  itemBuilder: (context, index) {
+                                    if (index == controller.transactions.length) {
+                                      if (controller.isLoading.value) {
+                                        return const Center(
+                                          child: Padding(
+                                            padding: EdgeInsets.all(16),
+                                            child: CircularProgressIndicator(),
+                                          ),
+                                        );
+                                      }
+                                      return const SizedBox();
+                                    }
+
+                                    final transaction = controller.transactions[index];
+                                    final type = transaction['type'] as String;
+                                    final title = transaction['title'] as String;
+                                    final date = transaction['created'] as String;
+                                    final remainingPoints = transaction['remaining_g_point']?.toString() ?? '0';
+                                    final gPointText = transaction['g_point_txt'] as String;
+                                    final moneyText = transaction['money_txt'] as String;
+                                    
+                                    final isNegative = type == 'withdraw' || type == 'pay_fee';
+                                    final bgColor = isNegative ? ColorApp.backgroundRed3 : ColorApp.backgroundGreen;
+                                    final textColor = isNegative ? ColorApp.colorRed : ColorApp.colorGreen;
+
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 14),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Container(
+                                                width: 32,
+                                                height: 32,
+                                                padding: const EdgeInsets.all(4),
+                                                decoration: BoxDecoration(
+                                                  color: bgColor,
+                                                  borderRadius: BorderRadius.circular(100)
+                                                ),
+                                                child: SvgPicture.asset(
+                                                  _getTransactionIcon(type)
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    title,
+                                                    style: const TextStyle(
+                                                      fontSize: 14,
+                                                      height: 1.43
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 4),
+                                                  Text(
+                                                    date,
+                                                    style: const TextStyle(
+                                                      fontSize: 12,
+                                                      height: 1.33,
+                                                      color: ColorApp.textGrey2
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 4),
+                                                  Text(
+                                                    'Số dư G: $remainingPoints',
+                                                    style: const TextStyle(
+                                                      fontSize: 12,
+                                                      height: 1.33,
+                                                      color: ColorApp.textGrey2
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
+                                            ],
+                                          ),
+                                          Column(
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Text(
+                                                    gPointText,
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight: FontWeight.w500,
+                                                      height: 1.43,
+                                                      color: textColor,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 4),
+                                                  SvgPicture.asset(
+                                                    'assets/icons/coin.svg',
+                                                    width: 16,
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                moneyText,
+                                                style: const TextStyle(
+                                                  fontSize: 10,
+                                                  height: 1.6,
+                                                  color: ColorApp.textGrey2
+                                                ),
+                                              )
+                                            ],
+                                          )
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
+                    )),
               ],
             ),
           ),

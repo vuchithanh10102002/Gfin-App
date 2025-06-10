@@ -1,9 +1,17 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/app_controllers/user_controller.dart';
+import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
+import 'package:gfin/controllers/login_views_controller/password/changePasswordController.dart';
+import 'package:gfin/views/login_views/password/change_password.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
+import 'package:get/get.dart';
 
 import '../../../utils/colorApp.dart';
+import '../../app/routes.dart';
+import '../../utils/validate.dart';
+import '../widgets/show_dialog_error.dart';
 import '../widgets/text_input_container.dart';
 
 class UpdatePassword extends StatefulWidget {
@@ -14,6 +22,12 @@ class UpdatePassword extends StatefulWidget {
 }
 
 class _UpdatePasswordState extends State<UpdatePassword> {
+  final passwordController = TextEditingController();
+  final newPasswordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+  final ChangePasswordController changePasswordController = Get.put(ChangePasswordController());
+  final AccuracyOtpController _accuracyOtpController = Get.put(AccuracyOtpController());
+  final UserController userController = Get.put(UserController());
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +42,9 @@ class _UpdatePasswordState extends State<UpdatePassword> {
         content_color: Colors.white,
         padding: 15,
         button_title: 'Lưu',
-        event: () {},
+        event: () {
+          changePasswordController.validateUpdatePass(passwordController.text, newPasswordController.text, confirmPasswordController.text);
+        },
         title: 'Cập nhật mật khẩu',
         widget: Container(
           height: bodyHeight,
@@ -37,25 +53,35 @@ class _UpdatePasswordState extends State<UpdatePassword> {
             child: Column(
               children: [
                 SizedBox(height: 40),
-                TextInputContainer(
-                  label: 'Mật khẩu hiện tại',
-                  textHint: 'Nhập mật khẩu hiện tại',
-                  requiredValue: true,
-                  event: () {},
-                  icon: SvgPicture.asset(
-                    'assets/icons/eye-off.svg',
-                    width: 16,
-                    fit: BoxFit.cover,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFFACB5BB),
-                      BlendMode.srcIn,
+                Obx(
+                  () => TextInputContainer(
+                    controller: passwordController,
+                    label: 'Mật khẩu hiện tại',
+                    textHint: 'Nhập mật khẩu hiện tại',
+                    requiredValue: true,
+                    event: () {},
+                    error: changePasswordController.formError.value.password.isNotEmpty,
+                    errorText: changePasswordController.formError.value.password,
+                    icon: SvgPicture.asset(
+                      'assets/icons/eye-off.svg',
+                      width: 16,
+                      fit: BoxFit.cover,
+                      colorFilter: const ColorFilter.mode(
+                        Color(0xFFACB5BB),
+                        BlendMode.srcIn,
+                      ),
                     ),
-                  ),
+                  )
                 ),
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
+                    onTap: () {
+                      _accuracyOtpController.getAccuracyOtpChangePass(userController.userRes.value.data!.email);
+                      _accuracyOtpController.checkResetPass.value = true;
+                      Get.toNamed(Routes.accuracyOTP);
+                    },
                     child: const Text(
                       'Quên mật khẩu ?',
                       style: TextStyle(
@@ -68,36 +94,46 @@ class _UpdatePasswordState extends State<UpdatePassword> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                TextInputContainer(
-                  label: 'Mật khẩu mới',
-                  textHint: 'Nhập mật khẩu mới',
-                  requiredValue: true,
-                  event: () {},
-                  icon: SvgPicture.asset(
-                    'assets/icons/eye-off.svg',
-                    width: 16,
-                    fit: BoxFit.cover,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFFACB5BB),
-                      BlendMode.srcIn,
-                    ),
-                  ),
+                Obx(
+                    () => TextInputContainer(
+                      controller: newPasswordController,
+                      label: 'Mật khẩu mới',
+                      textHint: 'Nhập mật khẩu mới',
+                      requiredValue: true,
+                      event: () {},
+                      error: changePasswordController.formError.value.newPassword.isNotEmpty,
+                      errorText: changePasswordController.formError.value.newPassword,
+                      icon: SvgPicture.asset(
+                        'assets/icons/eye-off.svg',
+                        width: 16,
+                        fit: BoxFit.cover,
+                        colorFilter: const ColorFilter.mode(
+                          Color(0xFFACB5BB),
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    )
                 ),
                 const SizedBox(height: 16),
-                TextInputContainer(
-                  label: 'Nhập lại mật khẩu mới',
-                  textHint: 'Nhập lại mật khẩu mới',
-                  requiredValue: true,
-                  event: () {},
-                  icon: SvgPicture.asset(
-                    'assets/icons/eye-off.svg',
-                    width: 16,
-                    fit: BoxFit.cover,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFFACB5BB),
-                      BlendMode.srcIn,
+                Obx(
+                  () => TextInputContainer(
+                    controller: confirmPasswordController,
+                    label: 'Nhập lại mật khẩu mới',
+                    textHint: 'Nhập lại mật khẩu mới',
+                    requiredValue: true,
+                    event: () {},
+                    error: changePasswordController.formError.value.confirmPassword.isNotEmpty,
+                    errorText: changePasswordController.formError.value.confirmPassword,
+                    icon: SvgPicture.asset(
+                      'assets/icons/eye-off.svg',
+                      width: 16,
+                      fit: BoxFit.cover,
+                      colorFilter: const ColorFilter.mode(
+                        Color(0xFFACB5BB),
+                        BlendMode.srcIn,
+                      ),
                     ),
-                  ),
+                  )
                 ),
               ],
             ),

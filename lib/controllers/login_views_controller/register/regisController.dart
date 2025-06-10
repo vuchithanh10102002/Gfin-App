@@ -56,9 +56,9 @@ class Regiscontroller extends GetxController {
       }
 
       // String user_id = data['user_id'];
-
+      //
       // _userController.setUserRes(ApiResponse.completed(user_id));
-      // await _appDataController.handleGetAppData();
+      await _appDataController.handleGetAppData();
 
 
       await _accuracyOtpController.getAccuracyOtp(data['user_id']);

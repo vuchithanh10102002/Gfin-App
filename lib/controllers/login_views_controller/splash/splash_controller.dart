@@ -5,6 +5,7 @@ import '../../../database/table/token_table.dart';
 import '../../../models/table/token.dart';
 import '../../../services/repository/app_id_repository.dart';
 import '../../../services/response/api_response.dart';
+import '../../app_controllers/app_data_controller.dart';
 import '../../app_controllers/user_controller.dart';
 
 class SplashController extends GetxController {
@@ -13,7 +14,10 @@ class SplashController extends GetxController {
   final Rx<ApiResponse<String>> appIdResponse =
       ApiResponse<String>.loading().obs;
 
+  var hasNavigated = false;
+
   final UserController userController = Get.find<UserController>();
+  final AppDataController appDataController = Get.find<AppDataController>();
 
   void setDataAppId(ApiResponse<String> res) {
     appIdResponse.value = res;
@@ -49,18 +53,22 @@ class SplashController extends GetxController {
       }
 
       await userController.handleGetUser();
-      // await appDataController.handleGetAppData();
+      await appDataController.handleGetAppData();
     });
   }
 
   Future<void> goToScreen() async {
-    // Get.offAllNamed(Routes.home);
+    if (hasNavigated) return;
+    hasNavigated = true;
+
     await Future.delayed(const Duration(seconds: 1), () {
       Get.offAllNamed(Routes.home);
     });
   }
 
   Future<void> goToLogin() async {
+    if (hasNavigated) return;
+    hasNavigated = true;
     // Get.offAllNamed(Routes.home);
     await Future.delayed(const Duration(seconds: 1), () {
       Get.offAllNamed(Routes.login);

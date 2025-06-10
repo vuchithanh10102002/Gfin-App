@@ -6,7 +6,7 @@ class User {
   String email;
   String phone;
   int level;
-  String type;
+  String? type;
   String fullname;
   String? nickname;
   String? avatar;
@@ -20,7 +20,7 @@ class User {
   int g_points;
   int total_followers;
   int total_followed;
-  int avg_profit_loss;
+  double avg_profit_loss;
   String avg_profit_loss_txt;
   int? is_login;
 
@@ -30,7 +30,7 @@ class User {
     required this.email,
     required this.phone,
     required this.level,
-    required this.type,
+    this.type,
     required this.fullname,
     this.nickname,
     this.avatar,
@@ -69,8 +69,9 @@ class User {
     int? g_points,
     int? total_followers,
     int? total_followed,
-    int? avg_profit_loss,
-    String? avg_profit_loss_txt
+    double? avg_profit_loss,
+    String? avg_profit_loss_txt,
+    int? is_login,
   }) {
     return User(
       id: id ?? this.id,
@@ -123,29 +124,35 @@ class User {
     };
   }
 
+  // Method fromMap đã sửa để handle type conversion an toàn
   factory User.fromMap(Map<String, dynamic> map) {
     return User(
-      id: map['id'] as int,
-      email: map['email'] as String,
-      phone: map['phone'] as String,
-      level: map['level'] as int,
-      type: map['type'] as String,
-      fullname: map['fullname'] as String,
-      nickname: map['nickname'] as String?,
-      avatar: map['avatar'] as String?,
-      investment_experience: map['investment_experience'] as String?,
-      education_level: map['education_level'] as String?,
-      archievement: map['archievement'] as String?,
-      introduction: map['introduction'] as String?,
-      id_card_image_front: map['id_card_image_front'] as String?,
-      id_card_image_back: map['id_card_image_back'] as String?,
-      id_card_confirmed: map['id_card_confirmed'] as int,
-      g_points: map['g_points'] as int,
-      total_followers: map['total_followers'] as int,
-      total_followed: map['total_followed'] as int,
-      avg_profit_loss: map['avg_profit_loss'] as int,
-      avg_profit_loss_txt: map['avg_profit_loss_txt'] as String,
-      is_login: map['is_login'] as int?,
+      id: map['id']?.toInt() ?? 0,
+      email: map['email']?.toString() ?? '',
+      phone: map['phone']?.toString() ?? '',
+      level: map['level']?.toInt() ?? 0,
+      type: map['type'] == null || map['type'].toString().isEmpty
+          ? null
+          : map['type'].toString(),
+      fullname: map['fullname']?.toString() ?? '',
+      nickname: map['nickname']?.toString(),
+      avatar: map['avatar']?.toString(),
+      investment_experience: map['investment_experience']?.toString(),
+      education_level: map['education_level']?.toString(),
+      archievement: map['archievement']?.toString(),
+      introduction: map['introduction']?.toString(),
+      id_card_image_front: map['id_card_image_front']?.toString(),
+      id_card_image_back: map['id_card_image_back']?.toString(),
+      id_card_confirmed: map['id_card_confirmed']?.toInt() ?? 0,
+      g_points: map['g_points']?.toInt() ?? 0,
+      total_followers: map['total_followers']?.toInt() ?? 0,
+      total_followed: map['total_followed']?.toInt() ?? 0,
+      // Xử lý avg_profit_loss có thể là int hoặc double
+      avg_profit_loss: (map['avg_profit_loss'] is int)
+          ? (map['avg_profit_loss'] as int).toDouble()
+          : map['avg_profit_loss']?.toDouble() ?? 0.0,
+      avg_profit_loss_txt: map['avg_profit_loss_txt']?.toString() ?? '',
+      is_login: map['is_login']?.toInt(),
     );
   }
 
@@ -210,6 +217,4 @@ class User {
     avg_profit_loss_txt.hashCode ^
     is_login.hashCode;
   }
-
-
 }

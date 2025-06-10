@@ -14,9 +14,6 @@ class SplashScreen extends StatelessWidget {
   final SplashController _splashController = Get.put(SplashController());
   @override
   Widget build(BuildContext context) {
-
-    print(Helper.checkLogin());
-    print(_splashController.appIdResponse.value.status);
     return Scaffold(
       backgroundColor: Colors.white,
       body: Obx(() {
@@ -34,10 +31,12 @@ class SplashScreen extends StatelessWidget {
 
         if (!Helper.checkLogin() && _splashController.userController.userRes.value.status ==
             Status.completed) {
+          print('tologin');
           _splashController.goToLogin();
         }
 
         if (Helper.checkLogin()) {
+          print('toScreen');
           _splashController.goToScreen();
         }
 

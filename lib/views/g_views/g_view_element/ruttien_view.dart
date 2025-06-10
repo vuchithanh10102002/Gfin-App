@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:gfin/controllers/g_controllers/ruttien_controller.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 import '../../../app/routes.dart';
+import '../../../controllers/g_controllers/qlthunhap_controller.dart';
 import '../../../utils/colorApp.dart';
 import '../../widgets/select_2.dart';
 import '../../widgets/text_input_2.dart';
@@ -16,26 +19,19 @@ class RuttienView extends StatefulWidget {
 }
 
 class _RuttienViewState extends State<RuttienView> {
-  final List<String> itemsSelect = ['Option 1', 'Option 2', 'Option 3'];
   String? selectedValue;
   bool isDropdownOpened = false;
   List<bool> statusList = [true, false, true, false, true];
   int _currentIndex = 0;
+  final NumberFormat currencyFormat = NumberFormat('#,###');
+  final RuttienController ruttienController = Get.put(RuttienController());
+  final QLThuNhapController qlThuNhapController = Get.find<QLThuNhapController>();
 
-  final List<SelectItem> bankItems = [
-    SelectItem(
-      label: 'Vietcombank',
-      iconAsset: 'assets/images/vietcombank.png',
-    ),
-    // SelectItem(
-    //   label: 'Techcombank',
-    //   iconAsset: 'assets/icons/techcombank.svg',
-    // ),
-    // SelectItem(
-    //   label: 'BIDV',
-    //   iconAsset: 'assets/icons/bidv.svg',
-    // ),
-  ];
+  final TextEditingController stk = TextEditingController();
+  final TextEditingController chutk = TextEditingController();
+  final TextEditingController tienrut = TextEditingController();
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -61,26 +57,32 @@ class _RuttienViewState extends State<RuttienView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(height: 20),
-              SelectField(
-                label: 'Ngân hàng thụ hưởng',
-                items: bankItems,
+              Obx(
+                () => SelectField(
+                  label: 'Ngân hàng thụ hưởng',
+                  items: ruttienController.banksRes.value.data ?? [],
+                )
               ),
               SizedBox(height: 16),
               TextInput2(
                 label: 'Số tài khoản',
-                controller: TextEditingController(),
+                controller: stk,
               ),
               SizedBox(height: 16),
               TextInput2(
                 label: 'Chủ tài khoản',
-                controller: TextEditingController(),
+                controller: chutk,
               ),
               SizedBox(height: 16),
               TextInput2(
                 label: 'Số tiền yêu cầu rút*',
-                controller: TextEditingController(),
+                keyboardType: TextInputType.number,
+                controller: tienrut,
                 suffixIcon: 'assets/icons/info-3.svg',
-                tooltipMessage: 'Số dư hiện tại của bạn là: 1,960,000đ',
+                tooltipMessage: 'Số dư hiện tại của bạn là: ${currencyFormat.format(qlThuNhapController.thunhapRes.value
+                    .data?['provisional_balance'])}đ',
+                maxValue: qlThuNhapController.thunhapRes.value
+                    .data?['provisional_balance'],
               ),
               SizedBox(height: 16),
               const Text(

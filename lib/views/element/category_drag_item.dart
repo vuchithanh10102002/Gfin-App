@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gfin/utils/colorApp.dart';
 
-class CategoryDragItem extends StatefulWidget {
-  const CategoryDragItem({
-    super.key, required this.drag,
+import '../../controllers/home_controllers/category_controllers/category_follow_controller.dart';
 
+class CategoryDragItem extends StatefulWidget {
+  CategoryDragItem({
+    super.key, required this.item, required this.drag, required this.controller
   });
 
   final bool drag;
+  dynamic item;
+  CategoryFollowController controller;
 
   @override
   _CategoryDragItemState createState() => _CategoryDragItemState();
@@ -40,20 +43,30 @@ class _CategoryDragItemState extends State<CategoryDragItem> with SingleTickerPr
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8)
                 ),
-                child: Image.asset('assets/images/ava1.png'),
+                child: widget.item['image'] != null &&
+                    widget.item['image'].isNotEmpty
+                    ? Image.network(
+                  widget.item['image'],
+                  errorBuilder: (context, error, stackTrace) => Image.asset(
+                    'assets/images/ava1.png',
+                  ),
+                )
+                    : Image.asset('assets/images/ava1.png'),
               ),
               SizedBox(width: 8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Hoàng Trọng Nam',
-                    style: TextStyle(
+                  Text(
+                    widget.item['title'],
+                    style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.28,
                       height: 1,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   SizedBox(height: 4),
                   Row(
@@ -66,11 +79,11 @@ class _CategoryDragItemState extends State<CategoryDragItem> with SingleTickerPr
                             borderRadius: BorderRadius.circular(2)
                         ),
                         child: RichText(
-                          text: const TextSpan(
+                          text: TextSpan(
                             children: [
                               TextSpan(
-                                text: '+17%',
-                                style: TextStyle(
+                                text: widget.item['avg_profit_loss_txt'],
+                                style: const TextStyle(
                                     color: ColorApp.textGreen,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w500,
@@ -78,7 +91,7 @@ class _CategoryDragItemState extends State<CategoryDragItem> with SingleTickerPr
                                     letterSpacing: 0.2
                                 ),
                               ),
-                              TextSpan(
+                              const TextSpan(
                                 text: '/7d',
                                 style: TextStyle(
                                     color: ColorApp.textGrey2,
@@ -100,11 +113,11 @@ class _CategoryDragItemState extends State<CategoryDragItem> with SingleTickerPr
                             borderRadius: BorderRadius.circular(2)
                         ),
                         child: RichText(
-                          text: const TextSpan(
+                          text: TextSpan(
                             children: [
                               TextSpan(
-                                text: '18 mã',
-                                style: TextStyle(
+                                text: '${widget.item['total_stock_symbols'] ?? '0'} mã',
+                                style: const TextStyle(
                                     color: ColorApp.main,
                                     fontSize: 10,
                                     fontWeight: FontWeight.w500,
@@ -158,26 +171,26 @@ class _CategoryDragItemState extends State<CategoryDragItem> with SingleTickerPr
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  backgroundColor: status == 1 ? ColorApp.backgroundPurple : ColorApp.main,
+                  backgroundColor: widget.drag ? ColorApp.backgroundPurple : ColorApp.main,
                   padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
                 ),
-                onPressed: () {},
+                onPressed: () => widget.controller.togglePin(widget.item),
                 child: Row(
                   children: [
                     SvgPicture.asset(
-                      status == 1 ? 'assets/icons/pin.svg' : 'assets/icons/pin.svg',
-                      color: status == 1 ? ColorApp.textGrey3 : ColorApp.colorPurple,
+                      'assets/icons/pin.svg',
+                      color: widget.drag ? ColorApp.textGrey3 : ColorApp.colorPurple,
                       width: 16,
                       height: 16,
                     ),
                     SizedBox(width: 6),
-                    Text(status == 1 ? 'Đã ghim' : 'Ghim',
+                    Text(widget.drag ? 'Đã ghim' : 'Ghim',
                       style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           letterSpacing: -0.28,
                           height: 1,
-                          color: status == 1 ? ColorApp.textGrey3 : (status == 2 ? Colors.white : ColorApp.textGrey3)
+                          color: widget.drag ? ColorApp.textGrey3 : Colors.white
                       ),
                     )
                   ],

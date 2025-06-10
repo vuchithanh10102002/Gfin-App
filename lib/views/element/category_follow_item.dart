@@ -1,36 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/utils/colorApp.dart';
 import 'package:gfin/views/element/popup_detail_category.dart';
 import 'package:gfin/views/element/popup_edit_category.dart';
 import 'package:gfin/views/element/popup_error.dart';
 import 'package:gfin/views/element/popup_recommend.dart';
 import 'dart:math' as math;
+import 'package:get/get.dart';
 
 import 'countdown.dart';
 
 class CategoryFollowItem extends StatefulWidget {
-  // const CategoryItem({
-  //   super.key,
-  //   this.event,
-  //   required this.title,
-  //   this.size = double.infinity,
-  //   this.background = ColorApp.main,
-  //   this.vertical = 14,
-  //   this.horizontal = 0,
-  //   this.icon,
-  //   this.radius = 10
-  // });
-  //
-  // final void Function()? event;
-  // final String title;
-  // final double? size;
-  // final Color background;
-  // final double vertical;
-  // final double horizontal;
-  // final String? icon;
-  // final double radius;
+  CategoryFollowItem({
+    super.key, required this.item, this.checkAdmin = false
+  });
+
+  dynamic item;
+  bool checkAdmin;
 
   @override
   _CategoryFollowItemState createState() => _CategoryFollowItemState();
@@ -39,8 +27,8 @@ class CategoryFollowItem extends StatefulWidget {
 class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _iconTurns;
-  bool isSwitched = false;
 
+  bool isSwitched = false;
   bool status = false;
 
 
@@ -140,22 +128,23 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                               mainAxisAlignment: MainAxisAlignment.start,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('MBB',
-                                  style: TextStyle(
+                                Text(widget.item['title'],
+                                  style: const TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w700,
                                       height: 1,
                                       letterSpacing: 1.44
                                   ),
                                 ),
+                                widget.item['exchange_code'] != '' ?
                                 Container(
                                   padding: EdgeInsets.all(4),
                                   decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(2),
                                       color: ColorApp.backgroundGrey3
                                   ),
-                                  child: const Text('HOSE',
-                                    style: TextStyle(
+                                  child: Text(widget.item['exchange_code'],
+                                    style: const TextStyle(
                                         fontSize: 8,
                                         height: 1,
                                         fontWeight: FontWeight.w500,
@@ -163,14 +152,14 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                         color: ColorApp.textGrey3
                                     ),
                                   ),
-                                )
+                                ) : SizedBox()
                               ],
                             )
                         ),
                         SizedBox(width: 12),
                         Text(
-                          '22.6',
-                          style: TextStyle(
+                          widget.item['current_value'],
+                          style: const TextStyle(
                             fontSize: 14,
                             height: 1,
                             fontWeight: FontWeight.w500,
@@ -181,24 +170,24 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                       ],
                     )
                 ),
-                Transform.translate(
+                widget.item['profit_loss_percent_txt'] != '' ? Transform.translate(
                   offset: Offset(5, 0),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SvgPicture.asset('assets/icons/ticket-tick.svg'),
-                      SizedBox(width: 4),
+                      // SvgPicture.asset('assets/icons/ticket-tick.svg'),
+                      // SizedBox(width: 4),
                       Container(
                         height: 22,
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         decoration: BoxDecoration(
-                            color: ColorApp.colorGreen,
+                            color: widget.item['profit_loss_percent'] == 0 ? ColorApp.colorYellow : (widget.item['profit_loss_percent'] > 0 ? ColorApp.colorGreen : ColorApp.colorRed),
                             borderRadius: BorderRadius.circular(4)
                         ),
-                        child: const Text(
-                          '+0.52%',
+                        child: Text(
+                          widget.item['profit_loss_percent_txt'],
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
                               letterSpacing: 0.28,
@@ -207,9 +196,8 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                         ),
                       )
                     ],
-                  )
-                  ,
-                )
+                  ),
+                ) : SizedBox()
               ],
             ),
           ),
@@ -395,8 +383,8 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                const Text('22,1',
-                                  style: TextStyle(
+                                Text(widget.item['matched_order_value'],
+                                  style: const TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: -0.48,
@@ -404,8 +392,8 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                   ),
                                 ),
                                 const SizedBox(height: 12),
-                                const Text('27/02/2025',
-                                  style: TextStyle(
+                                Text(widget.item['matched_time'],
+                                  style: const TextStyle(
                                       fontSize: 10,
                                       letterSpacing: -0.2,
                                       height: 1,
@@ -427,9 +415,9 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                     children: [
                                       SvgPicture.asset('assets/icons/arrow-down.svg'),
                                       const SizedBox(width: 4),
-                                      const Text(
-                                        'Mua: 21.6-22.5',
-                                        style: TextStyle(
+                                      Text(
+                                        'Mua: ${widget.item['purchase_threshold_low']}-${widget.item['purchase_threshold_high']}',
+                                        style: const TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w500,
                                             letterSpacing: -0.2,
@@ -454,9 +442,9 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                     children: [
                                       SvgPicture.asset('assets/icons/arrow-up-1.svg'),
                                       const SizedBox(width: 4),
-                                      const Text(
-                                        'Bán: 25-27',
-                                        style: TextStyle(
+                                      Text(
+                                        'Bán: ${widget.item['sell_threshold_low']}-${widget.item['sell_threshold_high']}',
+                                        style: const TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w500,
                                             letterSpacing: -0.2,
@@ -470,6 +458,54 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                               ],
                             ),
                           )
+                        
+                          // Column(
+                          //   children: [
+                          //     Container(
+                          //       padding: const EdgeInsets.all(4),
+                          //       decoration: const BoxDecoration(
+                          //         borderRadius: BorderRadius.only(
+                          //           topLeft: Radius.circular(8)
+                          //         ),
+                          //         color: Color.fromRGBO(22, 173, 105, 0.2)
+                          //       ),
+                          //       child: Row(
+                          //         children: [
+                          //           SizedBox(
+                          //             height: 15,
+                          //             width: 29,
+                          //             child: ElevatedButton(
+                          //               style: ElevatedButton.styleFrom(
+                          //                 elevation: 0,
+                          //                 shadowColor: Colors.transparent,
+                          //                 shape: RoundedRectangleBorder(
+                          //                   borderRadius: BorderRadius.circular(2),
+                          //                 ),
+                          //                 backgroundColor: ColorApp.backgroundGrey3,
+                          //                 padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 4),
+                          //                 alignment: Alignment.center
+                          //               ),
+                          //               onPressed: () { },
+                          //               child: const Text(
+                          //                 'Mua',
+                          //                 style: TextStyle(
+                          //                     color: ColorApp.colorGreen,
+                          //                     fontSize: 10,
+                          //                     fontWeight: FontWeight.w500,
+                          //                     letterSpacing: -0.02
+                          //                 ),
+                          //               ),
+                          //             ),
+                          //           ),
+                          //           SizedBox(width: 8),
+                          //           Text(
+                          //             '${widget.item['purchase_threshold_low']}'
+                          //           )
+                          //         ],
+                          //       ),
+                          //     )
+                          //   ],
+                          // )
                       ),
                       Expanded(
                           flex: 1,
@@ -486,12 +522,12 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Column(
+                                Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
                                       children: [
-                                        Expanded(
+                                        const Expanded(
                                             flex: 1,
                                             child: Text('Cắt lỗ',
                                               style: TextStyle(
@@ -504,8 +540,8 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                         ),
                                         Expanded(
                                             flex: 1,
-                                            child: Text('20.8',
-                                              style: TextStyle(
+                                            child: Text(widget.item['stop_loss_value'],
+                                              style: const TextStyle(
                                                 fontSize: 10,
                                                 letterSpacing: -0.2,
                                                 height: 1,
@@ -517,7 +553,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                     SizedBox(height: 12),
                                     Row(
                                       children: [
-                                        Expanded(
+                                        const Expanded(
                                             flex: 1,
                                             child: Text('%NAV',
                                               style: TextStyle(
@@ -530,8 +566,8 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                         ),
                                         Expanded(
                                             flex: 1,
-                                            child: Text('0.9%',
-                                              style: TextStyle(
+                                            child: Text(widget.item['nav_percent'],
+                                              style: const TextStyle(
                                                 fontSize: 10,
                                                 letterSpacing: -0.2,
                                                 height: 1,
@@ -543,7 +579,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                     SizedBox(height: 12),
                                     Row(
                                       children: [
-                                        Expanded(
+                                        const Expanded(
                                             flex: 1,
                                             child: Text('Ghi chú',
                                               style: TextStyle(
@@ -556,8 +592,8 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                         ),
                                         Expanded(
                                             flex: 1,
-                                            child: Text('---',
-                                              style: TextStyle(
+                                            child: Text(widget.item['ghichu'],
+                                              style: const TextStyle(
                                                 fontSize: 10,
                                                 letterSpacing: -0.2,
                                                 height: 1,
@@ -568,7 +604,8 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                     ),
                                   ],
                                 ),
-                                SizedBox(
+                                if(widget.checkAdmin)
+                                  SizedBox(
                                   height: 28,
                                   child: ElevatedButton(
                                       style: ElevatedButton.styleFrom(
@@ -601,7 +638,6 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                       )
                                   ),
                                 )
-
                               ],
                             ),
                           )
@@ -609,51 +645,51 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                     ],
                   ),
                 ),
-                Positioned(
-                  top: 16,
-                  right: 0,
-                  child:
-                  Transform.rotate(
-                    angle: math.pi / 2,
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          isSwitched = !isSwitched;
-                        });
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        width: 36,
-                        height: 20,
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: isSwitched ? ColorApp.main : Color.fromRGBO(0, 0, 0, 0.1),
-                        ),
-                        child: AnimatedAlign(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.easeInOut,
-                          alignment: isSwitched ? Alignment.centerRight : Alignment.centerLeft,
-                          child: Container(
-                            width: 16,
-                            height: 16,
-                            padding: EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: isSwitched ? ColorApp.backgroundPurple : Colors.white,
-                            ),
-                            child: Transform.rotate(
-                              angle: -math.pi / 2,
-                              child: SvgPicture.asset(
-                                'assets/icons/ticket.svg',
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                )
+                // Positioned(
+                //   top: 16,
+                //   right: 0,
+                //   child:
+                //   Transform.rotate(
+                //     angle: math.pi / 2,
+                //     child: GestureDetector(
+                //       onTap: () {
+                //         setState(() {
+                //           isSwitched = !isSwitched;
+                //         });
+                //       },
+                //       child: AnimatedContainer(
+                //         duration: const Duration(milliseconds: 300),
+                //         width: 36,
+                //         height: 20,
+                //         padding: const EdgeInsets.symmetric(horizontal: 2),
+                //         decoration: BoxDecoration(
+                //           borderRadius: BorderRadius.circular(12),
+                //           color: isSwitched ? ColorApp.main : Color.fromRGBO(0, 0, 0, 0.1),
+                //         ),
+                //         child: AnimatedAlign(
+                //           duration: const Duration(milliseconds: 300),
+                //           curve: Curves.easeInOut,
+                //           alignment: isSwitched ? Alignment.centerRight : Alignment.centerLeft,
+                //           child: Container(
+                //             width: 16,
+                //             height: 16,
+                //             padding: EdgeInsets.all(2),
+                //             decoration: BoxDecoration(
+                //               shape: BoxShape.circle,
+                //               color: isSwitched ? ColorApp.backgroundPurple : Colors.white,
+                //             ),
+                //             child: Transform.rotate(
+                //               angle: -math.pi / 2,
+                //               child: SvgPicture.asset(
+                //                 'assets/icons/ticket.svg',
+                //               ),
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     ),
+                //   ),
+                // )
               ],
             )
           ],

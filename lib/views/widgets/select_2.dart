@@ -48,7 +48,7 @@ class _SelectFieldState extends State<SelectField> {
               borderRadius: BorderRadius.circular(100),
               color: ColorApp.colorGrey3
             ),
-            child: Image.asset(e.iconAsset, fit: BoxFit.cover,),
+            child: Image.network(e.iconAsset,fit: BoxFit.cover,),
           ),
           title: Text(e.label),
           onTap: () => Navigator.pop(context, e),
@@ -109,7 +109,7 @@ class _SelectFieldState extends State<SelectField> {
                               borderRadius: BorderRadius.circular(100),
                               color: ColorApp.colorGrey3
                           ),
-                          child: Image.asset(_value!.iconAsset, fit: BoxFit.cover,),
+                          child: Image.network(_value!.iconAsset, fit: BoxFit.cover,),
                         ),
                         const SizedBox(width: 8),
                         Text(

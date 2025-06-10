@@ -1,29 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/app_controllers/app_data_controller.dart';
+import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/utils/colorApp.dart';
+import 'package:get/get.dart';
 import 'package:gfin/views/element/popup_notify.dart';
 
+import '../../controllers/home_controllers/category_controllers/category_controller.dart';
+import '../../models/portfolio/portfolio.dart';
+
 class CategoryItem extends StatefulWidget {
-  // const CategoryItem({
-  //   super.key,
-  //   this.event,
-  //   required this.title,
-  //   this.size = double.infinity,
-  //   this.background = ColorApp.main,
-  //   this.vertical = 14,
-  //   this.horizontal = 0,
-  //   this.icon,
-  //   this.radius = 10
-  // });
-  //
-  // final void Function()? event;
-  // final String title;
-  // final double? size;
-  // final Color background;
-  // final double vertical;
-  // final double horizontal;
-  // final String? icon;
-  // final double radius;
+  const CategoryItem({
+    this.data,
+  });
+
+  final Portfolio? data;
 
   @override
   _CategoryItemState createState() => _CategoryItemState();
@@ -33,6 +24,9 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
   bool isExpanded = false;
   int get itemCount => isExpanded ? 8 : 4;
   int status = 1;
+  CategoryController categoryController = Get.put(CategoryController());
+  AppDataController appDataController = Get.find<AppDataController>();
+  UserController userController = Get.find<UserController>();
 
 
   void _showPopup() {
@@ -44,161 +38,203 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8)
-              ),
-              child: Image.asset('assets/images/ava1.png'),
-            ),
-            SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Hoàng Trọng Nam',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.28,
-                    height: 1,
-                  ),
+        InkWell(
+          onTap: () {
+            categoryController.handleGetItemPortFolio(widget.data!.id);
+          },
+          child: Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8)
                 ),
-                SizedBox(height: 4),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                          color: ColorApp.backgroundGrey3,
-                          borderRadius: BorderRadius.circular(2)
-                      ),
-                      child: RichText(
-                        text: const TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '+17%',
-                              style: TextStyle(
-                                  color: ColorApp.textGreen,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w500,
-                                  height: 1,
-                                  letterSpacing: 0.2
-                              ),
-                            ),
-                            TextSpan(
-                              text: '/7d',
-                              style: TextStyle(
-                                  color: ColorApp.textGrey2,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w500,
-                                  height: 1,
-                                  letterSpacing: 0.2
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 4),
-                    Container(
-                      padding: EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                          color: ColorApp.backgroundPurple,
-                          borderRadius: BorderRadius.circular(2)
-                      ),
-                      child: RichText(
-                        text: const TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '18 mã',
-                              style: TextStyle(
-                                  color: ColorApp.main,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w500,
-                                  height: 1,
-                                  letterSpacing: 0.2
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 4),
-                    Container(
-                        padding: EdgeInsets.symmetric(vertical: 3, horizontal: 4),
-                        decoration: BoxDecoration(
-                            color: Color.fromRGBO(232, 181, 14, 0.2),
-                            borderRadius: BorderRadius.circular(2),
-                            border: Border.all(width: 1, color: ColorApp.colorYellow)
-                        ),
-                        child:
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/icons/star.svg',
-                            ),
-                            SizedBox(width: 2),
-                            const Text(
-                              '4.5',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w500,
-                                height: 1,
-                              ),
-                            )
-                          ],
-                        )
-                    )
-                  ],
+                child: widget.data?.image != null &&
+                    widget.data!.image.isNotEmpty
+                    ? Image.network(
+                  widget.data!.image,
+                  errorBuilder: (context, error, stackTrace) => Image.asset(
+                    'assets/images/ava1.png',
+                  ),
                 )
-              ],
-            ),
-          ],
+                    : Image.asset('assets/images/ava1.png'),
+              ),
+              SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.data?.title ?? '',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.28,
+                      height: 1,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                            color: ColorApp.backgroundGrey3,
+                            borderRadius: BorderRadius.circular(2)
+                        ),
+                        child: RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: widget.data?.avg_profit_loss_txt ?? '',
+                                style: TextStyle(
+                                    color: widget.data?.avg_profit_loss != null && widget.data!.avg_profit_loss == 0.0 ? ColorApp.colorYellow : (widget.data!.avg_profit_loss != null && widget.data!.avg_profit_loss > 0 ? ColorApp.colorGreen : ColorApp.colorRed),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1,
+                                    letterSpacing: 0.2
+                                ),
+                              ),
+                              const TextSpan(
+                                text: '/7d',
+                                style: TextStyle(
+                                    color: ColorApp.textGrey2,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1,
+                                    letterSpacing: 0.2
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Container(
+                        padding: EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                            color: ColorApp.backgroundPurple,
+                            borderRadius: BorderRadius.circular(2)
+                        ),
+                        child: RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '${widget.data?.total_stock_symbols ?? '0'} mã',
+                                style: const TextStyle(
+                                    color: ColorApp.main,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1,
+                                    letterSpacing: 0.2
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Container(
+                          padding: EdgeInsets.symmetric(vertical: 3, horizontal: 4),
+                          decoration: BoxDecoration(
+                              color: Color.fromRGBO(232, 181, 14, 0.2),
+                              borderRadius: BorderRadius.circular(2),
+                              border: Border.all(width: 1, color: ColorApp.colorYellow)
+                          ),
+                          child:
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SvgPicture.asset(
+                                'assets/icons/star.svg',
+                              ),
+                              SizedBox(width: 2),
+                              const Text(
+                                '4.5',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1,
+                                ),
+                              )
+                            ],
+                          )
+                      )
+                    ],
+                  )
+                ],
+              ),
+            ],
+          ),
         ),
         SizedBox(
           height: 28,
-          child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                elevation: 0,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                backgroundColor: status == 1 ? ColorApp.backgroundPurple : (status == 2 ? ColorApp.main : ColorApp.backgroundGrey6) ,
-                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-              ),
-              onPressed: () {},
-              child: Row(
-                children: [
-                  SvgPicture.asset(
-                    status == 1 ? 'assets/icons/tick-circle.svg' : (status == 2 ? 'assets/icons/add.svg' : 'assets/icons/bell-ring-2.svg'),
-                  ),
-                  SizedBox(width: 6),
-                  Text(status == 1 ? 'Đã theo dõi' : (status == 2 ? 'Theo dõi' : 'Hết slot'),
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: -0.28,
-                        height: 1,
-                        color: status == 1 ? ColorApp.textGrey3 : (status == 2 ? Colors.white : ColorApp.textGrey3)
+          child:
+          Obx(
+            () {
+                bool checkAdmin = false;
+                if(widget.data?.owner_id == userController.userRes.value.data?.id) {
+                  checkAdmin = true;
+                }
+
+                Color colorButton = categoryController.getButtonProperty(id: widget.data?.id, total: widget.data?.total_followers, limit: widget.data?.limit_followers, type: 'color', isAdmin: checkAdmin);
+                String iconButton = categoryController.getButtonProperty(id: widget.data?.id, total: widget.data?.total_followers, limit: widget.data?.limit_followers, type: 'icon', isAdmin: checkAdmin);
+                String textButton = categoryController.getButtonProperty(id: widget.data?.id, total: widget.data?.total_followers, limit: widget.data?.limit_followers, type: 'text', isAdmin: checkAdmin);
+                Color colorText = categoryController.getButtonProperty(id: widget.data?.id, total: widget.data?.total_followers, limit: widget.data?.limit_followers, type: 'colorText', isAdmin: checkAdmin);
+
+                return ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      shadowColor: Colors.transparent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      backgroundColor: colorButton,
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
                     ),
-                  )
-                ],
-              )
-          ),
+                    onPressed: () {
+                      if(checkAdmin) {
+
+                      } else {
+                        if(appDataController.appDataRes.value.data!.followingPortfolio.contains(widget.data!.id)) {
+                          categoryController.handleUnFollowPortfolio(widget.data!.id);
+                        } else {
+                          if(widget.data?.total_followers == widget.data?.limit_followers) {
+
+                          } else {
+                            categoryController.handleFollowPortfolio(widget.data!.id);
+                          }
+                        }
+                      }
+                    },
+                    child: Row(
+                      children: [
+                        SvgPicture.asset(iconButton),
+                        SizedBox(width: 6),
+                        Text(
+                          textButton,
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: -0.28,
+                              height: 1,
+                              color: colorText
+                          ),
+                        )
+                      ],
+                    )
+                );
+            }
+          )
+          ,
         ),
       ],
     );
   }
-
 }
 
