@@ -1,8 +1,8 @@
 class AppData {
-  final Map<String, dynamic>? userInfo;
-  final dynamic trending; // chưa có
+  final dynamic userInfo; // Có thể là Map hoặc List
+  final List<Map<String, dynamic>>? trending; // Đã sửa từ List<String> thành List<Map>
   final List<int> followingPortfolio;
-  final dynamic command; // chưa có
+  final List<dynamic>? command;
   final AppConfigs configs;
 
   AppData({
@@ -15,22 +15,57 @@ class AppData {
 
   factory AppData.fromJson(Map<String, dynamic> json) {
     return AppData(
-      userInfo: json['user_info'] as Map<String, dynamic>?,
-      trending: json['trending'],
+      userInfo: json['user_info'],
+      trending: _parseTrendingList(json['trending']), // Sử dụng parser mới
       followingPortfolio: _parseIntList(json['following_portfolio']),
-      command: json['command'],
+      command: _parseDynamicList(json['command']),
       configs: AppConfigs.fromJson(json['configs'] ?? {}),
     );
   }
 
   factory AppData.fromMap(Map<String, dynamic> map) {
     return AppData(
-      userInfo: map['user_info'] as Map<String, dynamic>?,
-      trending: map['trending'],
+      userInfo: map['user_info'],
+      trending: _parseTrendingList(map['trending']), // Sử dụng parser mới
       followingPortfolio: _parseIntList(map['following_portfolio']),
-      command: map['command'],
+      command: _parseDynamicList(map['command']),
       configs: AppConfigs.fromMap(map['configs'] ?? {}),
     );
+  }
+
+  // Helper method mới để parse trending list
+  static List<Map<String, dynamic>>? _parseTrendingList(dynamic value) {
+    if (value == null) return null;
+    if (value is List) {
+      return value.map((item) {
+        if (item is Map<String, dynamic>) {
+          return item;
+        } else if (item is Map) {
+          // Chuyển Map<dynamic, dynamic> thành Map<String, dynamic>
+          return Map<String, dynamic>.from(item);
+        }
+        return <String, dynamic>{}; // Trả về Map rỗng nếu không parse được
+      }).toList();
+    }
+    return null;
+  }
+
+  // Helper method để parse List<String> an toàn (giữ nguyên cho các trường khác nếu cần)
+  static List<String>? _parseStringList(dynamic value) {
+    if (value == null) return null;
+    if (value is List) {
+      return value.map((e) => e?.toString() ?? '').toList();
+    }
+    return null;
+  }
+
+  // Helper method để parse List<dynamic> an toàn
+  static List<dynamic>? _parseDynamicList(dynamic value) {
+    if (value == null) return null;
+    if (value is List) {
+      return value.toList();
+    }
+    return null;
   }
 
   // Helper method để parse List<int> an toàn
@@ -53,10 +88,10 @@ class AppData {
   }
 
   AppData copyWith({
-    Map<String, dynamic>? userInfo,
-    dynamic trending,
+    dynamic userInfo,
+    List<Map<String, dynamic>>? trending, // Đã sửa type
     List<int>? followingPortfolio,
-    dynamic command,
+    List<dynamic>? command,
     AppConfigs? configs,
   }) {
     return AppData(
@@ -66,6 +101,58 @@ class AppData {
       command: command ?? this.command,
       configs: configs ?? this.configs,
     );
+  }
+
+  // Getter methods để xử lý userInfo an toàn
+  Map<String, dynamic>? get userInfoAsMap {
+    if (userInfo is Map<String, dynamic>) {
+      return userInfo as Map<String, dynamic>;
+    }
+    return null;
+  }
+
+  List<dynamic>? get userInfoAsList {
+    if (userInfo is List) {
+      return userInfo as List<dynamic>;
+    }
+    return null;
+  }
+
+  bool get isUserInfoEmpty {
+    if (userInfo is List) {
+      return (userInfo as List).isEmpty;
+    }
+    if (userInfo is Map) {
+      return (userInfo as Map).isEmpty;
+    }
+    return userInfo == null;
+  }
+
+  // Getter methods mới để xử lý trending an toàn
+  bool get isTrendingEmpty {
+    return trending?.isEmpty ?? true;
+  }
+
+  // Helper để lấy trending item theo id
+  Map<String, dynamic>? getTrendingById(int id) {
+    if (trending == null) return null;
+    try {
+      return trending!.firstWhere(
+            (item) => item['id'] == id,
+        orElse: () => <String, dynamic>{},
+      );
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Helper để lấy danh sách trending titles
+  List<String> get trendingTitles {
+    if (trending == null) return [];
+    return trending!
+        .map((item) => item['title']?.toString() ?? '')
+        .where((title) => title.isNotEmpty)
+        .toList();
   }
 }
 

@@ -12,6 +12,7 @@ class TextInput2 extends StatefulWidget {
   final bool obscureText;
   final String? tooltipMessage;
   final String? suffixIcon;
+  final bool readonly;
   final int? maxValue; // Giới hạn số tối đa
 
   const TextInput2({
@@ -22,6 +23,7 @@ class TextInput2 extends StatefulWidget {
     this.obscureText = false,
     this.tooltipMessage,
     this.suffixIcon,
+    this.readonly = false,
     this.maxValue, // Thêm parameter này
   });
 
@@ -123,6 +125,7 @@ class _TextInput2State extends State<TextInput2> {
                                     keyboardType: widget.keyboardType,
                                     obscureText: widget.obscureText,
                                     inputFormatters: _getInputFormatters(),
+                                    readOnly: widget.readonly,
                                     style: const TextStyle(fontSize: 16, height: 1.5),
                                     decoration: const InputDecoration(
                                       border: InputBorder.none,

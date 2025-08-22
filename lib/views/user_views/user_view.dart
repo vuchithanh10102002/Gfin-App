@@ -8,8 +8,11 @@ import 'package:get/get.dart';
 
 import '../../app/routes.dart';
 import '../../controllers/app_controllers/user_controller.dart';
+import '../../controllers/ranking_controllers/search_controller.dart';
+import '../../services/response/api_status.dart';
 import '../element/category_follow_item.dart';
 import '../element/category_item.dart';
+import '../element/popup_report_user.dart';
 import '../widgets/button_primary.dart';
 
 
@@ -20,6 +23,7 @@ class UserView extends StatefulWidget {
 
 class _UserViewState extends State<UserView>{
   UserController userController = Get.find<UserController>();
+  TextEditingController searchController = TextEditingController();
   bool isAdmin = false;
 
   int _currentIndex = 0;
@@ -28,16 +32,17 @@ class _UserViewState extends State<UserView>{
   bool needsExpansion = false;
   final GlobalKey _contentKey = GlobalKey();
 
-  int get itemCount => 8;
-
-  List<Widget> items = List.generate(8, (index) => CategoryFollowItem(item: null,));
-
-  List<Widget> category_items = List.generate(20, (index) => CategoryUserItem());
-
   void _showPopup() {
     showDialog(
       context: context,
       builder: (context) => PopupNotify(),
+    );
+  }
+
+  void _showPopupReport(int id) {
+    showDialog(
+      context: context,
+      builder: (context) => PopupReportUser(id: id),
     );
   }
 
@@ -80,66 +85,95 @@ class _UserViewState extends State<UserView>{
 
   List<Widget> buildTabViews() {
     return List.generate(userController.tabData.length, (index) {
-
       if (_currentIndex != index) return Container();
-
-      if (index == 2 && isAdmin != true) return SizedBox.shrink();
-
+      if (index == 2 && isAdmin != true) return SizedBox.shrink();      
+      
       if (_currentIndex == 0) {
         return Expanded(
-          child: Stack(
+          child: Column(
             children: [
-              GestureDetector(
-                onTap: () {
-                  // Get.toNamed(Routes.search);
-                },
-                child: SizedBox(
-                  height: 40,
-                  child: Container(
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(50),
-                    ),
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.only(left: 40),
-                    child: const Text(
-                      'Tìm kiếm danh mục',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        height: 1.43,
-                        color: ColorApp.textGrey3,
+              Container(
+                height: 40,
+                child: Stack(
+                  children: [
+                    TextField(
+                      controller: searchController,
+                      style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          height: 1.43,
+                          letterSpacing: -0.2
+                      ),
+                      onSubmitted: (String value) {
+                        userController.handleSearchPortfolio(value, owner_id: userController.userDetail['id'].toString());
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Tìm kiếm danh mục',
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: const EdgeInsets.only(left: 40),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(50),
+                          borderSide: BorderSide.none,
+                        ),
                       ),
                     ),
-                  ),
+                    Positioned(
+                      top: 10,
+                      left: 12,
+                      child: SvgPicture.asset(
+                        'assets/icons/search.svg',
+                      )
+                    )
+                  ],
                 ),
               ),
-              Positioned(
-                  top: 10,
-                  left: 12,
-                  child: SvgPicture.asset(
-                    'assets/icons/search.svg',
-                  )
+              const SizedBox(height: 16),
+              Expanded(
+                child: Obx(
+                  () {
+                    if(userController.searchList.value.status == Status.loading) {
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(20),
+                          child: CircularProgressIndicator(),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      itemCount: userController.tabData[0]?.length,
+                      physics: const BouncingScrollPhysics(),
+                      itemBuilder: (context, userIndex) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: CategoryUserItem(item: userController.tabData[0]?[userIndex]),
+                        );
+                      },
+                    );
+                  }
+                ),
               )
             ],
           ),
         );
       }
 
-      // Giao diện mặc định cho các tab khác
-      return Expanded(
-        child: ListView.builder(
-          itemCount: userController.tabData[index]?.length,
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 16),
-          itemBuilder: (context, userIndex) {
-            return Padding(
+      // Giao diện mặc định cho các tab khác 
+      return Obx(
+          () => Expanded(
+            child: ListView.builder(
+              itemCount: userController.tabData[index]?.length,
+              physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.only(bottom: 16),
-              child: CategoryUserItem(item: userController.tabData[index]?[userIndex]),
-            );
-          },
-        ),
+              itemBuilder: (context, userIndex) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: CategoryUserItem(item: userController.tabData[index]?[userIndex]),
+                );
+              },
+            ),
+          )
       );
     });
   }
@@ -203,8 +237,19 @@ class _UserViewState extends State<UserView>{
                         'assets/icons/back-black.svg',
                       )
                     ),
-                    SvgPicture.asset(
-                      'assets/icons/share.svg',
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () => _showPopupReport(userController.userDetail['id']),
+                          child: SvgPicture.asset(
+                            'assets/icons/flag-2.svg',
+                          ),
+                        ),
+                        SizedBox(width: 10),
+                        SvgPicture.asset(
+                          'assets/icons/share.svg',
+                        )
+                      ],
                     ),
                   ],
                 ),
@@ -380,7 +425,7 @@ class _UserViewState extends State<UserView>{
                                 Expanded(
                                     flex: 1,
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
                                       decoration: const BoxDecoration(
                                         color: Color.fromRGBO(255, 255, 255, 0.02),
                                       ),
@@ -415,7 +460,7 @@ class _UserViewState extends State<UserView>{
                                 Expanded(
                                     flex: 1,
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
                                       decoration: const BoxDecoration(
                                           color: Color.fromRGBO(255, 255, 255, 0.02),
                                           borderRadius: BorderRadius.only(
@@ -636,6 +681,7 @@ class _UserViewState extends State<UserView>{
                             child: TabBar(
                                 tabAlignment: TabAlignment.start,
                                 onTap: (index) {
+                                  userController.tabData[0]?.value = [];
                                   setState(() {
                                     _currentIndex = index;
                                   });
@@ -658,92 +704,149 @@ class _UserViewState extends State<UserView>{
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                GestureDetector(
-                                  child: Row(
-                                    children: [
-                                      const Text('No. followers',
-                                        style: TextStyle(
-                                            fontSize: 12,
-                                            height: 1.16,
-                                            fontWeight: FontWeight.w500,
-                                            color: ColorApp.textGrey2
-                                        ),
-                                      ),
-                                      SizedBox(width: 4),
-                                      Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                Obx(
+                                    () => GestureDetector(
+                                      onTap: () {
+                                        userController.checkRating.value = false;
+                                        userController.checkProfit.value = false;
+
+                                        if(userController.checkFollow.value) {
+                                          if(userController.sort.value == 'follower-desc') {
+                                            userController.sort.value = 'follower-asc';
+                                          } else if(userController.sort.value == 'follower-asc') {
+                                            userController.sort.value = 'follower-desc';
+                                          }
+                                        } else {
+                                          userController.sort.value = 'follower-desc';
+                                        }
+
+                                        userController.checkFollow.value = true;
+                                        userController.loadData();
+                                      },
+                                      child: Row(
                                         children: [
-                                          SvgPicture.asset(
-                                            'assets/icons/fillter-top.svg',
-                                            color: ColorApp.textGrey2,
+                                          Text(
+                                            'No. followers',
+                                            style: TextStyle(
+                                                fontSize: 12,
+                                                height: 1.16,
+                                                fontWeight: FontWeight.w500,
+                                                color: userController.checkFollow.value ? ColorApp.main : ColorApp.textGrey2),
                                           ),
-                                          SizedBox(height: 2),
-                                          SvgPicture.asset(
-                                            'assets/icons/fillter-bottom.svg',
-                                            color: ColorApp.main,
+                                          SizedBox(width: 4),
+                                          Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              SvgPicture.asset(
+                                                'assets/icons/fillter-top.svg',
+                                                color: userController.sort.value == 'follower-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                              ),
+                                              SizedBox(height: 2),
+                                              SvgPicture.asset(
+                                                'assets/icons/fillter-bottom.svg',
+                                                color: userController.sort.value == 'follower-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                              )
+                                            ],
                                           )
                                         ],
-                                      )
-                                    ],
-                                  ),
+                                      ),
+                                    )
                                 ),
-                                GestureDetector(
-                                  child: Row(
-                                    children: [
-                                      const Text('Rating',
-                                        style: TextStyle(
-                                            fontSize: 12,
-                                            height: 1.16,
-                                            fontWeight: FontWeight.w500,
-                                            color: ColorApp.textGrey2
-                                        ),
-                                      ),
-                                      SizedBox(width: 4),
-                                      Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                Obx(
+                                        () => GestureDetector(
+                                      onTap: () {
+                                        userController.checkFollow.value = false;
+                                        userController.checkProfit.value = false;
+
+                                        if(userController.checkRating.value) {
+                                          if(userController.sort.value == 'rating-desc') {
+                                            userController.sort.value = 'rating-asc';
+                                          } else if(userController.sort.value == 'rating-asc') {
+                                            userController.sort.value = 'rating-desc';
+                                          }
+                                        } else {
+                                          userController.sort.value = 'rating-desc';
+                                        }
+
+                                        userController.checkRating.value = true;
+                                        userController.loadData();
+                                      },
+                                      child: Row(
                                         children: [
-                                          SvgPicture.asset(
-                                            'assets/icons/fillter-top.svg',
-                                            color: ColorApp.textGrey2,
+                                          Text(
+                                            'Rating',
+                                            style: TextStyle(
+                                                fontSize: 12,
+                                                height: 1.16,
+                                                fontWeight: FontWeight.w500,
+                                                color: userController.checkRating.value ? ColorApp.main : ColorApp.textGrey2),
                                           ),
-                                          SizedBox(height: 2),
-                                          SvgPicture.asset(
-                                            'assets/icons/fillter-bottom.svg',
-                                            color: ColorApp.main,
+                                          SizedBox(width: 4),
+                                          Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              SvgPicture.asset(
+                                                'assets/icons/fillter-top.svg',
+                                                color: userController.sort.value == 'rating-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                              ),
+                                              SizedBox(height: 2),
+                                              SvgPicture.asset(
+                                                'assets/icons/fillter-bottom.svg',
+                                                color: userController.sort.value == 'rating-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                              )
+                                            ],
                                           )
                                         ],
-                                      )
-                                    ],
-                                  ),
+                                      ),
+                                    )
                                 ),
-                                GestureDetector(
-                                  child: Row(
-                                    children: [
-                                      const Text('% lợi nhuận',
-                                        style: TextStyle(
-                                            fontSize: 12,
-                                            height: 1.16,
-                                            fontWeight: FontWeight.w500,
-                                            color: ColorApp.textGrey2
-                                        ),
-                                      ),
-                                      SizedBox(width: 4),
-                                      Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                Obx(
+                                        () => GestureDetector(
+                                      onTap: () {
+                                        userController.checkFollow.value = false;
+                                        userController.checkRating.value = false;
+
+                                        if(userController.checkProfit.value) {
+                                          if(userController.sort.value == 'profit-desc') {
+                                            userController.sort.value = 'profit-asc';
+                                          } else if(userController.sort.value == 'profit-asc') {
+                                            userController.sort.value = 'profit-desc';
+                                          }
+                                        } else {
+                                          userController.sort.value = 'profit-desc';
+                                        }
+
+                                        userController.checkProfit.value = true;
+                                        userController.loadData();
+                                      },
+                                      child: Row(
                                         children: [
-                                          SvgPicture.asset(
-                                            'assets/icons/fillter-top.svg',
-                                            color: ColorApp.textGrey2,
+                                          Text(
+                                            '% lợi nhuận',
+                                            style: TextStyle(
+                                                fontSize: 12,
+                                                height: 1.16,
+                                                fontWeight: FontWeight.w500,
+                                                color: userController.checkProfit.value ? ColorApp.main : ColorApp.textGrey2),
                                           ),
-                                          SizedBox(height: 2),
-                                          SvgPicture.asset(
-                                            'assets/icons/fillter-bottom.svg',
-                                            color: ColorApp.main,
+                                          SizedBox(width: 4),
+                                          Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              SvgPicture.asset(
+                                                'assets/icons/fillter-top.svg',
+                                                color: userController.sort.value == 'profit-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                              ),
+                                              SizedBox(height: 2),
+                                              SvgPicture.asset(
+                                                'assets/icons/fillter-bottom.svg',
+                                                color: userController.sort.value == 'profit-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                              )
+                                            ],
                                           )
                                         ],
-                                      )
-                                    ],
-                                  ),
+                                      ),
+                                    )
                                 )
                               ],
                             ),

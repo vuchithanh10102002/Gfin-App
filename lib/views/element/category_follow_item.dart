@@ -14,11 +14,12 @@ import 'countdown.dart';
 
 class CategoryFollowItem extends StatefulWidget {
   CategoryFollowItem({
-    super.key, required this.item, this.checkAdmin = false
+    super.key, required this.item, this.checkAdmin = false, this.portfolioId = 0
   });
 
   dynamic item;
   bool checkAdmin;
+  int portfolioId;
 
   @override
   _CategoryFollowItemState createState() => _CategoryFollowItemState();
@@ -32,24 +33,24 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
   bool status = false;
 
 
-  void _showPopupRecommend() {
+  void _showPopupRecommend(dynamic stock) {
     showDialog(
       context: context,
-      builder: (context) => PopupRecommend(initialValue: true,),
+      builder: (context) => PopupRecommend(initialValue: true, portfolioId: widget.portfolioId, stockId: stock['id'],),
     );
   }
 
-  void _showPopup() {
+  void _showPopup(dynamic stock) {
     showDialog(
       context: context,
-      builder: (context) => PopupDetailCategory(event: _showPopupRecommend,),
+      builder: (context) => PopupDetailCategory(event: () {_showPopupRecommend(stock);}, stock: stock, portfolioId: widget.portfolioId),
     );
   }
 
   void _showEditCategory() {
     showDialog(
       context: context,
-      builder: (context) => PopupEditCategory(),
+      builder: (context) => PopupEditCategory(item: widget.item,),
     );
   }
 
@@ -114,7 +115,11 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
           ),
           title: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: _showPopup,
+            onTap: () {
+              if(widget.checkAdmin) {
+                _showPopup(widget.item);
+              }
+            },
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

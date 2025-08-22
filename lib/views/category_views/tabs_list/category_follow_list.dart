@@ -22,7 +22,7 @@ class _CategoryFollowListState extends State<CategoryFollowList>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
   late final Animation<double> _iconTurns;
-  late final PortfolioFollowController _portfolioController;
+  late final PortfolioFollowController _portfolioController = Get.put(PortfolioFollowController());
 
   int _currentTabIndex = 0;
   ScrollController? _scrollController;
@@ -45,8 +45,7 @@ class _CategoryFollowListState extends State<CategoryFollowList>
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
 
-    _portfolioController =
-        Get.put(PortfolioFollowController(), permanent: false);
+    _portfolioController.initData();
   }
 
   void _initScrollController() {
@@ -164,61 +163,6 @@ class _CategoryFollowListState extends State<CategoryFollowList>
               color: color,
             ),
           ),
-      ],
-    );
-  }
-
-  Widget _buildSortHeader() {
-    return Container(
-      height: 30,
-      padding: const EdgeInsets.symmetric(horizontal: 15),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _buildSortButton('No. followers'),
-          _buildSortButton('Rating'),
-          _buildSortButton('% lợi nhuận'),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSortButton(String title) {
-    return GestureDetector(
-      onTap: () {
-        // TODO: Implement sorting functionality
-      },
-      child: Row(
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 12,
-              height: 1.16,
-              fontWeight: FontWeight.w500,
-              color: ColorApp.textGrey2,
-            ),
-          ),
-          const SizedBox(width: 4),
-          _buildSortIcons(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSortIcons() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        SvgPicture.asset(
-          'assets/icons/fillter-top.svg',
-          color: ColorApp.textGrey2,
-        ),
-        const SizedBox(height: 2),
-        SvgPicture.asset(
-          'assets/icons/fillter-bottom.svg',
-          color: ColorApp.main,
-        ),
       ],
     );
   }
@@ -361,7 +305,159 @@ class _CategoryFollowListState extends State<CategoryFollowList>
         const SizedBox(height: 2),
 
         // Sort header
-        _buildSortHeader(),
+        Container(
+          height: 30,
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Obx(
+                () => GestureDetector(
+                    onTap: () {
+                      _portfolioController.checkRating.value = false;
+                      _portfolioController.checkProfit.value = false;
+
+                      if(_portfolioController.checkFollow.value) {
+                        if(_portfolioController.sort.value == 'follower-desc') {
+                          _portfolioController.sort.value = 'follower-asc';
+                        } else if(_portfolioController.sort.value == 'follower-asc') {
+                          _portfolioController.sort.value = 'follower-desc';
+                        }
+                      } else {
+                        _portfolioController.sort.value = 'follower-desc';
+                      }
+
+                      _portfolioController.checkFollow.value = true;
+                      _portfolioController.changeSort();
+                    },
+                    child: Row(
+                      children: [
+                        Text(
+                          'No. followers',
+                          style: TextStyle(
+                              fontSize: 12,
+                              height: 1.16,
+                              fontWeight: FontWeight.w500,
+                              color: _portfolioController.checkFollow.value ? ColorApp.main : ColorApp.textGrey2),
+                        ),
+                        SizedBox(width: 4),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              'assets/icons/fillter-top.svg',
+                              color: _portfolioController.sort.value == 'follower-asc' ? ColorApp.main : ColorApp.textGrey2,
+                            ),
+                            SizedBox(height: 2),
+                            SvgPicture.asset(
+                              'assets/icons/fillter-bottom.svg',
+                              color: _portfolioController.sort.value == 'follower-desc' ? ColorApp.main : ColorApp.textGrey2,
+                            )
+                          ],
+                        )
+                      ],
+                    ),
+                  )
+              ),
+              Obx(
+                  () => GestureDetector(
+                    onTap: () {
+                      _portfolioController.checkFollow.value = false;
+                      _portfolioController.checkProfit.value = false;
+
+                      if(_portfolioController.checkRating.value) {
+                        if(_portfolioController.sort.value == 'rating-desc') {
+                          _portfolioController.sort.value = 'rating-asc';
+                        } else if(_portfolioController.sort.value == 'rating-asc') {
+                          _portfolioController.sort.value = 'rating-desc';
+                        }
+                      } else {
+                        _portfolioController.sort.value = 'rating-desc';
+                      }
+
+                      _portfolioController.checkRating.value = true;
+                      _portfolioController.changeSort();
+                    },
+                    child: Row(
+                      children: [
+                        Text(
+                          'Rating',
+                          style: TextStyle(
+                              fontSize: 12,
+                              height: 1.16,
+                              fontWeight: FontWeight.w500,
+                              color: _portfolioController.checkRating.value ? ColorApp.main : ColorApp.textGrey2),
+                        ),
+                        SizedBox(width: 4),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              'assets/icons/fillter-top.svg',
+                              color: _portfolioController.sort.value == 'rating-asc' ? ColorApp.main : ColorApp.textGrey2,
+                            ),
+                            SizedBox(height: 2),
+                            SvgPicture.asset(
+                              'assets/icons/fillter-bottom.svg',
+                              color: _portfolioController.sort.value == 'rating-desc' ? ColorApp.main : ColorApp.textGrey2,
+                            )
+                          ],
+                        )
+                      ],
+                    ),
+                  )
+              ),
+              Obx(
+                      () => GestureDetector(
+                    onTap: () {
+                      _portfolioController.checkFollow.value = false;
+                      _portfolioController.checkRating.value = false;
+
+                      if(_portfolioController.checkProfit.value) {
+                        if(_portfolioController.sort.value == 'profit-desc') {
+                          _portfolioController.sort.value = 'profit-asc';
+                        } else if(_portfolioController.sort.value == 'profit-asc') {
+                          _portfolioController.sort.value = 'profit-desc';
+                        }
+                      } else {
+                        _portfolioController.sort.value = 'profit-desc';
+                      }
+
+                      _portfolioController.checkProfit.value = true;
+                      _portfolioController.changeSort();
+                    },
+                    child: Row(
+                      children: [
+                        Text(
+                          '% lợi nhuận',
+                          style: TextStyle(
+                              fontSize: 12,
+                              height: 1.16,
+                              fontWeight: FontWeight.w500,
+                              color: _portfolioController.checkProfit.value ? ColorApp.main : ColorApp.textGrey2),
+                        ),
+                        SizedBox(width: 4),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              'assets/icons/fillter-top.svg',
+                              color: _portfolioController.sort.value == 'profit-asc' ? ColorApp.main : ColorApp.textGrey2,
+                            ),
+                            SizedBox(height: 2),
+                            SvgPicture.asset(
+                              'assets/icons/fillter-bottom.svg',
+                              color: _portfolioController.sort.value == 'profit-desc' ? ColorApp.main : ColorApp.textGrey2,
+                            )
+                          ],
+                        )
+                      ],
+                    ),
+                  )
+              )
+            ],
+          ),
+        ),
 
         const SizedBox(height: 4),
 

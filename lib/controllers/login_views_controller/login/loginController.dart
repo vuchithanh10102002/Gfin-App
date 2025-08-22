@@ -105,8 +105,6 @@ class LoginController extends GetxController {
       final Map<String, dynamic> data = await _accessServerRepository.postData(req.toMap());
 
       User user = User.fromMap(data['user_info']);
-      print('kkkk');
-      print(user);
       user.is_login = 1;
 
 
@@ -115,8 +113,6 @@ class LoginController extends GetxController {
       if (value == null || value.app_id.isEmpty) {
         throw Exception('Lỗi không có App id.');
       }
-
-
 
       Token token = Token(
         app_id: value.app_id,

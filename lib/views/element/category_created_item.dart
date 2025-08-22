@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gfin/app/routes.dart';
+import 'package:gfin/controllers/ai_controllers/category_delete_controller.dart';
 import 'package:gfin/utils/colorApp.dart';
 import 'package:get/get.dart';
 import 'package:gfin/views/element/popup_error.dart';
+
+import '../../controllers/home_controllers/category_controllers/category_controller.dart';
 
 class CategoryCreatedItem extends StatefulWidget {
   CategoryCreatedItem({
@@ -18,18 +21,32 @@ class CategoryCreatedItem extends StatefulWidget {
 }
 
 class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
+  final CategoryDeleteController categoryDeleteController = Get.put(CategoryDeleteController());
+  final CategoryController categoryController = Get.find<CategoryController>();
 
-  void _showError() {
+  void _showError(int id) {
     showDialog(
       context: context,
-      builder: (context) => PopupError(image: 'assets/images/erase.png', title: 'Chú ý?', content: 'Bạn có chắc chắn muốn xóa danh mục này không?',),
+      builder: (context) => PopupError(
+        image: 'assets/images/erase.png',
+        title: 'Chú ý?',
+        content: 'Bạn có chắc chắn muốn xóa danh mục này không?',
+        event: () async => await categoryDeleteController.handlePortfolioDelete(id),
+      ),
     );
   }
 
-  void _showError2() {
+  void _showError2(int id) {
     showDialog(
       context: context,
-      builder: (context) => PopupError(image: 'assets/images/trash-bin.png', title: 'Xóa danh mục?', content: 'Bạn đang thực hiện thao tác xóa danh mục. Danh mục ‘Market trends’ hiện có 489,234 người theo dõi. Để bảo vệ quyền lợi của các thành viên, chúng tôi sẽ gửi thông báo đến những người theo dõi, và danh mục sẽ chính thức bị xóa sau 30 ngày."', colorButton: ColorApp.main, textButton: 'Đồng ý xóa'),
+      builder: (context) => PopupError(
+        image: 'assets/images/trash-bin.png',
+        title: 'Xóa danh mục?',
+        content: 'Bạn đang thực hiện thao tác xóa danh mục. Danh mục ‘Market trends’ hiện có 489,234 người theo dõi. Để bảo vệ quyền lợi của các thành viên, chúng tôi sẽ gửi thông báo đến những người theo dõi, và danh mục sẽ chính thức bị xóa sau 30 ngày."',
+        colorButton: ColorApp.main,
+        textButton: 'Đồng ý xóa',
+        event: () async => await categoryDeleteController.handlePortfolioDelete(id),
+      ),
     );
   }
 
@@ -46,7 +63,13 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
               backgroundColor: Colors.transparent,
               onPressed: (_) {},
               child: GestureDetector(
-                onTap: _showError2,
+                onTap: () {
+                  if(widget.item['total_followers'] <= 0) {
+                    _showError(widget.item['id']);
+                  } else {
+                    _showError2(widget.item['id']);
+                  }
+                },
                 child: Container(
                   padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
@@ -63,7 +86,7 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
         ),
         child: GestureDetector(
           onTap: () {
-            // Get.toNamed(Routes.categoryInfo);
+            categoryController.handleGetItemPortFolio(widget.item['id']);
           },
           child: Container(
             padding: EdgeInsets.all(16),
@@ -148,121 +171,112 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
                 IntrinsicHeight(
                   child: Row(
                     children: [
-                      Expanded(
-                          flex: 1,
-                          child: Container(
-                            padding: EdgeInsets.only(right: 20),
-                            decoration: const BoxDecoration(
-                                border: Border(
-                                    right: BorderSide(width: 1, color: ColorApp.borderColor5)
-                                )
+                      Container(
+                        padding: EdgeInsets.only(right: 12),
+                        decoration: const BoxDecoration(
+                            border: Border(
+                                right: BorderSide(width: 1, color: ColorApp.borderColor5)
+                            )
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Tỷ lệ lãi/lỗ BQ ',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  height: 1,
+                                  color: ColorApp.textGrey2,
+                                  letterSpacing: -0.24
+                              ),
                             ),
-                            child: const Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Tỷ lệ lãi/lỗ BQ ',
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1,
-                                      color: ColorApp.textGrey2,
-                                      letterSpacing: -0.24
-                                  ),
-                                ),
-                                SizedBox(height: 4),
-                                Text('17.3%',
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1,
-                                      fontWeight: FontWeight.w600,
-                                      color: ColorApp.colorGreen,
-                                      letterSpacing: -0.24
-                                  ),
-                                ),
-                              ],
+                            SizedBox(height: 4),
+                            Text(widget.item['avg_profit_loss_txt'],
+                              style: const TextStyle(
+                                  fontSize: 12,
+                                  height: 1,
+                                  fontWeight: FontWeight.w600,
+                                  color: ColorApp.colorGreen,
+                                  letterSpacing: -0.24
+                              ),
                             ),
-                          )
+                          ],
+                        ),
                       ),
-                      Expanded(
-                          flex: 1,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 20),
-                            decoration: const BoxDecoration(
-                                border: Border(
-                                    right: BorderSide(width: 1, color: ColorApp.borderColor5)
-                                )
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        decoration: const BoxDecoration(
+                            border: Border(
+                                right: BorderSide(width: 1, color: ColorApp.borderColor5)
+                            )
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Phí hàng tháng',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  height: 1,
+                                  color: ColorApp.textGrey2,
+                                  letterSpacing: -0.24
+                              ),
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            const SizedBox(height: 4),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                const Text('Phí hàng tháng',
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1,
-                                      color: ColorApp.textGrey2,
-                                      letterSpacing: -0.24
+                                Text(widget.item['fee'].toString(),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1.43,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    const Text('9',
-                                      style: TextStyle(
-                                        fontSize: 14,
+                                const SizedBox(width: 4),
+                                SvgPicture.asset(
+                                  'assets/icons/coin.svg',
+                                )
+                              ],
+                            )
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: EdgeInsets.only(left: 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Trạng thái',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  height: 1,
+                                  color: ColorApp.textGrey2,
+                                  letterSpacing: -0.24
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Container(
+                                  height: 20,
+                                  padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                  decoration: BoxDecoration(
+                                      color: widget.item['status'] == 0 ? ColorApp.colorYellow : ColorApp.colorRed,
+                                      borderRadius: BorderRadius.circular(16)
+                                  ),
+                                  child: Text(widget.item['status'] == 0 ? 'CHƯA CHỐT' : 'ĐÃ CHỐT',
+                                    style: const TextStyle(
+                                        fontSize: 10,
+                                        letterSpacing: 0.4,
+                                        color: Colors.white,
                                         fontWeight: FontWeight.w500,
-                                        height: 1.43,
-                                      ),
+                                        height: 1.2
                                     ),
-                                    const SizedBox(width: 4),
-                                    SvgPicture.asset(
-                                      'assets/icons/coin.svg',
-                                    )
-                                  ],
-                                )
-                              ],
-                            ),
-                          )
-                      ),
-                      Expanded(
-                          flex: 1,
-                          child: Container(
-                            padding: EdgeInsets.only(left: 20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('Trạng thái',
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1,
-                                      color: ColorApp.textGrey2,
-                                      letterSpacing: -0.24
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    Container(
-                                      height: 20,
-                                      padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                      decoration: BoxDecoration(
-                                          color: ColorApp.colorRed,
-                                          borderRadius: BorderRadius.circular(16)
-                                      ),
-                                      child: const Text('ĐÃ CHỐT',
-                                        style: TextStyle(
-                                            fontSize: 10,
-                                            letterSpacing: 0.4,
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w500,
-                                            height: 1.2
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                )
                               ],
-                            ),
-                          )
+                            )
+                          ],
+                        ),
                       )
                     ],
                   ),

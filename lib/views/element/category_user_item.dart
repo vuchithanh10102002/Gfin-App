@@ -56,73 +56,80 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 50,
-                    height: 50,
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8)
-                    ),
-                    child: widget.item['image'] != null &&
-                        widget.item['image'].isNotEmpty
-                        ? Image.network(
-                      widget.item['image'],
-                      errorBuilder: (context, error, stackTrace) => Image.asset(
-                        'assets/images/ava1.png',
-                      ),
-                    )
-                        : Image.asset('assets/images/ava1.png'),
-                  ),
-                  SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              Expanded(
+                  child: Row(
                     children: [
-                      Text(
-                        widget.item['title'],
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.28,
-                          height: 1,
+                      Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8)
                         ),
+                        child: widget.item['image'] != null &&
+                            widget.item['image'].isNotEmpty
+                            ? Image.network(
+                          widget.item['image'],
+                          errorBuilder: (context, error, stackTrace) => Image.asset(
+                            'assets/images/ava1.png',
+                          ),
+                        )
+                            : Image.asset('assets/images/ava1.png'),
                       ),
-                      SizedBox(height: 4),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
+                      SizedBox(width: 12),
+                      Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(widget.item['avg_profit_loss_txt'],
+                              Text(
+                                widget.item['title'] ?? '',
                                 style: const TextStyle(
-                                    fontSize: 12,
-                                    height: 1,
-                                    letterSpacing: -0.24,
-                                    color: ColorApp.textGrey2
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -0.28,
+                                  height: 1,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              SizedBox(width: 4),
-                              SvgPicture.asset(
-                                'assets/icons/following.svg',
+                              SizedBox(height: 4),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Text(widget.item['total_followers'].toString(),
+                                        style: const TextStyle(
+                                            fontSize: 12,
+                                            height: 1,
+                                            letterSpacing: -0.24,
+                                            color: ColorApp.textGrey2
+                                        ),
+                                      ),
+                                      SizedBox(width: 4),
+                                      SvgPicture.asset(
+                                        'assets/icons/following.svg',
+                                      )
+                                    ],
+                                  ),
+                                  SizedBox(width: 16),
+                                  Text('${widget.item['total_stock_symbols']} mã',
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        height: 1,
+                                        letterSpacing: -0.24,
+                                        color: ColorApp.textGrey2
+                                    ),
+                                  ),
+                                ],
                               )
                             ],
-                          ),
-                          SizedBox(width: 16),
-                          Text('${widget.item['total_stock_symbols']} mã',
-                            style: const TextStyle(
-                                fontSize: 12,
-                                height: 1,
-                                letterSpacing: -0.24,
-                                color: ColorApp.textGrey2
-                            ),
-                          ),
-                        ],
-                      )
+                          )
+                      ),
                     ],
-                  ),
-                ],
+                )
               ),
+              SizedBox(width: 8),
               SizedBox(
                 height: 28,
                 child: ElevatedButton(
@@ -162,121 +169,112 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
           IntrinsicHeight(
             child: Row(
               children: [
-                Expanded(
-                  flex: 1,
-                  child: Container(
-                    padding: EdgeInsets.only(right: 20),
-                    decoration: const BoxDecoration(
+                Container(
+                  padding: EdgeInsets.only(right: 12),
+                  decoration: const BoxDecoration(
                       border: Border(
-                        right: BorderSide(width: 1, color: ColorApp.borderColor5)
+                          right: BorderSide(width: 1, color: ColorApp.borderColor5)
                       )
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Tỷ lệ lãi/lỗ BQ ',
-                          style: TextStyle(
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Tỷ lệ lãi/lỗ BQ ',
+                        style: TextStyle(
                             fontSize: 12,
                             height: 1,
                             color: ColorApp.textGrey2,
                             letterSpacing: -0.24
-                          ),
                         ),
-                        SizedBox(height: 4),
-                        Text('${widget.item['avg_profit_loss_txt'] != '' ? widget.item['avg_profit_loss_txt'] : '0.0'}%',
-                          style: TextStyle(
-                              fontSize: 12,
-                              height: 1,
-                              fontWeight: FontWeight.w600,
-                              color: widget.item['avg_profit_loss'] == 0.0 ? ColorApp.colorYellow : (widget.item['avg_profit_loss'] > 0 ? ColorApp.colorGreen : ColorApp.colorRed),
-                              letterSpacing: -0.24
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                ),
-                Expanded(
-                    flex: 1,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 20),
-                      decoration: const BoxDecoration(
-                          border: Border(
-                              right: BorderSide(width: 1, color: ColorApp.borderColor5)
-                          )
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      SizedBox(height: 4),
+                      Text('${widget.item['avg_profit_loss_txt'] != '' ? widget.item['avg_profit_loss_txt'] : '0.0'}%',
+                        style: TextStyle(
+                            fontSize: 12,
+                            height: 1,
+                            fontWeight: FontWeight.w600,
+                            color: widget.item['avg_profit_loss'] == 0.0 ? ColorApp.colorYellow : (widget.item['avg_profit_loss'] > 0 ? ColorApp.colorGreen : ColorApp.colorRed),
+                            letterSpacing: -0.24
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  decoration: const BoxDecoration(
+                      border: Border(
+                          right: BorderSide(width: 1, color: ColorApp.borderColor5)
+                      )
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Phí hàng tháng',
+                        style: TextStyle(
+                            fontSize: 12,
+                            height: 1,
+                            color: ColorApp.textGrey2,
+                            letterSpacing: -0.24
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          const Text('Phí hàng tháng',
-                            style: TextStyle(
-                                fontSize: 12,
-                                height: 1,
-                                color: ColorApp.textGrey2,
-                                letterSpacing: -0.24
+                          Text('${widget.item['fee']}',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              height: 1.43,
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text('${widget.item['fee']}',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  height: 1.43,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              SvgPicture.asset(
-                                'assets/icons/coin.svg',
-                              )
-                            ],
+                          const SizedBox(width: 4),
+                          SvgPicture.asset(
+                            'assets/icons/coin.svg',
                           )
                         ],
-                      ),
-                    )
+                      )
+                    ],
+                  ),
                 ),
-                Expanded(
-                  flex: 1,
-                  child: Container(
-                    padding: EdgeInsets.only(left: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Trạng thái',
-                          style: TextStyle(
-                              fontSize: 12,
-                              height: 1,
-                              color: ColorApp.textGrey2,
-                              letterSpacing: -0.24
-                          ),
+                Container(
+                  padding: EdgeInsets.only(left: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Trạng thái',
+                        style: TextStyle(
+                            fontSize: 12,
+                            height: 1,
+                            color: ColorApp.textGrey2,
+                            letterSpacing: -0.24
                         ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Container(
-                              height: 20,
-                              padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                              decoration: BoxDecoration(
-                                  color: widget.item['status'] == 0 ? ColorApp.colorYellow : ColorApp.colorRed,
-                                  borderRadius: BorderRadius.circular(16)
-                              ),
-                              child: Text(widget.item['status'] == 0 ? 'CHƯA CHỐT' : 'ĐÃ CHỐT',
-                                style: const TextStyle(
-                                    fontSize: 10,
-                                    letterSpacing: 0.4,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.2
-                                ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Container(
+                            height: 20,
+                            padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                            decoration: BoxDecoration(
+                                color: widget.item['status'] == 0 ? ColorApp.colorYellow : ColorApp.colorRed,
+                                borderRadius: BorderRadius.circular(16)
+                            ),
+                            child: Text(widget.item['status'] == 0 ? 'CHƯA CHỐT' : 'ĐÃ CHỐT',
+                              style: const TextStyle(
+                                  fontSize: 10,
+                                  letterSpacing: 0.4,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.2
                               ),
                             ),
-                          ],
-                        )
-                      ],
-                    ),
-                  )
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
                 )
               ],
             ),

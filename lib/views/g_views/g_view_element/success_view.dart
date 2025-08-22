@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:gfin/controllers/app_controllers/user_controller.dart';
+import 'package:gfin/controllers/home_controllers/category_controllers/category_list_controller.dart';
+import 'package:intl/intl.dart';
 
 import '../../../app/routes.dart';
+import '../../../controllers/g_controllers/ruttien_controller.dart';
+import '../../../controllers/home_controllers/home_controller.dart';
 import '../../../utils/colorApp.dart';
 
 class SuccessView extends StatefulWidget {
@@ -13,8 +18,17 @@ class SuccessView extends StatefulWidget {
 }
 
 class _SuccessViewState extends State<SuccessView> {
+  final RuttienController ruttienController = Get.find<RuttienController>();
+  final HomeController homeController = Get.find<HomeController>();
+  final CategoryListController categoryListController = Get.find<CategoryListController>();
+  final UserController userController = Get.find<UserController>();
+
+
   @override
   Widget build(BuildContext context) {
+    final formatter = NumberFormat('#,###');
+    final now = DateTime.now();
+    final date = DateFormat('HH:mm - dd/MM/yyyy').format(now);
     return Stack(
       children: [
         Container(
@@ -54,32 +68,34 @@ class _SuccessViewState extends State<SuccessView> {
                       ),
                     ),
                     SizedBox(height: 8),
-                    RichText(
-                      text: const TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '80,000',
-                            style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w700,
-                                height: 1.33,
-                                color: ColorApp.textGreen
-                            ),
+                    Obx(
+                        () => RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: '${formatter.format(ruttienController.money.value ?? 0)}',
+                                style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.33,
+                                    color: ColorApp.textGreen
+                                ),
+                              ),
+                              const  TextSpan(
+                                text: 'đ',
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.33,
+                                  color: ColorApp.textGreen,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: ColorApp.textGreen,
+                                  decorationThickness: 1.0,
+                                ),
+                              ),
+                            ],
                           ),
-                          TextSpan(
-                            text: 'đ',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              height: 1.33,
-                              color: ColorApp.textGreen,
-                              decoration: TextDecoration.underline,
-                              decorationColor: ColorApp.textGreen,
-                              decorationThickness: 1.0,
-                            ),
-                          ),
-                        ],
-                      ),
+                        )
                     ),
                     SizedBox(height: 15),
                     Container(
@@ -102,9 +118,9 @@ class _SuccessViewState extends State<SuccessView> {
                         borderRadius: BorderRadius.circular(12),
                         color: Colors.white
                       ),
-                      child: const Column(
+                      child: Column(
                         children: [
-                          Row(
+                          const Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
@@ -130,7 +146,7 @@ class _SuccessViewState extends State<SuccessView> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
+                              const  Text(
                                 'Thời gian',
                                 style: TextStyle(
                                     fontSize: 14,
@@ -140,8 +156,8 @@ class _SuccessViewState extends State<SuccessView> {
                                 ),
                               ),
                               Text(
-                                '14:44 - 06/02/2025',
-                                style: TextStyle(
+                                date,
+                                style: const TextStyle(
                                   fontSize: 14,
                                   height: 1.43,
                                   fontWeight: FontWeight.w500
@@ -172,9 +188,16 @@ class _SuccessViewState extends State<SuccessView> {
                     child: SizedBox(
                       height: 48,
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          // homeController.currentPage.value = 3;
+                          Get.offAllNamed(Routes.home, arguments: {
+                            'initialTab': 3
+                          });
+                          userController.handleGetUser();
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(horizontal: 0),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: BorderSide(color: ColorApp.main, width: 1),
@@ -200,10 +223,14 @@ class _SuccessViewState extends State<SuccessView> {
                       height: 48,
                       child: ElevatedButton(
                         onPressed: () {
-                          Get.toNamed(Routes.home);
+                          Get.offAllNamed(Routes.home);
+                          homeController.currentPage.value = 0;
+                          homeController.pageController = PageController(initialPage: 0);
+                          categoryListController.reloadAllData();
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: ColorApp.main,
+                          padding: EdgeInsets.symmetric(horizontal: 0),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),

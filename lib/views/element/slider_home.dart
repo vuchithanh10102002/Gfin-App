@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/home_controllers/slider_controller.dart';
 import 'package:gfin/utils/colorApp.dart';
+import 'package:get/get.dart';
 
 
 class SliderHome extends StatefulWidget {
@@ -107,6 +109,8 @@ class _SliderHomeState extends State<SliderHome> {
 
 //Slider 1
 class SlideOne extends StatelessWidget {
+  final SliderController sliderController = Get.put(SliderController());
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -115,29 +119,26 @@ class SlideOne extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12)
       ),
-      child: Row(
-        children: [
-          _sliderOneItem(
-            title: 'VNIndex',
-            number: '1,296.75',
-            percent: '0.59',
-            status: true
-          ),
-          SizedBox(width: 8),
-          _sliderOneItem(
-              title: 'HNXIndex',
-              number: '237.75',
-              percent: '0.19',
-              status: false
-          ),
-          SizedBox(width: 8),
-          _sliderOneItem(
-              title: 'UPIndex',
-              number: '100.61',
-              percent: '0.53',
-              status: true
-          )
-        ],
+      child: Obx(
+          () {
+            final List<dynamic> slide1Data = sliderController.sliders.value.data?['slide_1'] ?? [];
+            return Row(
+              children: slide1Data.asMap().entries.expand((entry) {
+                int index = entry.key;
+                Map<String, dynamic> item = entry.value;
+
+                return [
+                  if (index > 0) SizedBox(width: 8),
+                  _sliderOneItem(
+                    title: item['exchange'],
+                    number: item['percent_change_txt'],
+                    percent: item['percent_change'].abs().toString(),
+                    status: item['percent_change'] > 0 ? true : false,
+                  ),
+                ];
+              },
+            ).toList());
+          }
       ),
     );
   }
@@ -149,6 +150,7 @@ Widget _sliderOneItem({
   required percent,
   bool status = false,
 }) {
+
   return Expanded(
       child: Container(
         height: 150,
@@ -171,6 +173,8 @@ Widget _sliderOneItem({
                         height: 1.5,
                         letterSpacing: 0.1
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -187,43 +191,49 @@ Widget _sliderOneItem({
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Column(
-                        children: [
-                          Text(number,
-                            style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                height: 1.43,
-                                letterSpacing: 0.1,
-                                color: status ? ColorApp.colorGreen : ColorApp.colorRed
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            // height: 16,
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                color: status ? ColorApp.colorGreen : ColorApp.colorRed
-                            ),
-                            child: Row(
-                              children: [
-                                SvgPicture.asset(
-                                  status ? 'assets/icons/up.svg' : 'assets/icons/down.svg',
+                      Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(number,
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.43,
+                                    letterSpacing: 0.1,
+                                    color: status ? ColorApp.colorGreen : ColorApp.colorRed
                                 ),
-                                const SizedBox(width: 3),
-                                Text('$percent%',
-                                  style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      letterSpacing: 0.1,
-                                      color: Colors.white
-                                  ),
-                                )
-                              ],
-                            ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              Container(
+                                // height: 16,
+                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    color: status ? ColorApp.colorGreen : ColorApp.colorRed
+                                ),
+                                child: Row(
+                                  children: [
+                                    SvgPicture.asset(
+                                      status ? 'assets/icons/up.svg' : 'assets/icons/down.svg',
+                                    ),
+                                    const SizedBox(width: 3),
+                                    Text('$percent%',
+                                      style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          letterSpacing: 0.1,
+                                          color: Colors.white
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              )
+                            ],
                           )
-                        ],
                       )
                     ]
                     ,
@@ -236,7 +246,7 @@ Widget _sliderOneItem({
               height: 30,
               child: SvgPicture.asset(
                 status ? 'assets/icons/chart_up.svg' : 'assets/icons/chart_down.svg',
-                width: double.infinity, // 👈 Chiếm toàn bộ chiều rộng
+                width: double.infinity,
                 fit: BoxFit.cover,
               ),
             )
@@ -257,122 +267,133 @@ class Stock {
 }
 
 class SlideTwo extends StatelessWidget {
-  final List<Stock> stocks = [
-    Stock('HPG', -0.38, false),
-    Stock('FPT', -0.70, false),
-    Stock('KSV', -8.15, false),
-    Stock('VND', -0.37, false),
-    Stock('MWG', 2.47, true),
-    Stock('CEO', 2.47, true),
-    Stock('VIX', 0.44, true),
-  ];
+  final SliderController sliderController = Get.put(SliderController());
+  // final List<Stock> stocks = [
+  //   Stock('HPG', -0.38, false),
+  //   Stock('FPT', -0.70, false),
+  //   Stock('KSV', -8.15, false),
+  //   Stock('VND', -0.37, false),
+  //   Stock('MWG', 2.47, true),
+  //   Stock('CEO', 2.47, true),
+  //   Stock('VIX', 0.44, true),
+  // ];
+
+
 
   @override
   Widget build(BuildContext context) {
+
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12)
       ),
-      child: Row(
-        children:[
-          Expanded(
-              flex: 57,
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      stocks.length > 0 ? _SliderItemTwo(
-                          title: stocks[0].title,
-                          percent: stocks[0].percent,
-                          flex: 6216,
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(12),
-                          ),
-                          status: stocks[0].status
-                      ) : SizedBox(),
-                      const SizedBox(width: 2),
-                      stocks.length > 1 ? _SliderItemTwo(
-                          title: stocks[1].title,
-                          percent: stocks[1].percent,
-                          flex: 3784,
-                          status: stocks[1].status
-                      ) : SizedBox(),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      stocks.length > 3 ? _SliderItemTwo(
-                        title: stocks[3].title,
-                        percent: stocks[3].percent,
-                        flex: 1,
-                        borderRadius: const BorderRadius.only(
-                          bottomLeft: Radius.circular(12),
+      child: Obx(
+        () {
+          final List<dynamic> stocks = sliderController.sliders.value.data?['slide_2'] as List<dynamic>;
+
+          return Row(
+              children:[
+                Expanded(
+                    flex: 57,
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            stocks.length > 0 ? _SliderItemTwo(
+                                title: stocks[0]['symbol'],
+                                percent: stocks[0]['percent_change_txt'],
+                                flex: 6216,
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(12),
+                                ),
+                                status: stocks[0]['percent_change'] > 0 ? true : false
+                            ) : SizedBox(),
+                            const SizedBox(width: 2),
+                            stocks.length > 1 ? _SliderItemTwo(
+                                title: stocks[1]['symbol'],
+                                percent: stocks[1]['percent_change_txt'],
+                                flex: 3784,
+                                status: stocks[1]['percent_change'] > 0 ? true : false
+                            ) : SizedBox(),
+                          ],
                         ),
-                        status: stocks[3].status
-                      ) : SizedBox(),
-                      SizedBox(width: 2),
-                      stocks.length > 4 ? _SliderItemTwo(
-                        title: stocks[4].title,
-                        percent: stocks[4].percent,
-                        flex: 1,
-                        status: stocks[4].status
-                      ) : SizedBox(),
-                    ],
-                  )
-                ],
-              )
-          ),
-          const SizedBox(width: 2),
-          Expanded(
-              flex: 43,
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      stocks.length > 2 ? _SliderItemTwo(
-                        title: stocks[2].title,
-                        percent: stocks[2].percent,
-                        flex: 1,
-                        row: true,
-                        vertical: 20,
-                        borderRadius: const BorderRadius.only(
-                          topRight: Radius.circular(12),
-                        ),
-                        status: stocks[2].status
-                      ): SizedBox(),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      stocks.length > 5 ? _SliderItemTwo(
-                        title: stocks[5].title,
-                        percent: stocks[5].percent,
-                        flex: 1,
-                        status: stocks[5].status,
-                        vertical: 20,
-                      ) : SizedBox(),
-                      const SizedBox(width: 2),
-                      stocks.length > 6 ? _SliderItemTwo(
-                        title: stocks[6].title,
-                        percent: stocks[6].percent,
-                        flex: 1,
-                        status: stocks[6].status,
-                        vertical: 20,
-                        borderRadius: const BorderRadius.only(
-                          bottomRight: Radius.circular(12),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            stocks.length > 3 ? _SliderItemTwo(
+                                title: stocks[3]['symbol'],
+                                percent: stocks[3]['percent_change_txt'],
+                                flex: 1,
+                                borderRadius: const BorderRadius.only(
+                                  bottomLeft: Radius.circular(12),
+                                ),
+                                status: stocks[3]['percent_change'] > 0 ? true : false
+                            ) : SizedBox(),
+                            SizedBox(width: 2),
+                            stocks.length > 4 ? _SliderItemTwo(
+                                title: stocks[4]['symbol'],
+                                percent: stocks[4]['percent_change_txt'],
+                                flex: 1,
+                                status: stocks[4]['percent_change'] > 0 ? true : false
+                            ) : SizedBox(),
+                          ],
                         )
-                      ) : SizedBox(),
-                    ],
-                  )
-                ],
-              )
-          )
-        ]
+                      ],
+                    )
+                ),
+                const SizedBox(width: 2),
+                Expanded(
+                    flex: 43,
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            stocks.length > 2 ? _SliderItemTwo(
+                                title: stocks[2]['symbol'],
+                                percent: stocks[2]['percent_change_txt'],
+                                flex: 1,
+                                row: true,
+                                vertical: 20,
+                                borderRadius: const BorderRadius.only(
+                                  topRight: Radius.circular(12),
+                                ),
+                                status: stocks[2]['percent_change'] > 0 ? true : false
+                            ): SizedBox(),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            stocks.length > 5 ? _SliderItemTwo(
+                              title: stocks[5]['symbol'],
+                              percent: stocks[5]['percent_change_txt'],
+                              flex: 1,
+                              status: stocks[5]['percent_change'] > 0 ? true : false,
+                              vertical: 20,
+                            ) : SizedBox(),
+                            const SizedBox(width: 2),
+                            stocks.length > 6 ? _SliderItemTwo(
+                                title: stocks[6]['symbol'],
+                                percent: stocks[6]['percent_change_txt'],
+                                flex: 1,
+                                status: stocks[6]['percent_change'] > 0 ? true : false,
+                                vertical: 20,
+                                borderRadius: const BorderRadius.only(
+                                  bottomRight: Radius.circular(12),
+                                )
+                            ) : SizedBox(),
+                          ],
+                        )
+                      ],
+                    )
+                )
+              ]
+          );
+        }
       )
+
     );
   }
 }
@@ -407,7 +428,7 @@ Widget _SliderItemTwo({
                 ),
               ),
               const SizedBox(width: 16),
-              Text('$percent%',
+              Text('$percent',
                 style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -430,13 +451,15 @@ Widget _SliderItemTwo({
               ),
             ),
             const SizedBox(height: 8),
-            Text('$percent%',
+            Text('$percent',
               style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0.28,
                   color: Colors.white
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             )
           ],
         ),
@@ -447,11 +470,11 @@ Widget _SliderItemTwo({
 
 //Slider 3
 class SlideThree extends StatelessWidget {
+  final SliderController sliderController = Get.put(SliderController());
+
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final dated = "${now.month}/${now.day}/${now.year}";
-
     return Container(
         padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -471,7 +494,7 @@ class SlideThree extends StatelessWidget {
                   letterSpacing: 0.1
                 ),
               ),
-              Text('Hôm nay ($dated)',
+              Text('Hôm nay (${sliderController.sliders.value.data?['slide_3']['current_date']})',
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
@@ -490,8 +513,8 @@ class SlideThree extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8)
               ),
               child: Text(
-                '61% Cổ phiếu',
-                style: TextStyle(
+                '${sliderController.sliders.value.data?['slide_3']['percent_money']}',
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   height: 1.5
@@ -509,8 +532,8 @@ class SlideThree extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8)
               ),
               child: Text(
-                '39% Cổ phiếu',
-                style: TextStyle(
+                '${sliderController.sliders.value.data?['slide_3']['percent_stock']}',
+                style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     height: 1.5

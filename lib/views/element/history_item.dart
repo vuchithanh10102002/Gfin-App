@@ -6,26 +6,14 @@ import 'dart:math' as math;
 import 'countdown.dart';
 
 class HistoryItem extends StatefulWidget {
-  // const CategoryItem({
-  //   super.key,
-  //   this.event,
-  //   required this.title,
-  //   this.size = double.infinity,
-  //   this.background = ColorApp.main,
-  //   this.vertical = 14,
-  //   this.horizontal = 0,
-  //   this.icon,
-  //   this.radius = 10
-  // });
-  //
-  // final void Function()? event;
-  // final String title;
-  // final double? size;
-  // final Color background;
-  // final double vertical;
-  // final double horizontal;
-  // final String? icon;
-  // final double radius;
+  const HistoryItem({
+    super.key,
+    this.item,
+    required this.checkFollow
+  });
+
+  final dynamic item;
+  final bool checkFollow;
 
   @override
   _HistoryItemState createState() => _HistoryItemState();
@@ -35,7 +23,6 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
   late final AnimationController _controller;
   late final Animation<double> _iconTurns;
   bool isSwitched = false;
-  bool status = true;
 
 
   @override
@@ -58,7 +45,8 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    return status ?
+
+    return widget.checkFollow ?
         SizedBox(
           height: 34,
           child: Row(
@@ -121,8 +109,8 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                       children: [
                         Container(
                           width: 60,
-                          child: const Text('MBB',
-                            style: TextStyle(
+                          child: Text(widget.item['title'],
+                            style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                                 height: 1,
@@ -137,8 +125,8 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                               borderRadius: BorderRadius.circular(2),
                               color: ColorApp.backgroundGrey3
                           ),
-                          child: const Text('HOSE',
-                            style: TextStyle(
+                          child: Text(widget.item['exchange_code'],
+                            style: const TextStyle(
                                 fontSize: 8,
                                 height: 1,
                                 fontWeight: FontWeight.w500,
@@ -160,10 +148,10 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                           color: ColorApp.colorGreen,
                           borderRadius: BorderRadius.circular(4)
                       ),
-                      child: const Text(
-                        '+0.52%',
+                      child: Text(
+                        widget.item['profit_loss_percent_txt'],
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                             letterSpacing: 0.28,
@@ -172,9 +160,9 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                       ),
                     ),
                     SizedBox(width: 4),
-                    const Text(
-                      '/12d',
-                      style: TextStyle(
+                    Text(
+                      '/${widget.item['hold_days']}d',
+                      style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           height: 1,
@@ -218,11 +206,11 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                             ),
                           ),
                           const SizedBox(height: 8),
-                          const Row(
+                          Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text('+29%',
-                                style: TextStyle(
+                              Text(widget.item['profit_loss_percent_txt'],
+                                style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.48,
@@ -232,7 +220,7 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                               ),
                               SizedBox(width: 4),
                               Text('+13',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w500,
                                   letterSpacing: -0.32,
@@ -243,9 +231,9 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                           ),
                           const SizedBox(height: 16),
                           RichText(
-                            text: const TextSpan(
+                            text: TextSpan(
                               children: [
-                                TextSpan(
+                                const TextSpan(
                                   text: 'Nắm giữ trong ',
                                   style: TextStyle(
                                       color: ColorApp.textGrey2,
@@ -255,8 +243,8 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                                   ),
                                 ),
                                 TextSpan(
-                                  text: '12 ngày',
-                                  style: TextStyle(
+                                  text: '${widget.item['hold_days']} ngày',
+                                  style: const TextStyle(
                                       color: ColorApp.textPrimary,
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
@@ -285,8 +273,8 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Ngày mua: 10/03/2025',
-                              style: TextStyle(
+                            Text('Ngày mua: ${widget.item['purchase_time']}',
+                              style: const TextStyle(
                                   fontSize: 10,
                                   letterSpacing: -0.2,
                                   height: 1.2,
@@ -305,9 +293,9 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                                 children: [
                                   SvgPicture.asset('assets/icons/arrow-down.svg'),
                                   const SizedBox(width: 4),
-                                  const Text(
-                                    'Giá: 21.6',
-                                    style: TextStyle(
+                                  Text(
+                                    'Giá: ${widget.item['purchase_value']}',
+                                    style: const TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w500,
                                         letterSpacing: -0.2,
@@ -319,8 +307,8 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                               ),
                             ),
                             const SizedBox(height: 8),
-                            const Text('Ngày bán: 11/04/2025',
-                              style: TextStyle(
+                            Text('Ngày bán: ${widget.item['sell_time']}',
+                              style: const TextStyle(
                                   fontSize: 10,
                                   letterSpacing: -0.2,
                                   height: 1.2,
@@ -339,9 +327,9 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                                 children: [
                                   SvgPicture.asset('assets/icons/arrow-up-1.svg'),
                                   const SizedBox(width: 4),
-                                  const Text(
-                                    'Giá: 25',
-                                    style: TextStyle(
+                                  Text(
+                                    'Giá: ${widget.item['sell_value']}',
+                                    style: const TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w500,
                                         letterSpacing: -0.2,

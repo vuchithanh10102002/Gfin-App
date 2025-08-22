@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dash/flutter_dash.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/g_controllers/ruttien_controller.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
+import 'package:intl/intl.dart';
 import 'package:pinput/pinput.dart';
 import 'package:get/get.dart';
 
 import '../../../app/routes.dart';
+import '../../../controllers/login_views_controller/password/accuracyOtpController.dart';
 import '../../../utils/colorApp.dart';
 
 
@@ -17,6 +20,8 @@ class XacnhanView extends StatefulWidget {
 }
 
 class _XacnhanViewState extends State<XacnhanView> {
+
+
 
 
   void showPasswordSheet(BuildContext context, void Function(String password) onConfirm) {
@@ -156,17 +161,21 @@ class _XacnhanViewState extends State<XacnhanView> {
 
   @override
   Widget build(BuildContext context) {
+    final formatter = NumberFormat('#,###');
     double height = MediaQuery.of(context).size.height;
     final double screenHeight = MediaQuery.of(context).size.height;
     final double appBarHeight = kToolbarHeight;
     final double statusBarHeight = MediaQuery.of(context).padding.top;
+    final RuttienController ruttienController = Get.find<RuttienController>();
+    final AccuracyOtpController accuracyOtpController = Get.put(AccuracyOtpController());
 
     final double bodyHeight = screenHeight - appBarHeight - statusBarHeight;
     return ScreenContainer(
         button_title: 'Xác nhận',
         event: () {
-          showPasswordSheet(context, (password) {
-          });
+          // showPasswordSheet(context, (password) {
+          // });
+          accuracyOtpController.handleAccuracyOtpCashOut();
         },
         bg_color: Colors.white,
         padding: 16,
@@ -223,10 +232,10 @@ class _XacnhanViewState extends State<XacnhanView> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  const Text(
                     'Số tiền',
                     style: TextStyle(
                         fontSize: 14,
@@ -235,14 +244,19 @@ class _XacnhanViewState extends State<XacnhanView> {
                         color: ColorApp.colorGrey4
                     ),
                   ),
-                  Text(
-                    '800,000đ',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      height: 1.25,
-                    ),
+                  Obx(
+                      () {
+                        return Text(
+                          '${formatter.format(ruttienController.money.value ?? 0)}đ',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            height: 1.25,
+                          ),
+                        );
+                      }
                   )
+
                 ],
               ),
               const SizedBox(height: 16),
@@ -283,10 +297,10 @@ class _XacnhanViewState extends State<XacnhanView> {
                 ),
               ),
               const SizedBox(height: 16),
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
+                  const Text(
                     'TỔNG TIỀN',
                     style: TextStyle(
                         fontSize: 14,
@@ -295,15 +309,20 @@ class _XacnhanViewState extends State<XacnhanView> {
                         color: ColorApp.colorGrey4
                     ),
                   ),
-                  Text(
-                    '800,000đ',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      height: 1.25,
-                      color: ColorApp.colorGreen
-                    ),
+                  Obx(
+                      () {
+                        return Text(
+                          '${formatter.format(ruttienController.money.value ?? 0)}đ',
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              height: 1.25,
+                              color: ColorApp.colorGreen
+                          ),
+                        );
+                      }
                   )
+
                 ],
               ),
             ],

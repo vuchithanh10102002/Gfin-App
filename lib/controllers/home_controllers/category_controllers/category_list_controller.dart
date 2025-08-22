@@ -22,32 +22,32 @@ class CategoryListController extends GetxController {
   Map<int, RxList<dynamic>> _tabData = {
     0: <dynamic>[].obs, // Thịnh hành
     1: <dynamic>[].obs, // Mới nhất
-    2: <dynamic>[].obs, // AI gợi ý
-    3: <dynamic>[].obs, // Tất cả
+    // 2: <dynamic>[].obs, // AI gợi ý
+    2: <dynamic>[].obs, // Tất cả
   };
 
   // Track page hiện tại của từng tab
   final Map<int, RxInt> _currentPage = {
     0: 1.obs,
     1: 1.obs,
+    // 2: 1.obs,
     2: 1.obs,
-    3: 1.obs,
   };
 
   // Track có thể load more không
   final Map<int, RxBool> _hasMoreData = {
     0: true.obs,
     1: true.obs,
+    // 2: true.obs,
     2: true.obs,
-    3: true.obs,
   };
 
   // Track đã load dữ liệu chưa
   final Map<int, RxBool> _dataLoaded = {
     0: false.obs,
     1: false.obs,
+    // 2: false.obs,
     2: false.obs,
-    3: false.obs,
   };
 
   // Loading state riêng cho load more
@@ -63,24 +63,24 @@ class CategoryListController extends GetxController {
   final List<Map<String, dynamic>> tabItems = [
     {
       'title': 'Thịnh hành',
-      'filter': 'highest',
+      'type': 'highest',
       'owner_id': '',
     },
     {
       'title': 'Mới nhất',
-      'filter': 'newest',
+      'type': 'newest',
       'owner_id': '',
     },
-    {
-      'title': 'AI gợi ý',
-      'icon': 'assets/icons/ai-icon.svg',
-      'filter': '',
-      'owner_id': '',
-      'disabled': true, // Tạm thời disable
-    },
+    // {
+    //   'title': 'AI gợi ý',
+    //   'icon': 'assets/icons/ai-icon.svg',
+    //   'filter': '',
+    //   'owner_id': '',
+    //   'disabled': true, // Tạm thời disable
+    // },
     {
       'title': 'Tất cả',
-      'filter': '',
+      'type': '',
       'owner_id': '',
     },
   ];
@@ -111,6 +111,14 @@ class CategoryListController extends GetxController {
     super.onInit();
     // Load tab đầu tiên
     loadTabData(0);
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    if (!isCurrentTabLoaded) {
+      loadTabData(currentIndex);
+    }
   }
 
   // Set user ID for filtering user's portfolios
@@ -308,8 +316,6 @@ class CategoryListController extends GetxController {
     return [];
   }
 
-
-
   void _setError(String error) {
     _error.value = error;
   }
@@ -347,7 +353,7 @@ class CategoryListController extends GetxController {
       }
 
       if (filter != null && filter.isNotEmpty) {
-        data['filter'] = filter;
+        data['type'] = filter;
       }
 
       // Add search query if your API supports it
@@ -380,7 +386,7 @@ class CategoryListController extends GetxController {
 
   // Check if tab has filter
   bool hasFilter(int tabIndex) {
-    return (tabItems[tabIndex]['filter'] ?? '').isNotEmpty;
+    return (tabItems[tabIndex]['type'] ?? '').isNotEmpty;
   }
 
   // update field
@@ -446,13 +452,31 @@ class CategoryListController extends GetxController {
     });
   }
 
-  @override
-  void onClose() {
-    // Clean up resources
-    _tabData.clear();
-    _dataLoaded.clear();
-    _currentPage.clear();
-    _hasMoreData.clear();
-    super.onClose();
+  void ensureCurrentTabHasData() {
+    if (!isCurrentTabLoaded && !isLoading) {
+      loadTabData(currentIndex);
+    }
   }
+
+  Future<void> reloadAllData() async {
+    _tabData.forEach((key, value) => value.clear());
+    _dataLoaded.forEach((key, value) => value.value = false);
+    _currentPage.forEach((key, value) => value.value = 1);
+    _hasMoreData.forEach((key, value) => value.value = true);
+
+    _error.value = '';
+    _isLoadingMore.value = false;
+
+    await loadTabData(currentIndex, forceRefresh: true);
+  }
+
+  // @override
+  // void onClose() {
+  //   // Clean up resources
+  //   _tabData.clear();
+  //   _dataLoaded.clear();
+  //   _currentPage.clear();
+  //   _hasMoreData.clear();
+  //   super.onClose();
+  // }
 }

@@ -42,7 +42,7 @@ class TokensTable {
     );
   }
 
-  Future<void> delete() async {
+  static Future<void> delete() async {
     final Database db = await GfinDatabase.instance.database;
     await db.delete(tableName);
   }

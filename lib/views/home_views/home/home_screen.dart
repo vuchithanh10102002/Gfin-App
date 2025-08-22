@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 Expanded(
                   child: DefaultTabController(
-                    length: 2,
+                    length: 1,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -97,22 +97,22 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ),
                               ),
-                              Tab(
-                                child: SizedBox(
-                                  width: MediaQuery.of(context).size.width / 2,
-                                  height: 30,
-                                  child: const Center(
-                                      child: Text('Crypto',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w500,
-                                          letterSpacing: -0.2,
-                                        ),
-                                      )
-                                  ),
-                                ),
-                              ),
+                              // Tab(
+                              //   child: SizedBox(
+                              //     width: MediaQuery.of(context).size.width / 2,
+                              //     height: 30,
+                              //     child: const Center(
+                              //         child: Text('Crypto',
+                              //           textAlign: TextAlign.center,
+                              //           style: TextStyle(
+                              //             fontSize: 14,
+                              //             fontWeight: FontWeight.w500,
+                              //             letterSpacing: -0.2,
+                              //           ),
+                              //         )
+                              //     ),
+                              //   ),
+                              // ),
                             ],
                           ),
                         ),

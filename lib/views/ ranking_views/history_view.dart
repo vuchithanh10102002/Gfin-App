@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:gfin/controllers/history_controllers/history_controller.dart';
 import 'package:gfin/views/element/history_item.dart';
+import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
-import 'package:syncfusion_flutter_charts/sparkcharts.dart';
 
 import '../../../utils/colorApp.dart';
-import '../element/chart_history.dart';
+import '../../services/response/api_status.dart';
+import '../widgets/datepicker.dart';
 
 
 class HistoryView extends StatefulWidget {
-  const HistoryView({super.key});
+  const HistoryView({super.key, this.portfolio, this.stock, this.checkFollow = false});
 
+  final dynamic portfolio;
+  final dynamic stock;
+  final bool checkFollow;
   @override
   _HistoryViewState createState() => _HistoryViewState();
 }
@@ -24,30 +29,14 @@ class _ChartData {
 }
 
 class _HistoryViewState extends State<HistoryView> {
+  final HistoryController historyController = Get.put(HistoryController());
+  DateTimeRange? selectedDateRange;
+
   String selected = '90 ngày';
   final List<String> items = ['7 ngày', '30 ngày', '90 ngày'];
 
-
   @override
   Widget build(BuildContext context) {
-    List<_ChartData> _getChartData() {
-      return <_ChartData>[
-        _ChartData(0, 20),
-        _ChartData(1, 25),
-        _ChartData(2, 22),
-        _ChartData(3, 30, showMarker: true),
-        _ChartData(4, 50),
-        _ChartData(5, 65),
-        _ChartData(6, 62),
-        _ChartData(7, 48),
-        _ChartData(8, 42),
-        _ChartData(9, 55),
-        _ChartData(10, 52),
-        _ChartData(11, 50, showMarker: true),
-      ];
-    }
-
-
     return
       SafeArea(
           child: Scaffold(
@@ -81,8 +70,7 @@ class _HistoryViewState extends State<HistoryView> {
             ),
             body: SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
-              child:
-              Column(
+              child: Column(
                 children: [
                   Container(
                     width: double.infinity,
@@ -97,9 +85,9 @@ class _HistoryViewState extends State<HistoryView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(height: 16),
-                        const Text(
-                          'Danh mục Market Volatility Patterns',
-                          style: TextStyle(
+                        Text(
+                          'Danh mục ${widget.portfolio.title}',
+                          style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600
                           ),
@@ -108,8 +96,8 @@ class _HistoryViewState extends State<HistoryView> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('+50%',
-                              style: TextStyle(
+                            Text(widget.portfolio.avg_profit_loss_txt,
+                              style: const TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: -0.48,
@@ -117,112 +105,153 @@ class _HistoryViewState extends State<HistoryView> {
                                   color: ColorApp.colorGreen
                               ),
                             ),
-                            SizedBox(
-                              height: 23,
-                              child: DropdownButton<String>(
-                                value: selected,
-                                style: TextStyle(fontSize: 14,color: ColorApp.textPrimary, fontWeight: FontWeight.w600, height: 1, letterSpacing: -0.28),
-                                icon: Container(
-                                  margin: EdgeInsets.only(left: 6),
-                                  child: SvgPicture.asset('assets/icons/arrow-down-3.svg'),
-                                ),
-                                underline: SizedBox(),
-                                onChanged: (String? value) {
-                                  if (value != null) setState(() => selected = value);
-                                },
-                                items: items.map((String value) {
-                                  return DropdownMenuItem(
-                                    value: value,
-                                    child: Text(value),
-                                  );
-                                }).toList(),
-                              ),
-                            )
+                            CalendarDateRangePickerWidget(
+                              onDateRangeSelected: (startDate, endDate) {
+                                if (startDate != null && endDate != null) {
+                                  final startDateStr = DateFormat('d/M/yyyy').format(startDate);
+                                  final endDateStr = DateFormat('d/M/yyyy').format(endDate);
+
+                                  historyController.handleGetHistoryPortfolio(widget.portfolio.id, '$startDateStr - $endDateStr');
+                                }
+                              },
+                            ),
                           ],
                         ),
-                        SizedBox(
-                          height: 204,
-                          child: SfCartesianChart(
-                            plotAreaBorderWidth: 0,
-                            primaryXAxis: const NumericAxis(
-                              isVisible: false,
-                            ),
-                            primaryYAxis: const NumericAxis(
-                              minimum: 0,
-                              maximum: 70,
-                              interval: 10,
-                              axisLine: AxisLine(width: 0),
-                              majorGridLines: MajorGridLines(
-                                dashArray: <double>[5, 5],
-                              ),
-                              labelFormat: '{value}%',
-                              labelStyle: TextStyle(
-                                color: ColorApp.textGrey2,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w500,
-                                height: 1,
-                              ),
-                            ),
-                            series: <CartesianSeries<dynamic, dynamic>>[
-                              // Vùng biểu đồ
-                              SplineAreaSeries<_ChartData, int>(
-                                dataSource: _getChartData(),
-                                xValueMapper: (_ChartData data, _) => data.x,
-                                yValueMapper: (_ChartData data, _) => data.y,
-                                borderColor: ColorApp.colorGreen,
-                                borderWidth: 0.95,
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    const Color(0xFF24B54D).withOpacity(0.3),
-                                    const Color.fromRGBO(143, 236, 208, 0.0001),
-                                  ],
-                                  stops: [0.0, 0.9957],
-                                ),
-                                markerSettings: const MarkerSettings(isVisible: false), // Không hiển thị marker ở đây
-                              ),
+                        Obx(
+                            () {
+                              if(historyController.chartRes.value.status == Status.loading) {
+                                return const SizedBox(
+                                  height: 200,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      color: ColorApp.main,
+                                    ),
+                                  ),
+                                );
+                              }
 
-                              ScatterSeries<_ChartData, int>(
-                                dataSource: _getChartData().where((data) => data.showMarker).toList(),
-                                xValueMapper: (data, _) => data.x,
-                                yValueMapper: (data, _) => data.y,
-                                markerSettings: const MarkerSettings(
-                                  isVisible: true,
-                                  width: 4,
-                                  height: 4,
-                                  shape: DataMarkerType.circle,
-                                  color: Colors.white,
-                                  borderColor: ColorApp.colorGreen,
-                                  borderWidth: 1,
-                                ),
-                              ),
-                            ],
-                            annotations: <CartesianChartAnnotation>[
-                              for (var data in _getChartData())
-                                if (data.showMarker)
-                                  CartesianChartAnnotation(
-                                    widget: Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: Color.fromRGBO(22, 173, 105, 0.1),
-                                        borderRadius: BorderRadius.circular(4),
+                              List<_ChartData> _getChartData() {
+                                // Null check và type casting an toàn
+                                final dynamic markerData = historyController.chartRes.value.data?['marker'];
+                                final dynamic valueData = historyController.chartRes.value.data?['data'];
+
+                                // Convert với null check
+                                List<int> marker = [];
+                                List<double> data = [];
+
+                                if (markerData != null) {
+                                  if (markerData is List) {
+                                    marker = markerData.map<int>((e) => e is int ? e : int.tryParse(e.toString()) ?? 0).toList();
+                                  }
+                                }
+
+                                if (valueData != null) {
+                                  if (valueData is List) {
+                                    data = valueData.map<double>((e) => e is double ? e : double.tryParse(e.toString()) ?? 0.0).toList();
+                                  }
+                                }
+
+                                // Nếu data rỗng, return empty list
+                                if (data.isEmpty) {
+                                  return [];
+                                }
+
+                                List<_ChartData> chartData = [];
+
+                                for (int i = 0; i < data.length; i++) {
+                                  bool showMarker = marker.contains(i);
+                                  chartData.add(_ChartData(i, data[i], showMarker: showMarker));
+                                }
+
+                                return chartData;
+                              }
+
+                              return SizedBox(
+                                height: 204,
+                                child: SfCartesianChart(
+                                  margin: const EdgeInsets.all(5),
+                                  plotAreaBorderWidth: 0,
+                                  primaryXAxis: const NumericAxis(
+                                    isVisible: false,
+                                  ),
+                                  primaryYAxis: const NumericAxis(
+                                    minimum: -20,
+                                    maximum: 70,
+                                    interval: 10,
+                                    axisLine: AxisLine(width: 0),
+                                    majorGridLines: MajorGridLines(
+                                      dashArray: <double>[5, 5],
+                                    ),
+                                    labelFormat: '{value}%',
+                                    labelStyle: TextStyle(
+                                      color: ColorApp.textGrey2,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w500,
+                                      height: 1,
+                                    ),
+                                  ),
+                                  series: <CartesianSeries<dynamic, dynamic>>[
+                                    // Vùng biểu đồ
+                                    SplineAreaSeries<_ChartData, int>(
+                                      dataSource: _getChartData(),
+                                      xValueMapper: (_ChartData data, _) => data.x,
+                                      yValueMapper: (_ChartData data, _) => data.y,
+                                      borderColor: ColorApp.colorGreen,
+                                      borderWidth: 0.95,
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          const Color(0xFF24B54D).withOpacity(0.3),
+                                          const Color.fromRGBO(143, 236, 208, 0.0001),
+                                        ],
+                                        stops: [0.0, 0.9957],
                                       ),
-                                      child: Text(
-                                        '+${data.y}%',
-                                        style: const TextStyle(
-                                          color: ColorApp.colorGreen,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 10,
-                                        ),
+                                      markerSettings: const MarkerSettings(isVisible: false), // Không hiển thị marker ở đây
+                                    ),
+
+                                    ScatterSeries<_ChartData, int>(
+                                      dataSource: _getChartData().where((data) => data.showMarker).toList(),
+                                      xValueMapper: (data, _) => data.x,
+                                      yValueMapper: (data, _) => data.y,
+                                      markerSettings: const MarkerSettings(
+                                        isVisible: true,
+                                        width: 4,
+                                        height: 4,
+                                        shape: DataMarkerType.circle,
+                                        color: Colors.white,
+                                        borderColor: ColorApp.colorGreen,
+                                        borderWidth: 1,
                                       ),
                                     ),
-                                    coordinateUnit: CoordinateUnit.point,
-                                    x: data.x > 7 ? data.x - 0.8 : data.x,
-                                    y: data.y + 6,
-                                  ),
-                            ],
-                          ),
+                                  ],
+                                  annotations: <CartesianChartAnnotation>[
+                                    for (var data in _getChartData())
+                                      if (data.showMarker)
+                                        CartesianChartAnnotation(
+                                          widget: Container(
+                                            padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: Color.fromRGBO(22, 173, 105, 0.1),
+                                              borderRadius: BorderRadius.circular(4),
+                                            ),
+                                            child: Text(
+                                              '${data.y}%',
+                                              style: const TextStyle(
+                                                color: ColorApp.colorGreen,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 10,
+                                              ),
+                                            ),
+                                          ),
+                                          coordinateUnit: CoordinateUnit.point,
+                                          x: data.x > 7 ? data.x - 0.8 : data.x,
+                                          y: data.y + 6,
+                                        ),
+                                  ],
+                                ),
+                              );
+                            }
                         ),
                         SizedBox(height: 16),
                       ],
@@ -235,36 +264,31 @@ class _HistoryViewState extends State<HistoryView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 16),
-                        Row(
+                        const Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                          const Text(
+                          Text(
                             'Lịch sử mã cổ phiếu',
                               style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600
                               ),
                             ),
-                            SizedBox(
-                              height: 23,
-                              child: DropdownButton<String>(
-                                value: selected,
-                                style: TextStyle(fontSize: 14,color: ColorApp.textPrimary, fontWeight: FontWeight.w600, height: 1, letterSpacing: -0.28),
-                                icon: Container(
-                                  margin: EdgeInsets.only(left: 6),
-                                  child: SvgPicture.asset('assets/icons/arrow-down-3.svg'),
-                                ),
-                                underline: SizedBox(),
-                                onChanged: (String? value) {
-                                  if (value != null) setState(() => selected = value);
-                                },
-                                items: items.map((String value) {
-                                  return DropdownMenuItem(
-                                    value: value,
-                                    child: Text(value),
-                                  );
-                                }).toList(),
-                              ),
+                          ],
+                        ),
+                        SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            CalendarDateRangePickerWidget(
+                              onDateRangeSelected: (startDate, endDate) {
+                                if (startDate != null && endDate != null) {
+                                  final startDateStr = DateFormat('d/M/yyyy').format(startDate);
+                                  final endDateStr = DateFormat('d/M/yyyy').format(endDate);
+
+                                  historyController.handleGetStockHistory(widget.portfolio.id, '$startDateStr - $endDateStr');
+                                }
+                              },
                             )
                           ],
                         ),
@@ -283,7 +307,7 @@ class _HistoryViewState extends State<HistoryView> {
                                     child: GestureDetector(
                                       child: Row(
                                         children: [
-                                          Text('Mã CP',
+                                          const Text('Mã CP',
                                             style: TextStyle(
                                                 fontSize: 12,
                                                 height: 1.16,
@@ -314,7 +338,7 @@ class _HistoryViewState extends State<HistoryView> {
                                   GestureDetector(
                                     child: Row(
                                       children: [
-                                        Text('Sàn GD',
+                                        const Text('Sàn GD',
                                           style: TextStyle(
                                               fontSize: 12,
                                               height: 1.16,
@@ -375,19 +399,34 @@ class _HistoryViewState extends State<HistoryView> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Container(
-                          height: 320,
-                          child: ListView.builder(
-                            itemCount: 20,
-                            physics: const BouncingScrollPhysics(),
-                            padding: const EdgeInsets.only(bottom: 16),
-                            itemBuilder: (context, index) {
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: HistoryItem(),
+                        Obx(
+                                () {
+                              if(historyController.stockChartRes.value.status == Status.loading) {
+                                return const Padding(
+                                  padding: EdgeInsets.all(16.0),
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    ),
+                                  ),
+                                );
+                              }
+
+                              return ListView.builder(
+                                shrinkWrap: true,
+                                itemCount: historyController.stockChartRes.value.data?.length,
+                                physics: const BouncingScrollPhysics(),
+                                padding: const EdgeInsets.only(bottom: 16),
+                                itemBuilder: (context, index) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: HistoryItem(item: historyController.stockChartRes.value.data?[index], checkFollow: widget.checkFollow),
+                                  );
+                                },
                               );
-                            },
-                          )
+                            }
                         ),
                       ],
                     ),

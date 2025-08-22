@@ -3,6 +3,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:gfin/views/widgets/button_primary.dart';
 import 'package:get/get.dart';
 
+import '../../controllers/package_controllers/package_controller.dart';
+import '../../services/response/api_status.dart';
 import '../../utils/colorApp.dart';
 
 class NapG extends StatefulWidget {
@@ -13,6 +15,11 @@ class NapG extends StatefulWidget {
 }
 
 class _NapGState extends State<NapG> {
+  final PackageController packageController = Get.put(PackageController());
+  PageController _pageController = PageController();
+  int _currentIndex = 0;
+  int _selectedItemIndex = -1;
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -75,161 +82,33 @@ class _NapGState extends State<NapG> {
                     ),
                   ),
                   SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {},
-                          child: Container(
-                            padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(8),
-                                color: ColorApp.backgroundGrey4,
-                                border: Border.all(width: 2, color: ColorApp.colorYellow2)
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  '1 tháng',
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
-                                      height: 1.5,
-                                      color: ColorApp.colorOrange2
-                                  ),
-                                ),
-                                Row(
-                                  children: [
-                                    SvgPicture.asset(
-                                      'assets/icons/coin.svg',
-                                      width: 24,
-                                    ),
-                                    SizedBox(width: 4),
-                                    const Text('300',
-                                      style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w700,
-                                          height: 1.33
-                                      ),
-                                    )
-                                  ],
-                                ),
-                                SizedBox(height: 24),
-                                const Text('\$10.00/tháng',
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1.5
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                        )
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                          child: GestureDetector(
-                            onTap: () {},
-                            child: Container(
-                              padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  color: ColorApp.backgroundGrey4,
-                                  border: Border.all(width: 2, color: ColorApp.colorYellow2)
+                  Container(
+                    height: 150,
+                    child: Obx(
+                        () {
+                          if(packageController.packageRes.value.status == Status.loading) {
+                            return const SizedBox(
+                              height: 150,
+                              child: Center(
+                                child: CircularProgressIndicator(color: ColorApp.main),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    '1 tháng',
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1.5,
-                                        color: ColorApp.colorOrange2
-                                    ),
-                                  ),
-                                  Row(
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/icons/coin.svg',
-                                        width: 24,
-                                      ),
-                                      SizedBox(width: 4),
-                                      const Text('300',
-                                        style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w700,
-                                            height: 1.33
-                                        ),
-                                      )
-                                    ],
-                                  ),
-                                  SizedBox(height: 24),
-                                  const Text('\$10.00/tháng',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1.5
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ),
-                          )
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                          child: GestureDetector(
-                            onTap: () {},
-                            child: Container(
-                              padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  color: ColorApp.backgroundGrey4,
-                                  border: Border.all(width: 2, color: ColorApp.colorYellow2)
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    '1 tháng',
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1.5,
-                                        color: ColorApp.colorOrange2
-                                    ),
-                                  ),
-                                  Row(
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/icons/coin.svg',
-                                        width: 24,
-                                      ),
-                                      SizedBox(width: 4),
-                                      const Text('300',
-                                        style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w700,
-                                            height: 1.33
-                                        ),
-                                      )
-                                    ],
-                                  ),
-                                  SizedBox(height: 24),
-                                  const Text('\$10.00/tháng',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1.5
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ),
-                          )
-                      )
-                    ],
+                            );
+                          }
+
+                          return PageView.builder(
+                            controller: _pageController,
+                            onPageChanged: (index) {
+                              setState(() {
+                                _currentIndex = index;
+                              });
+                            },
+                            itemCount: (packageController.packageRes.value.data.length / 3).ceil(),
+                            itemBuilder: (context, index) {
+                              return _buildPage(index);
+                            },
+                          );
+                        }
+                    ),
                   ),
                   SizedBox(height: 48),
                   Container(
@@ -256,7 +135,61 @@ class _NapGState extends State<NapG> {
                                 ),
                               ),
                               SizedBox(width: 8),
-                              Expanded(
+                              const Expanded(
+                                  child: Text('Theo dõi danh mục chứng khoán hàng đầu',
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        height: 1.58
+                                    ),
+                                  )
+                              )
+                            ],
+                          ),
+                        ),
+                        Container(
+                          margin: EdgeInsets.only(bottom: 16),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(100),
+                                    color: Color.fromRGBO(255, 193, 7, 0.15)
+                                ),
+                                child: SvgPicture.asset(
+                                  'assets/icons/check-2.svg',
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              const Expanded(
+                                  child: Text('Rút G về tiền bất cứ lúc nào',
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        height: 1.58
+                                    ),
+                                  )
+                              )
+                            ],
+                          ),
+                        ),
+                        Container(
+                          margin: EdgeInsets.only(bottom: 16),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(100),
+                                    color: Color.fromRGBO(255, 193, 7, 0.15)
+                                ),
+                                child: SvgPicture.asset(
+                                  'assets/icons/check-2.svg',
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              const Expanded(
                                   child: Text('Trở thành hội viên VIP G-Finance',
                                     style: TextStyle(
                                         fontSize: 14,
@@ -283,89 +216,8 @@ class _NapGState extends State<NapG> {
                                 ),
                               ),
                               SizedBox(width: 8),
-                              Expanded(
-                                  child: Text('Trở thành hội viên VIP G-Finance',
-                                    style: TextStyle(
-                                        fontSize: 14,
-                                        height: 1.58
-                                    ),
-                                  )
-                              )
-                            ],
-                          ),
-                        ),
-                        Container(
-                          margin: EdgeInsets.only(bottom: 16),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(100),
-                                    color: Color.fromRGBO(255, 193, 7, 0.15)
-                                ),
-                                child: SvgPicture.asset(
-                                  'assets/icons/check-2.svg',
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Expanded(
-                                  child: Text('Trở thành hội viên VIP G-Finance',
-                                    style: TextStyle(
-                                        fontSize: 14,
-                                        height: 1.58
-                                    ),
-                                  )
-                              )
-                            ],
-                          ),
-                        ),
-                        Container(
-                          margin: EdgeInsets.only(bottom: 16),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(100),
-                                    color: Color.fromRGBO(255, 193, 7, 0.15)
-                                ),
-                                child: SvgPicture.asset(
-                                  'assets/icons/check-2.svg',
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Expanded(
-                                  child: Text('Trở thành hội viên VIP G-Finance',
-                                    style: TextStyle(
-                                        fontSize: 14,
-                                        height: 1.58
-                                    ),
-                                  )
-                              )
-                            ],
-                          ),
-                        ),
-                        Container(
-                          margin: EdgeInsets.only(bottom: 16),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(100),
-                                    color: Color.fromRGBO(255, 193, 7, 0.15)
-                                ),
-                                child: SvgPicture.asset(
-                                  'assets/icons/check-2.svg',
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Expanded(
-                                  child: Text('Trở thành hội viên VIP G-Finance',
+                              const Expanded(
+                                  child: Text('Mở khóa tất cả tính năng',
                                     style: TextStyle(
                                         fontSize: 14,
                                         height: 1.58
@@ -384,18 +236,103 @@ class _NapGState extends State<NapG> {
           ),
           bottomNavigationBar: Container(
             padding: EdgeInsets.all(16),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               border: Border(top: BorderSide(width: 1, color: Color.fromRGBO(0, 0, 0, 0.1)))
             ),
-            child: ButtonPrimary(
-              title: 'Tiếp tục - Tổng cộng 10.00\$',
-              background: ColorApp.colorYellow,
-              event: () {},
-              textSize: 16
+            child: Obx(
+                () {
+                  return ButtonPrimary(
+                      title: 'Tiếp tục${packageController.package.value['price'] != null && packageController.package.value['price'] != '' ? ' - Tổng cộng ${packageController.package.value['price']}' : ''}',
+                      background: ColorApp.colorYellow,
+                      event: () {},
+                      textSize: 16
+                  );
+                }
             ),
           ),
         )
     );
   }
 
+  Widget _buildPage(int pageIndex) {
+    int startIndex = pageIndex * 3;
+    num endIndex = (startIndex + 3).clamp(0, packageController.packageRes.value.data.length);
+
+    List<Widget> pageItems = [];
+
+    for (int i = startIndex; i < endIndex; i++) {
+      dynamic item = packageController.packageRes.value.data[i];
+      bool isSelected = _selectedItemIndex == i;
+      pageItems.add(
+        Expanded(child: GestureDetector(
+          onTap: () {
+            setState(() {
+              _selectedItemIndex = i;
+            });
+            packageController.package.value = item;
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: ColorApp.backgroundGrey4,
+                border: Border.all(width: 2, color: isSelected ? ColorApp.colorYellow2 : ColorApp.backgroundGrey4)
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item['title'],
+                  style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      height: 1.5,
+                      color: ColorApp.colorOrange2
+                  ),
+                ),
+                Row(
+                  children: [
+                    SvgPicture.asset(
+                      'assets/icons/coin.svg',
+                      width: 24,
+                    ),
+                    SizedBox(width: 4),
+                    Text(item['g_point'].toString(),
+                      style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          height: 1.33
+                      ),
+                    )
+                  ],
+                ),
+                SizedBox(height: 24),
+                Text('${item['price']}/tháng',
+                  style: const TextStyle(
+                      fontSize: 12,
+                      height: 1.5
+                  ),
+                )
+              ],
+            ),
+          ),
+        )),
+      );
+
+      if (i < endIndex - 1) {
+        pageItems.add(SizedBox(width: 8));
+      }
+    }
+
+    while (pageItems.length < 5) {
+      if (pageItems.isNotEmpty) {
+        pageItems.add(SizedBox(width: 8));
+      }
+      pageItems.add(Expanded(child: SizedBox()));
+    }
+
+    return Row(
+      children: pageItems,
+    );
+  }
 }

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:gfin/controllers/g_controllers/ruttien_controller.dart';
 import 'package:intl/intl.dart';
 
+import '../../controllers/app_controllers/app_data_controller.dart';
 import '../../controllers/app_controllers/user_controller.dart';
 import '../../utils/colorApp.dart';
 
@@ -16,11 +18,13 @@ class PopupRutG extends StatefulWidget {
 
 class _PopupRutGState extends State<PopupRutG> {
   final UserController userController = Get.find<UserController>();
+  final RuttienController ruttienController = Get.put(RuttienController());
+  final AppDataController appDataController = Get.find<AppDataController>();
   final TextEditingController gController = TextEditingController();
   final TextEditingController moneyController = TextEditingController();
   final NumberFormat currencyFormat = NumberFormat('#,###');
 
-  static const double G_RATE = 835;
+  late int G_RATE;
 
   @override
   void initState() {
@@ -28,6 +32,7 @@ class _PopupRutGState extends State<PopupRutG> {
 
     // Lắng nghe thay đổi từ TextField số G
     gController.addListener(_onGChanged);
+    G_RATE = appDataController.appDataRes.value.data?.configs.conversionRate ?? 0;
   }
 
   @override
@@ -53,7 +58,9 @@ class _PopupRutGState extends State<PopupRutG> {
       double moneyAmount = gAmount * G_RATE;
 
       // Format số tiền với dấu phân cách
+      ruttienController.money.value = moneyAmount;
       moneyController.text = currencyFormat.format(moneyAmount.toInt()) + 'đ';
+
     } else {
       moneyController.text = '';
     }
@@ -234,8 +241,8 @@ class _PopupRutGState extends State<PopupRutG> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text('Mỗi G tương ứng với 853đ',
-                style: TextStyle(
+              Text('Mỗi G tương ứng với $G_RATEđ',
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: ColorApp.textGrey3,
@@ -262,7 +269,6 @@ class _PopupRutGState extends State<PopupRutG> {
                             minimumSize: Size.zero,
                             padding: EdgeInsets.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-
                           ),
                           child: const Text(
                             'Hủy',
@@ -282,7 +288,9 @@ class _PopupRutGState extends State<PopupRutG> {
                       child: SizedBox(
                         height: 40,
                         child: FilledButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            ruttienController.handleCashOutToken(gController.text);
+                          },
                           style: FilledButton.styleFrom(
                             backgroundColor: ColorApp.main,
                             foregroundColor: ColorApp.main,

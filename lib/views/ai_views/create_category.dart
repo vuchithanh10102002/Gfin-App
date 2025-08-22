@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/ai_controllers/category_create_controller.dart';
+import 'package:gfin/controllers/app_controllers/app_data_controller.dart';
+import 'package:gfin/controllers/app_controllers/user_controller.dart';
+import 'package:gfin/controllers/home_controllers/category_controllers/category_controller.dart';
 import 'package:gfin/views/widgets/button_primary.dart';
 import '../../app/routes.dart';
+import '../../services/response/api_status.dart';
 import '../../utils/colorApp.dart';
 import 'package:get/get.dart';
 
@@ -12,20 +17,59 @@ class CreateCategory extends StatefulWidget {
 }
 
 class _CreateCategoryState extends State<CreateCategory> {
+  final AppDataController appDataController = Get.find<AppDataController>();
   final bool active = true;
-  bool isChecked = false;
   bool showMemories = false;
+  final arguments = Get.arguments;
 
   final GlobalKey _memoriesButtonKey = GlobalKey();
   Offset? _buttonPosition;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+  }
 
   final List<String> items = [
     "Top 1", "Cao nhất", "RSI",
     "RSI", "KLGD bình quân", "Lợi nhuận năm",
   ];
 
+  final CategoryCreateController _categoryCreateController = Get.put(CategoryCreateController());
+  final TextEditingController _searchController = TextEditingController();
+
+  final UserController userController = Get.find<UserController>();
+
+  bool isStockSelected(dynamic item) {
+    return _categoryCreateController.selectedStock.value.contains(item['id'].toString());
+  }
+
+  void _onSelectionChanged() {
+    List<dynamic>? selectedStocks = getSelectedStocks();
+    _categoryCreateController.selectedItemStocks.value = selectedStocks!;
+  }
+
+  List<dynamic>? getSelectedStocks() {
+    return _categoryCreateController.stockListRes.value.data?.where((stock) =>
+        _categoryCreateController.selectedStock.value.contains(stock['id'].toString())
+    ).toList();
+  }
+
+// Thêm method để select tất cả stocks
+  void selectAllStocks() {
+    setState(() {
+      _categoryCreateController.selectedStock.value = _categoryCreateController.stockListRes.value.data
+          ?.map<String>((stock) => stock['id'].toString())
+          .toList() ?? [];
+    });
+    _onSelectionChanged();
+  }
+
   @override
   Widget build(BuildContext context) {
+
+    print(appDataController.appDataRes.value.data?.command);
     return Container(
       color: const Color(0xFFFBFDFF),
       child: SafeArea(
@@ -34,8 +78,7 @@ class _CreateCategoryState extends State<CreateCategory> {
             backgroundColor: Colors.transparent,
             body: SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
-              child:
-              Stack(
+              child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Column(
@@ -97,7 +140,8 @@ class _CreateCategoryState extends State<CreateCategory> {
                                   alignment: Alignment.centerRight,
                                   child: SizedBox(
                                     height: 32,
-                                    child: ElevatedButton(
+                                    child:
+                                    _categoryCreateController.checkData.value ? ElevatedButton(
                                         style: ElevatedButton.styleFrom(
                                           elevation: 0,
                                           shadowColor: Colors.transparent,
@@ -108,7 +152,17 @@ class _CreateCategoryState extends State<CreateCategory> {
                                           padding: const EdgeInsets.symmetric(horizontal: 16),
                                         ),
                                         onPressed: () {
-                                          Get.toNamed(Routes.previewCategory);
+                                          if(arguments != null) {
+                                            Get.toNamed(Routes.previewCategory, arguments: {
+                                              'stockEdit': arguments['stockEdit'],
+                                              'stockAdd': arguments['stockAdd'],
+                                              'portFolioId': arguments['portFolioId'],
+                                              'stockList': arguments['stockList'],
+                                              'stockIds': arguments['stockIds']
+                                            });
+                                          } else {
+                                            Get.toNamed(Routes.previewCategory);
+                                          }
                                         },
                                         child: const Text(
                                           'Tiếp theo',
@@ -120,7 +174,7 @@ class _CreateCategoryState extends State<CreateCategory> {
                                               letterSpacing: -0.2
                                           ),
                                         )
-                                    ),
+                                    ) : SizedBox(),
                                   ),
                                 )
                             ),
@@ -133,384 +187,338 @@ class _CreateCategoryState extends State<CreateCategory> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Visibility(
-                                visible: false,
-                                child: Column(
-                                  children: [
-                                    Image.asset('assets/images/bot.png'),
-                                    SizedBox(height: 15.75),
-                                    Stack(
-                                      clipBehavior: Clip.none,
+                            Obx(
+                                () => Visibility(
+                                    visible: _categoryCreateController.checkData.value ? false : true,
+                                    child: Column(
                                       children: [
-                                        Text(
-                                          'Chào bạn Chu Quang Anh',
+                                        Image.asset('assets/images/bot.png'),
+                                        SizedBox(height: 15.75),
+                                        Stack(
+                                          clipBehavior: Clip.none,
+                                          children: [
+                                            Text(
+                                              'Chào bạn ${userController.userRes.value.data?.fullname}',
+                                              style: const TextStyle(
+                                                  fontSize: 20,
+                                                  height: 1.6,
+                                                  color: ColorApp.textGrey2,
+                                                  fontWeight: FontWeight.w600
+                                              ),
+                                            ),
+                                            Positioned(
+                                              top: -8,
+                                              right: -15,
+                                              child: SvgPicture.asset(
+                                                'assets/icons/star-4.svg',
+                                              )
+                                            )
+                                          ],
+                                        ),
+                                        SizedBox(height: 5),
+                                        const Text('Tôi đã sẵn sàng giúp bạn',
                                           style: TextStyle(
-                                              fontSize: 20,
-                                              height: 1.6,
-                                              color: ColorApp.textGrey2,
-                                              fontWeight: FontWeight.w600
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.w600,
+                                              height: 1.33,
+                                              color: ColorApp.main
                                           ),
                                         ),
-                                        Positioned(
-                                            top: -8,
-                                            right: -15,
-                                            child: SvgPicture.asset(
-                                              'assets/icons/star-4.svg',
-                                            )
-                                        )
+                                        SizedBox(height: 27),
+                                        Image.asset('assets/images/chat_bg.png'),
                                       ],
-                                    ),
-                                    SizedBox(height: 5),
-                                    const Text('Tôi đã sẵn sàng giúp bạn',
-                                      style: TextStyle(
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.w600,
-                                          height: 1.33,
-                                          color: ColorApp.main
-                                      ),
-                                    ),
-                                    SizedBox(height: 27),
-                                    Image.asset('assets/images/chat_bg.png'),
-                                  ],
+                                    )
                                 )
                             ),
-                            Visibility(
-                                visible: true,
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 16),
-                                  child: Column(
-                                    children: [
-                                      Container(
-                                        padding: EdgeInsets.only(bottom: 16),
-                                        child: Row(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Container(
-                                              width: 40,
-                                              height: 40,
-                                              padding: EdgeInsets.all(13),
-                                              decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(30),
-                                                  border: Border.all(width: 1, color: ColorApp.borderColor12)
-                                              ),
-                                              child: SvgPicture.asset(
-                                                'assets/icons/user.svg',
-                                              ),
-                                            ),
-                                            SizedBox(width: 8),
-                                            Expanded(
-                                                child: Column(
+                            Obx(
+                                () => Visibility(
+                                    visible: _categoryCreateController.checkData.value ? true : false,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 16),
+                                      child: Column(
+                                        children: [
+                                          Column(
+                                            children: _categoryCreateController.keyMap.value.map((e) {
+                                              return Container(
+                                                padding: EdgeInsets.only(bottom: 16),
+                                                child: Row(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Container(
-                                                      padding: EdgeInsets.all(12),
+                                                      width: 40,
+                                                      height: 40,
+                                                      padding: EdgeInsets.all(13),
                                                       decoration: BoxDecoration(
-                                                          borderRadius: BorderRadius.circular(12),
+                                                          borderRadius: BorderRadius.circular(30),
                                                           border: Border.all(width: 1, color: ColorApp.borderColor12)
                                                       ),
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          const Expanded(
-                                                            child: Text('Tạo 1 danh mục chứa các mã cổ phiếu top 1 về',
-                                                              style: TextStyle(
-                                                                  fontSize: 14,
-                                                                  fontWeight: FontWeight.w500,
-                                                                  height: 1.4
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          GestureDetector(
-                                                            child: Container(
-                                                              child: SvgPicture.asset(
-                                                                'assets/icons/edit-3.svg',
-                                                              ),
-                                                            ),
-                                                          )
-                                                        ],
+                                                      child: SvgPicture.asset(
+                                                        'assets/icons/user.svg',
                                                       ),
                                                     ),
-                                                    SizedBox(height: 8),
-                                                    Row(
-                                                      children: [
-                                                        Container(
-                                                          padding: EdgeInsets.symmetric(horizontal: 12),
-                                                          decoration: BoxDecoration(
-                                                              borderRadius: BorderRadius.circular(8),
-                                                              border: Border.all(width: 1, color: ColorApp.borderColor12)
-                                                          ),
-                                                          child: const Text('Top 1',
-                                                            style: TextStyle(
-                                                                fontSize: 14,
-                                                                letterSpacing: -0.2,
-                                                                fontWeight: FontWeight.w600,
-                                                                height: 1.71,
-                                                                color: ColorApp.textBlue2
+                                                    SizedBox(width: 8),
+                                                    Expanded(
+                                                        child: Column(
+                                                          children: [
+                                                            Container(
+                                                              padding: EdgeInsets.all(12),
+                                                              decoration: BoxDecoration(
+                                                                  borderRadius: BorderRadius.circular(12),
+                                                                  border: Border.all(width: 1, color: ColorApp.borderColor12)
+                                                              ),
+                                                              child: Row(
+                                                                crossAxisAlignment: CrossAxisAlignment.center,
+                                                                children: [
+                                                                  Expanded(
+                                                                    child: Text(e,
+                                                                      style: const TextStyle(
+                                                                          fontSize: 14,
+                                                                          fontWeight: FontWeight.w500,
+                                                                          height: 1.4
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  // GestureDetector(
+                                                                  //   child: Container(
+                                                                  //     child: SvgPicture.asset(
+                                                                  //       'assets/icons/edit-3.svg',
+                                                                  //     ),
+                                                                  //   ),
+                                                                  // )
+                                                                ],
+                                                              ),
                                                             ),
-                                                          ),
-                                                        ),
-                                                        SizedBox(width: 8),
-                                                        Container(
-                                                          padding: EdgeInsets.symmetric(horizontal: 12),
-                                                          decoration: BoxDecoration(
-                                                              borderRadius: BorderRadius.circular(8),
-                                                              border: Border.all(width: 1, color: ColorApp.borderColor12)
-                                                          ),
-                                                          child: const Text('Cao nhất',
-                                                            style: TextStyle(
-                                                                fontSize: 14,
-                                                                letterSpacing: -0.2,
-                                                                fontWeight: FontWeight.w600,
-                                                                height: 1.71,
-                                                                color: ColorApp.textBlue2
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ],
+                                                            SizedBox(height: 8),
+                                                            // Row(
+                                                            //   children: [
+                                                            //     Container(
+                                                            //       padding: EdgeInsets.symmetric(horizontal: 12),
+                                                            //       decoration: BoxDecoration(
+                                                            //           borderRadius: BorderRadius.circular(8),
+                                                            //           border: Border.all(width: 1, color: ColorApp.borderColor12)
+                                                            //       ),
+                                                            //       child: const Text('Top 1',
+                                                            //         style: TextStyle(
+                                                            //             fontSize: 14,
+                                                            //             letterSpacing: -0.2,
+                                                            //             fontWeight: FontWeight.w600,
+                                                            //             height: 1.71,
+                                                            //             color: ColorApp.textBlue2
+                                                            //         ),
+                                                            //       ),
+                                                            //     ),
+                                                            //     SizedBox(width: 8),
+                                                            //     Container(
+                                                            //       padding: EdgeInsets.symmetric(horizontal: 12),
+                                                            //       decoration: BoxDecoration(
+                                                            //           borderRadius: BorderRadius.circular(8),
+                                                            //           border: Border.all(width: 1, color: ColorApp.borderColor12)
+                                                            //       ),
+                                                            //       child: const Text('Cao nhất',
+                                                            //         style: TextStyle(
+                                                            //             fontSize: 14,
+                                                            //             letterSpacing: -0.2,
+                                                            //             fontWeight: FontWeight.w600,
+                                                            //             height: 1.71,
+                                                            //             color: ColorApp.textBlue2
+                                                            //         ),
+                                                            //       ),
+                                                            //     ),
+                                                            //   ],
+                                                            // )
+                                                          ],
+                                                        )
                                                     )
                                                   ],
-                                                )
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      Container(
-                                        padding: EdgeInsets.only(bottom: 16),
-                                        child: Row(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Container(
-                                              width: 40,
-                                              height: 40,
-                                              padding: EdgeInsets.all(12),
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(30),
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                    color: Color.fromRGBO(96, 60, 255, 0.48),
-                                                    offset: Offset(0, 21),
-                                                    blurRadius: 27,
-                                                    spreadRadius: -10,
-                                                  ),
-                                                ],
-                                                gradient: const LinearGradient(
-                                                  begin: Alignment.topLeft,
-                                                  end: Alignment.bottomRight,
-                                                  colors: [
-                                                    Color(0xFF4A25E1), // #4A25E1
-                                                    Color(0xFF7B5AFF), // #7B5AFF
-                                                  ],
-                                                  stops: [0.263, 0.864],
-                                                  transform: GradientRotation(15.46 * (3.14159265359 / 180)),
                                                 ),
-                                              ),
-                                              child: SvgPicture.asset(
-                                                'assets/icons/star-5.svg',
-                                              ),
-                                            ),
-                                            SizedBox(width: 8),
-                                            Expanded(
-                                              child: Stack(
-                                                clipBehavior: Clip.none,
-                                                children: [
-                                                  Column(
-                                                    children: [
-                                                      Container(
-                                                        padding: EdgeInsets.all(12),
-                                                        decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(14),
-                                                            border: Border.all(width: 1, color: ColorApp.borderColor12)
-                                                        ),
-                                                        child: Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                              );
+                                            }).toList(),
+                                          ),
+                                          Container(
+                                            padding: EdgeInsets.only(bottom: 16),
+                                            child: Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Container(
+                                                  width: 40,
+                                                  height: 40,
+                                                  padding: EdgeInsets.all(12),
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(30),
+                                                    boxShadow: const [
+                                                      BoxShadow(
+                                                        color: Color.fromRGBO(96, 60, 255, 0.48),
+                                                        offset: Offset(0, 21),
+                                                        blurRadius: 27,
+                                                        spreadRadius: -10,
+                                                      ),
+                                                    ],
+                                                    gradient: const LinearGradient(
+                                                      begin: Alignment.topLeft,
+                                                      end: Alignment.bottomRight,
+                                                      colors: [
+                                                        Color(0xFF4A25E1), // #4A25E1
+                                                        Color(0xFF7B5AFF), // #7B5AFF
+                                                      ],
+                                                      stops: [0.263, 0.864],
+                                                      transform: GradientRotation(15.46 * (3.14159265359 / 180)),
+                                                    ),
+                                                  ),
+                                                  child: SvgPicture.asset(
+                                                    'assets/icons/star-5.svg',
+                                                  ),
+                                                ),
+                                                SizedBox(width: 8),
+                                                Expanded(
+                                                    child: Stack(
+                                                      clipBehavior: Clip.none,
+                                                      children: [
+                                                        Column(
                                                           children: [
-                                                            Text('Danh sách gợi ý cho bạn:',
-                                                              style: TextStyle(
-                                                                  fontSize: 14,
-                                                                  fontWeight: FontWeight.w500,
-                                                                  height: 1.71
+                                                            Container(
+                                                              padding: EdgeInsets.all(12),
+                                                              decoration: BoxDecoration(
+                                                                  borderRadius: BorderRadius.circular(14),
+                                                                  border: Border.all(width: 1, color: ColorApp.borderColor12)
                                                               ),
-                                                            ),
-                                                            SizedBox(height: 10),
-                                                            GestureDetector(
-                                                              onTap: () {
-                                                                setState(() {
-                                                                  isChecked = !isChecked;
-                                                                });
-                                                              },
-                                                              child: Row(
+                                                              child: Column(
+                                                                crossAxisAlignment: CrossAxisAlignment.start,
                                                                 children: [
-                                                                  Image.asset('assets/images/OCB.png', width: 32),
-                                                                  SizedBox(width: 12),
-                                                                  const Expanded(child: Column(
-                                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                                    children: [
-                                                                      Text('VCB',
-                                                                        style: TextStyle(
-                                                                            fontSize: 14,
-                                                                            fontWeight: FontWeight.w600,
-                                                                            letterSpacing: -0.28
-                                                                        ),
-                                                                      ),
-                                                                      Text('Ngân hàng TMCP Ngoại Thương Việt Nam',
-                                                                        style: TextStyle(
-                                                                            fontSize: 14,
-                                                                            letterSpacing: -0.28,
-                                                                            color: ColorApp.textGrey2
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  )),
-                                                                  SizedBox(width: 12),
-                                                                  Container(
-                                                                    width: 16,
-                                                                    height: 16,
-                                                                    padding: EdgeInsets.all(3),
-                                                                    decoration: BoxDecoration(
-                                                                        color: isChecked ? ColorApp.colorBlue : ColorApp.backgroundGrey12,
-                                                                        borderRadius: BorderRadius.circular(4),
-                                                                        border: isChecked ? null : Border.all(width: 1, color: ColorApp.borderColor11)
+                                                                  const Text('Danh sách gợi ý cho bạn:',
+                                                                    style: TextStyle(
+                                                                        fontSize: 14,
+                                                                        fontWeight: FontWeight.w500,
+                                                                        height: 1.71
                                                                     ),
-                                                                    child: isChecked ? SvgPicture.asset(
-                                                                      'assets/icons/check-1.svg',
-                                                                    ) : null,
+                                                                  ),
+                                                                  SizedBox(height: 10),
+                                                                  SizedBox(
+                                                                    height: 288,
+                                                                    child: Obx(
+                                                                        () => ListView.builder(
+                                                                          itemCount: _categoryCreateController.stockListRes.value.data?.length,
+                                                                          physics: BouncingScrollPhysics(),
+                                                                          itemBuilder: (context, index) {
+                                                                            if(_categoryCreateController.stockListRes.value.status == Status.loading) {
+                                                                              return const SizedBox(
+                                                                                height: 288,
+                                                                                child: Center(
+                                                                                  child: CircularProgressIndicator(color: ColorApp.main),
+                                                                                ),
+                                                                              );
+                                                                            }
+
+                                                                            final item = _categoryCreateController.stockListRes.value.data?[index];
+                                                                            final isChecked = _categoryCreateController.selectedStock.value.contains(item['id'].toString());
+
+                                                                            return Container(
+                                                                              padding: EdgeInsets.only(bottom: 16),
+                                                                              child: GestureDetector(
+                                                                                onTap: () {
+                                                                                  setState(() {
+                                                                                    String stockId = item['id'].toString();
+                                                                                    if (isChecked) {
+                                                                                      _categoryCreateController.selectedStock.value.remove(stockId);
+                                                                                    } else {
+                                                                                      _categoryCreateController.selectedStock.value.add(stockId);
+                                                                                    }
+                                                                                  });
+
+                                                                                  _onSelectionChanged();
+                                                                                },
+                                                                                child: Row(
+                                                                                  children: [
+                                                                                    Image.asset('assets/images/OCB.png', width: 32),
+                                                                                    SizedBox(width: 12),
+                                                                                    Expanded(child: Column(
+                                                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                                                      children: [
+                                                                                        Text(item['symbol'],
+                                                                                          style:  const TextStyle(
+                                                                                              fontSize: 14,
+                                                                                              fontWeight: FontWeight.w600,
+                                                                                              letterSpacing: -0.28
+                                                                                          ),
+                                                                                        ),
+                                                                                        Text(item['organ_name'],
+                                                                                          style: const TextStyle(
+                                                                                              fontSize: 14,
+                                                                                              letterSpacing: -0.28,
+                                                                                              color: ColorApp.textGrey2
+                                                                                          ),
+                                                                                        ),
+                                                                                      ],
+                                                                                    )),
+                                                                                    SizedBox(width: 12),
+                                                                                    Container(
+                                                                                      width: 16,
+                                                                                      height: 16,
+                                                                                      padding: EdgeInsets.all(3),
+                                                                                      decoration: BoxDecoration(
+                                                                                          color: isChecked ? ColorApp.colorBlue : ColorApp.backgroundGrey12,
+                                                                                          borderRadius: BorderRadius.circular(4),
+                                                                                          border: isChecked ? null : Border.all(width: 1, color: ColorApp.borderColor11)
+                                                                                      ),
+                                                                                      child: isChecked ? SvgPicture.asset(
+                                                                                        'assets/icons/check-1.svg',
+                                                                                      ) : null,
+                                                                                    )
+                                                                                  ],
+                                                                                ),
+                                                                              ),
+                                                                            );
+                                                                          }
+                                                                          ,
+                                                                        )
+                                                                    ),
+                                                                  ),
+                                                                  ButtonPrimary(
+                                                                      title: 'Thêm tất cả vào danh mục',
+                                                                      event: () {
+                                                                        selectAllStocks();
+                                                                      },
+                                                                      background: ColorApp.backgroundPurple,
+                                                                      color: ColorApp.main
                                                                   )
                                                                 ],
                                                               ),
                                                             ),
-                                                            SizedBox(height: 16),
-                                                            GestureDetector(
-                                                              onTap: () {
-                                                                setState(() {
-                                                                  isChecked = !isChecked;
-                                                                });
-                                                              },
-                                                              child: Row(
-                                                                children: [
-                                                                  Image.asset('assets/images/OCB.png', width: 32),
-                                                                  SizedBox(width: 12),
-                                                                  const Expanded(child: Column(
-                                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                                    children: [
-                                                                      Text('VCB',
-                                                                        style: TextStyle(
-                                                                            fontSize: 14,
-                                                                            fontWeight: FontWeight.w600,
-                                                                            letterSpacing: -0.28
-                                                                        ),
-                                                                      ),
-                                                                      Text('Ngân hàng TMCP Ngoại Thương Việt Nam',
-                                                                        style: TextStyle(
-                                                                            fontSize: 14,
-                                                                            letterSpacing: -0.28,
-                                                                            color: ColorApp.textGrey2
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  )),
-                                                                  SizedBox(width: 12),
-                                                                  Container(
-                                                                    width: 16,
-                                                                    height: 16,
-                                                                    padding: EdgeInsets.all(3),
-                                                                    decoration: BoxDecoration(
-                                                                        color: isChecked ? ColorApp.colorBlue : ColorApp.backgroundGrey12,
-                                                                        borderRadius: BorderRadius.circular(4),
-                                                                        border: isChecked ? null : Border.all(width: 1, color: ColorApp.borderColor11)
-                                                                    ),
-                                                                    child: isChecked ? SvgPicture.asset(
-                                                                      'assets/icons/check-1.svg',
-                                                                    ) : null,
-                                                                  )
-                                                                ],
-                                                              ),
-                                                            ),
-                                                            SizedBox(height: 16),
-                                                            GestureDetector(
-                                                              onTap: () {
-                                                                setState(() {
-                                                                  isChecked = !isChecked;
-                                                                });
-                                                              },
-                                                              child: Row(
-                                                                children: [
-                                                                  Image.asset('assets/images/OCB.png', width: 32),
-                                                                  SizedBox(width: 12),
-                                                                  const Expanded(child: Column(
-                                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                                    children: [
-                                                                      Text('VCB',
-                                                                        style: TextStyle(
-                                                                            fontSize: 14,
-                                                                            fontWeight: FontWeight.w600,
-                                                                            letterSpacing: -0.28
-                                                                        ),
-                                                                      ),
-                                                                      Text('Ngân hàng TMCP Ngoại Thương Việt Nam',
-                                                                        style: TextStyle(
-                                                                            fontSize: 14,
-                                                                            letterSpacing: -0.28,
-                                                                            color: ColorApp.textGrey2
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  )),
-                                                                  SizedBox(width: 12),
-                                                                  Container(
-                                                                    width: 16,
-                                                                    height: 16,
-                                                                    padding: EdgeInsets.all(3),
-                                                                    decoration: BoxDecoration(
-                                                                        color: isChecked ? ColorApp.colorBlue : ColorApp.backgroundGrey12,
-                                                                        borderRadius: BorderRadius.circular(4),
-                                                                        border: isChecked ? null : Border.all(width: 1, color: ColorApp.borderColor11)
-                                                                    ),
-                                                                    child: isChecked ? SvgPicture.asset(
-                                                                      'assets/icons/check-1.svg',
-                                                                    ) : null,
-                                                                  )
-                                                                ],
-                                                              ),
-                                                            ),
-                                                            SizedBox(height: 16),
-                                                            ButtonPrimary(title: 'Thêm tất cả vào danh mục', event: () {}, background: ColorApp.backgroundPurple, color: ColorApp.main)
+                                                            SizedBox(height: 8),
+                                                            Row(
+                                                              children: [
+                                                                GestureDetector(
+                                                                  onTap: () {},
+                                                                  child: SvgPicture.asset(
+                                                                    'assets/icons/like.svg',
+                                                                  ),
+                                                                ),
+                                                                SizedBox(width: 16),
+                                                                GestureDetector(
+                                                                  onTap: () {},
+                                                                  child: SvgPicture.asset(
+                                                                    'assets/icons/dislike.svg',
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            )
                                                           ],
                                                         ),
-                                                      ),
-                                                      SizedBox(height: 8),
-                                                      Row(
-                                                        children: [
-                                                          GestureDetector(
-                                                            onTap: () {},
-                                                            child: SvgPicture.asset(
-                                                              'assets/icons/like.svg',
-                                                            ),
-                                                          ),
-                                                          SizedBox(width: 16),
-                                                          GestureDetector(
-                                                            onTap: () {},
-                                                            child: SvgPicture.asset(
-                                                              'assets/icons/dislike.svg',
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      )
-                                                    ],
-                                                  ),
-                                                  Positioned(
-                                                    top: -30,
-                                                    right: -10,
-                                                    child: Image.asset('assets/images/bot.png', width: 85)
-                                                  )
-                                                ],
-                                              )
+                                                        Positioned(
+                                                            top: -30,
+                                                            right: -10,
+                                                            child: Image.asset('assets/images/bot.png', width: 85)
+                                                        )
+                                                      ],
+                                                    )
 
-                                            )
-                                          ],
-                                        ),
+                                                )
+                                              ],
+                                            ),
+                                          ),
+                                          SizedBox(height: 200)
+                                        ],
                                       ),
-                                      SizedBox(height: 200)
-                                    ],
-                                  ),
+                                    )
                                 )
                             )
                           ],
@@ -669,8 +677,12 @@ class _CreateCategoryState extends State<CreateCategory> {
                                         bottom: BorderSide(width: 1, color: ColorApp.borderColor5)
                                     )
                                 ),
-                                child: const TextField(
-                                  decoration: InputDecoration(
+                                child: TextField(
+                                  controller: _searchController,
+                                  onChanged: (value) {
+                                    _categoryCreateController.key.value = value;
+                                  },
+                                  decoration: const InputDecoration(
                                     hintText: 'Nhập các từ khóa về danh mục của bạn',
                                     border: InputBorder.none,
                                     enabledBorder: InputBorder.none,
@@ -730,28 +742,41 @@ class _CreateCategoryState extends State<CreateCategory> {
                                                           crossAxisAlignment: CrossAxisAlignment.start,
                                                           children: [
                                                             ListView.builder(
-                                                              itemCount: 6,
+                                                              itemCount: appDataController.appDataRes.value.data?.command?.length,
                                                               shrinkWrap: true,
                                                               physics: NeverScrollableScrollPhysics(),
                                                               itemBuilder: (context, index) {
-                                                                return Container(
-                                                                  decoration: BoxDecoration(
-                                                                    color: ColorApp.backgroundPurple,
-                                                                    borderRadius: BorderRadius.circular(8),
-                                                                    border: Border.all(
-                                                                      width: 1,
-                                                                      color: Color.fromRGBO(118, 118, 128, 0.12),
+                                                                dynamic item = appDataController.appDataRes.value.data!.command?[index];
+
+                                                                return GestureDetector(
+                                                                  onTap: () {
+                                                                    List<int> stockIds = [];
+                                                                    if(arguments != null) {
+                                                                      stockIds = arguments['stockIds'];
+                                                                    }
+                                                                    _categoryCreateController.handleGetStock('', stockIds, item['id']);
+                                                                    _categoryCreateController.key.value = item['title'];
+                                                                    Navigator.pop(context);
+                                                                  },
+                                                                  child: Container(
+                                                                    decoration: BoxDecoration(
+                                                                      color: ColorApp.backgroundPurple,
+                                                                      borderRadius: BorderRadius.circular(8),
+                                                                      border: Border.all(
+                                                                        width: 1,
+                                                                        color: const Color.fromRGBO(118, 118, 128, 0.12),
+                                                                      ),
                                                                     ),
-                                                                  ),
-                                                                  padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                                                  margin: EdgeInsets.only(bottom: 16),
-                                                                  child: const Text(
-                                                                    'Tìm các cổ phiếu có tỷ lệ P/E thấp và tỷ suất cổ tức cao trong ngành tiêu dùng.',
-                                                                    style: TextStyle(
-                                                                      fontSize: 14,
-                                                                      letterSpacing: -0.14,
-                                                                      height: 1.4,
-                                                                      color: ColorApp.main,
+                                                                    padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                                                    margin: EdgeInsets.only(bottom: 16),
+                                                                    child: Text(
+                                                                      item['title'],
+                                                                      style: const TextStyle(
+                                                                        fontSize: 14,
+                                                                        letterSpacing: -0.14,
+                                                                        height: 1.4,
+                                                                        color: ColorApp.main,
+                                                                      ),
                                                                     ),
                                                                   ),
                                                                 );
@@ -775,37 +800,48 @@ class _CreateCategoryState extends State<CreateCategory> {
                                         )
                                     ),
                                   ),
-                                  Container(
-                                    width: 32,
-                                    height: 32,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color.fromRGBO(96, 60, 255, 0.48),
-                                          offset: Offset(0, 21),
-                                          blurRadius: 27,
-                                          spreadRadius: -10,
+                                  Obx(
+                                      () => Container(
+                                        width: 32,
+                                        height: 32,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(20),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: Color.fromRGBO(96, 60, 255, 0.48),
+                                              offset: Offset(0, 21),
+                                              blurRadius: 27,
+                                              spreadRadius: -10,
+                                            ),
+                                          ],
+                                          color: _categoryCreateController.key.value != '' ? null : ColorApp.backgroundGrey11,
+                                          gradient: _categoryCreateController.key.value != '' ? const LinearGradient(
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                            colors: [
+                                              Color(0xFF4A25E1), // #4A25E1
+                                              Color(0xFF7B5AFF), // #7B5AFF
+                                            ],
+                                            stops: [0.263, 0.864],
+                                            transform: GradientRotation(15.46 * (3.14159265359 / 180)),
+                                          ) : null,
                                         ),
-                                      ],
-                                      color: active ? null : ColorApp.backgroundGrey11,
-                                      gradient: active ? const LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          Color(0xFF4A25E1), // #4A25E1
-                                          Color(0xFF7B5AFF), // #7B5AFF
-                                        ],
-                                        stops: [0.263, 0.864],
-                                        transform: GradientRotation(15.46 * (3.14159265359 / 180)),
-                                      ) : null,
-                                    ),
-                                    child: IconButton(
-                                        onPressed: () {},
-                                        icon: SvgPicture.asset(
-                                          active ? 'assets/icons/send-1.svg' : 'assets/icons/send.svg',
-                                        )
-                                    ),
+                                        child: IconButton(
+                                            onPressed: () {
+                                              if(_categoryCreateController.key.value != '') {
+                                                List<int> stockIds = [];
+                                                if(arguments != null) {
+                                                  stockIds = arguments['stockIds'];
+                                                }
+                                                _categoryCreateController.handleGetStock(_categoryCreateController.key.value, stockIds);
+                                                _searchController.text = '';
+                                              }
+                                            },
+                                            icon: SvgPicture.asset(
+                                              _categoryCreateController.key.value != '' ? 'assets/icons/send-1.svg' : 'assets/icons/send.svg',
+                                            )
+                                        ),
+                                      )
                                   )
                                 ],
                               )

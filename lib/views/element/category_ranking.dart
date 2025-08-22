@@ -27,6 +27,7 @@ class _CategoryRankingState extends State<CategoryRanking>
   @override
   void initState() {
     super.initState();
+    rankingController.initData();
     _initScrollController();
   }
 
@@ -137,7 +138,7 @@ class _CategoryRankingState extends State<CategoryRanking>
       final isLoadingMore = rankingController.isLoadingMore;
 
       if (apiResponse.status == Status.loading && data.isEmpty) {
-        return Container(
+        return const SizedBox(
           height: 200,
           child: Center(
             child: CircularProgressIndicator(
@@ -175,7 +176,7 @@ class _CategoryRankingState extends State<CategoryRanking>
       if (data.isEmpty) {
         return Container(
           height: 200,
-          child: Center(
+          child: const Center(
             child: Text(
               'Không có dữ liệu',
               style: TextStyle(
@@ -220,7 +221,7 @@ class _CategoryRankingState extends State<CategoryRanking>
         children: [
           Text(
             title,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 12,
               height: 1.16,
               fontWeight: FontWeight.w500,
@@ -238,7 +239,7 @@ class _CategoryRankingState extends State<CategoryRanking>
               SizedBox(height: 2),
               SvgPicture.asset(
                 'assets/icons/fillter-bottom.svg',
-                color: ColorApp.main,
+                color: ColorApp.textGrey2,
               )
             ],
           )
@@ -254,8 +255,7 @@ class _CategoryRankingState extends State<CategoryRanking>
         decoration: BoxDecoration(
             color: Colors.white, borderRadius: BorderRadius.circular(12)),
         height: MediaQuery.of(context).size.height * 0.74,
-        child: searchController.searchList.value.status == Status.loading ||
-                rankingController.currentTabApiResponse.status == Status.loading
+        child: searchController.searchList.value.status == Status.loading
             ? const Center(
                 child: Padding(
                   padding: EdgeInsets.all(20),
@@ -294,6 +294,7 @@ class _CategoryRankingState extends State<CategoryRanking>
                           setState(() {
                             _currentIndex = index;
                             rankingController.currentIndex.value = index;
+                            rankingController.setCurrentIndex(index);
                           });
                         },
                         padding: EdgeInsets.zero,
@@ -309,15 +310,168 @@ class _CategoryRankingState extends State<CategoryRanking>
                       ),
                     ),
                   SizedBox(height: 2),
-                  _buildFilterHeader(),
+                  Container(
+                    height: 30,
+                    padding: EdgeInsets.symmetric(horizontal: 15),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Obx(
+                                () => GestureDetector(
+                              onTap: () {
+                                rankingController.checkRating.value = false;
+                                rankingController.checkProfit.value = false;
+
+                                if(rankingController.checkFollow.value) {
+                                  if(rankingController.sort.value == 'follower-desc') {
+                                    rankingController.sort.value = 'follower-asc';
+                                  } else if(rankingController.sort.value == 'follower-asc') {
+                                    rankingController.sort.value = 'follower-desc';
+                                  }
+                                } else {
+                                  rankingController.sort.value = 'follower-desc';
+                                }
+
+                                rankingController.checkFollow.value = true;
+                                rankingController.changeSort();
+                              },
+                              child: Row(
+                                children: [
+                                  Text(
+                                    'No. followers',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        height: 1.16,
+                                        fontWeight: FontWeight.w500,
+                                        color: rankingController.checkFollow.value ? ColorApp.main : ColorApp.textGrey2),
+                                  ),
+                                  SizedBox(width: 4),
+                                  Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/icons/fillter-top.svg',
+                                        color: rankingController.sort.value == 'follower-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                      ),
+                                      SizedBox(height: 2),
+                                      SvgPicture.asset(
+                                        'assets/icons/fillter-bottom.svg',
+                                        color: rankingController.sort.value == 'follower-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                      )
+                                    ],
+                                  )
+                                ],
+                              ),
+                            )
+                        ),
+                        Obx(
+                                () => GestureDetector(
+                              onTap: () {
+                                rankingController.checkFollow.value = false;
+                                rankingController.checkProfit.value = false;
+
+                                if(rankingController.checkRating.value) {
+                                  if(rankingController.sort.value == 'rating-desc') {
+                                    rankingController.sort.value = 'rating-asc';
+                                  } else if(rankingController.sort.value == 'rating-asc') {
+                                    rankingController.sort.value = 'rating-desc';
+                                  }
+                                } else {
+                                  rankingController.sort.value = 'rating-desc';
+                                }
+
+                                rankingController.checkRating.value = true;
+                                rankingController.changeSort();
+                              },
+                              child: Row(
+                                children: [
+                                  Text(
+                                    'Rating',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        height: 1.16,
+                                        fontWeight: FontWeight.w500,
+                                        color: rankingController.checkRating.value ? ColorApp.main : ColorApp.textGrey2),
+                                  ),
+                                  SizedBox(width: 4),
+                                  Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/icons/fillter-top.svg',
+                                        color: rankingController.sort.value == 'rating-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                      ),
+                                      SizedBox(height: 2),
+                                      SvgPicture.asset(
+                                        'assets/icons/fillter-bottom.svg',
+                                        color: rankingController.sort.value == 'rating-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                      )
+                                    ],
+                                  )
+                                ],
+                              ),
+                            )
+                        ),
+                        Obx(
+                                () => GestureDetector(
+                              onTap: () {
+                                rankingController.checkFollow.value = false;
+                                rankingController.checkRating.value = false;
+
+                                if(rankingController.checkProfit.value) {
+                                  if(rankingController.sort.value == 'profit-desc') {
+                                    rankingController.sort.value = 'profit-asc';
+                                  } else if(rankingController.sort.value == 'profit-asc') {
+                                    rankingController.sort.value = 'profit-desc';
+                                  }
+                                } else {
+                                  rankingController.sort.value = 'profit-desc';
+                                }
+
+                                rankingController.checkProfit.value = true;
+                                rankingController.changeSort();
+                              },
+                              child: Row(
+                                children: [
+                                  Text(
+                                    '% lợi nhuận',
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        height: 1.16,
+                                        fontWeight: FontWeight.w500,
+                                        color: rankingController.checkProfit.value ? ColorApp.main : ColorApp.textGrey2),
+                                  ),
+                                  SizedBox(width: 4),
+                                  Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/icons/fillter-top.svg',
+                                        color: rankingController.sort.value == 'profit-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                      ),
+                                      SizedBox(height: 2),
+                                      SvgPicture.asset(
+                                        'assets/icons/fillter-bottom.svg',
+                                        color: rankingController.sort.value == 'profit-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                      )
+                                    ],
+                                  )
+                                ],
+                              ),
+                            )
+                        )
+                      ],
+                    ),
+                  ),
                   SizedBox(height: 10),
                   if (searchController.checkSearch.value)
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
-                      height: MediaQuery.of(context).size.height * 0.62,
-                      child: Obx(() => ListView.builder(
+                    Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 50),
+                          height: MediaQuery.of(context).size.height * 0.62,
+                          child: Obx(() => ListView.builder(
                             itemCount: searchController
-                                    .searchList.value.data?['data'].length ??
+                                .searchList.value.data?['data'].length ??
                                 0,
                             physics: const BouncingScrollPhysics(),
                             padding: const EdgeInsets.only(bottom: 16),
@@ -333,6 +487,7 @@ class _CategoryRankingState extends State<CategoryRanking>
                               );
                             },
                           )),
+                        )
                     )
                   else
                     Expanded(child: buildTabContent()),

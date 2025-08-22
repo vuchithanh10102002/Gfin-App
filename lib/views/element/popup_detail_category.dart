@@ -1,26 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/views/element/popup_recommend.dart';
 import 'package:gfin/views/widgets/button_primary.dart';
 
 import '../../utils/colorApp.dart';
 
 class PopupDetailCategory extends StatelessWidget {
-  const PopupDetailCategory({super.key, required this.event});
+  const PopupDetailCategory({super.key, required this.event, required this.stock, required this.portfolioId});
   final void Function() event;
-
+  final dynamic stock;
+  final int portfolioId;
 
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
-
     return
       Dialog(
+        insetPadding: EdgeInsets.symmetric(horizontal: 15),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: width - 15,
+            maxWidth: width,
             // maxHeight: 257,
           ),
           child: Container(
@@ -47,15 +49,15 @@ class PopupDetailCategory extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 16),
-                const Row(
+                Row(
                   children: [
                     Expanded(
                       flex: 191,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('ACB',
-                            style: TextStyle(
+                          Text(stock['title'],
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                               height: 1.5
@@ -64,21 +66,21 @@ class PopupDetailCategory extends StatelessWidget {
                           SizedBox(height: 4),
                           Row(
                             children: [
-                              Text(
+                              const Text(
                                 'Hose:',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 14,
                                   height: 1.43,
                                   color: ColorApp.textGrey3
                                 ),
                               ),
-                              SizedBox(width: 4),
+                              const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
-                                  'Ngân hàng tiền phong bank',
+                                  stock['organ_name'],
                                   overflow: TextOverflow.ellipsis,
                                   maxLines: 1,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                     height: 1.43,
@@ -90,14 +92,14 @@ class PopupDetailCategory extends StatelessWidget {
                         ],
                       )
                     ),
-                    SizedBox(width: 12),
+                    const SizedBox(width: 12),
                     Expanded(
                         flex: 100,
                         child: Column(
                           children: [
                             Row(
                               children: [
-                                SizedBox(
+                                const SizedBox(
                                   width:  50,
                                   child: Text(
                                     'Giá:',
@@ -110,8 +112,8 @@ class PopupDetailCategory extends StatelessWidget {
                                 ),
                                 SizedBox(width: 4),
                                 Text(
-                                  '24.7',
-                                  style: TextStyle(
+                                  stock['current_value'],
+                                  style: const TextStyle(
                                     fontSize: 14,
                                     height: 1.43,
                                     fontWeight: FontWeight.w600,
@@ -169,9 +171,9 @@ class PopupDetailCategory extends StatelessWidget {
                       Row(
                         children: [
                           RichText(
-                            text: const TextSpan(
+                            text: TextSpan(
                               children: [
-                                TextSpan(
+                                const TextSpan(
                                   text: 'P/E',
                                   style: TextStyle(
                                     fontSize: 14,
@@ -180,8 +182,8 @@ class PopupDetailCategory extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: ' 4',
-                                  style: TextStyle(
+                                  text: ' ${stock['pe']}',
+                                  style: const TextStyle(
                                     fontSize: 14,
                                     height: 1.43,
                                     fontWeight: FontWeight.w500,
@@ -193,9 +195,9 @@ class PopupDetailCategory extends StatelessWidget {
                           ),
                           SizedBox(width: 12),
                           RichText(
-                            text: const TextSpan(
+                            text: TextSpan(
                               children: [
-                                TextSpan(
+                                const TextSpan(
                                   text: 'RSI',
                                   style: TextStyle(
                                     fontSize: 14,
@@ -204,8 +206,8 @@ class PopupDetailCategory extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: ' 34.5',
-                                  style: TextStyle(
+                                  text: ' ${stock['rsi']}',
+                                  style: const TextStyle(
                                     fontSize: 14,
                                     height: 1.43,
                                     fontWeight: FontWeight.w500,

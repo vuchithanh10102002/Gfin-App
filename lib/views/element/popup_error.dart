@@ -10,10 +10,9 @@ class PopupError extends StatelessWidget {
   final String content;
   final Color colorButton;
   final String textButton;
+  final Future<void> Function()? event;
 
-  const PopupError({super.key, required this.image, required this.title, required this.content, this.colorButton = ColorApp.colorRed, this.textButton = 'Xóa'});
-
-
+  const PopupError({super.key, this.image = '', required this.title, required this.content, this.colorButton = ColorApp.colorRed, this.textButton = 'Xóa', this.event});
 
 
   @override
@@ -39,7 +38,7 @@ class PopupError extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(image),
+              image != '' ? Image.asset(image) : SizedBox(),
               SizedBox(height: 12),
               Text(title,
                 style: const TextStyle(
@@ -81,9 +80,9 @@ class PopupError extends StatelessWidget {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
 
                         ),
-                        child: Text(
+                        child: const Text(
                           'Hủy',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: ColorApp.textBlue2
@@ -99,7 +98,10 @@ class PopupError extends StatelessWidget {
                     child: SizedBox(
                       height: 40,
                       child: FilledButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          event!();
+                          Navigator.of(context).pop();
+                        },
                         style: FilledButton.styleFrom(
                           backgroundColor: colorButton,
                           foregroundColor: colorButton,

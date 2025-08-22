@@ -65,6 +65,7 @@ class AccessServerRepository implements BaseRepository<Map<String, dynamic>> {
         if (response is List) {
           // List<DataMessage> jsonData =
           //     response.map((item) => DataMessage.fromJson(item)).toList();
+
           // return jsonData;
         } else if (response is Map) {
           // print(response);
@@ -82,12 +83,10 @@ class AccessServerRepository implements BaseRepository<Map<String, dynamic>> {
       //   'user_id': '',
       //   'login_token': '',
       // };
-
-
     } catch (e) {
       print('errr');
       debugPrint('Lỗi: $e');
-      showDialogError(error: '$e');
+      // showDialogError(error: '$e');
       throw Exception('$e');
     }
     return responseValue;
@@ -128,7 +127,6 @@ class AccessServerRepository implements BaseRepository<Map<String, dynamic>> {
           throw const FormatException('Lỗi không đúng định dạng.');
         }
       });
-
     } catch (e) {
       debugPrint('Lỗi: $e');
       throw Exception('$e');

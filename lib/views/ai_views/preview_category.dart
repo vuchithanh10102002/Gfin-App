@@ -1,7 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../app/routes.dart';
+import '../../controllers/ai_controllers/category_create_controller.dart';
+import '../../controllers/ai_controllers/stock_add_controller.dart';
+import '../../controllers/home_controllers/category_controllers/category_controller.dart';
+import '../../services/response/api_status.dart';
 import '../../utils/colorApp.dart';
 import 'package:get/get.dart';
 
@@ -16,7 +23,81 @@ class PreviewCategory extends StatefulWidget {
 }
 
 class _PreviewCategoryState extends State<PreviewCategory> {
+  final CategoryCreateController _categoryCreateController = Get.find<CategoryCreateController>();
+  final CategoryController categoryController = Get.find<CategoryController>();
+  final StockAddController stockAddController = Get.put(StockAddController());
+
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _desController = TextEditingController();
+  final TextEditingController _feeController = TextEditingController();
+
+  final arguments = Get.arguments;
+  List<dynamic> stockData = [];
+  List<String> stockIds = [];
+
   List<Widget> items = List.generate(8, (index) => CategoryFollowItem(item: null,));
+
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeData();
+  }
+
+  void _initializeData() async {
+    // Khởi tạo stockData từ selectedItemStocks (copy để tránh reference)
+    stockData = List.from(_categoryCreateController.selectedItemStocks.value);
+    stockIds = List.from(_categoryCreateController.selectedStock.value);
+
+    // Xử lý arguments
+    if (arguments != null) {
+      if (arguments['portFolioId'] != null) {
+        await categoryController.handleGetPortfolioById(arguments['portFolioId']);
+        _updateControllersFromPortfolio();
+      }
+
+      if (arguments['stockList'] != null) {
+        setState(() {
+          stockData.addAll(arguments['stockList']);
+        });
+      }
+      //
+      // if (arguments['stockIds'] != null) {
+      //   stockIds.addAll(arguments['stockIds']);
+      // }
+    }
+  }
+
+  void _updateControllersFromPortfolio() {
+    // Update image
+    final imageUrl = categoryController.portFolioByIdRes.value.data?['image'] ?? '';
+    if (_categoryCreateController.image.value != imageUrl) {
+      _categoryCreateController.image.value = imageUrl;
+    }
+
+    // Update text controllers
+    final title = categoryController.portFolioByIdRes.value.data?['title'] ?? '';
+    if (_titleController.text != title) {
+      _titleController.text = title;
+    }
+
+    final fee = categoryController.portFolioByIdRes.value.data?['fee']?.toString() ?? '';
+    if (_feeController.text != fee) {
+      _feeController.text = fee;
+    }
+
+    final description = categoryController.portFolioByIdRes.value.data?['description'] ?? '';
+    if (_desController.text != description) {
+      _desController.text = description;
+    }
+  }
+
+  Future<void> _pickImageFromGallery() async {
+    final returnedImage = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (returnedImage == null) return;
+    printInfo(info: returnedImage.path);
+    _categoryCreateController.handleUploadImage(File(returnedImage.path));
+  }
 
 
   @override
@@ -58,7 +139,7 @@ class _PreviewCategoryState extends State<PreviewCategory> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Danh sách mã cổ phiếu',
+                          const Text('Danh sách mã cổ phiếu',
                             style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -78,7 +159,7 @@ class _PreviewCategoryState extends State<PreviewCategory> {
                                   padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
                                 ),
                                 onPressed: () {
-                                  // Get.toNamed(Routes.categoryEdit);
+                                  Get.back();
                                 },
                                 child: Row(
                                   children: [
@@ -123,11 +204,22 @@ class _PreviewCategoryState extends State<PreviewCategory> {
                       ),
                       SizedBox(height: 8),
                       Container(
-                        height: 376,
+                        height: stockData.length > 5 ? 325 : null,
                         child: ListView.builder(
-                          itemCount: 8,
+                          itemCount: stockData.length,
                           shrinkWrap: true,
                           itemBuilder: (context, index) {
+                            if(_categoryCreateController.stockListRes.value.status == Status.loading) {
+                              return const SizedBox(
+                                height: 200,
+                                child: Center(
+                                  child: CircularProgressIndicator(color: ColorApp.main),
+                                ),
+                              );
+                            }
+
+                            final item = stockData[index];
+
                             return Container(
                               margin: EdgeInsets.only(bottom: 8),
                               height: 40,
@@ -140,8 +232,8 @@ class _PreviewCategoryState extends State<PreviewCategory> {
                                         mainAxisAlignment: MainAxisAlignment.start,
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          const Text('MBB',
-                                            style: TextStyle(
+                                          Text(item['symbol'],
+                                            style: const TextStyle(
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.w700,
                                                 height: 1,
@@ -154,8 +246,8 @@ class _PreviewCategoryState extends State<PreviewCategory> {
                                                 borderRadius: BorderRadius.circular(2),
                                                 color: ColorApp.backgroundGrey3
                                             ),
-                                            child: const Text('HOSE',
-                                              style: TextStyle(
+                                            child: Text(item['exchange_code'],
+                                              style: const TextStyle(
                                                   fontSize: 8,
                                                   height: 1,
                                                   fontWeight: FontWeight.w500,
@@ -168,8 +260,8 @@ class _PreviewCategoryState extends State<PreviewCategory> {
                                       )
                                   ),
                                   Text(
-                                    '22.6',
-                                    style: TextStyle(
+                                    item['current_value'],
+                                    style: const TextStyle(
                                       fontSize: 14,
                                       height: 1,
                                       fontWeight: FontWeight.w500,
@@ -221,59 +313,88 @@ class _PreviewCategoryState extends State<PreviewCategory> {
                         height: 100,
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(10),
-                          color: ColorApp.backgroundPurple
+                            color: ColorApp.backgroundPurple
                         ),
                         clipBehavior: Clip.hardEdge,
                         child: Stack(
                           clipBehavior: Clip.hardEdge,
                           children: [
-                            // if(true)
-                            //   Image.asset('assets/images/image.png'),
-                            //   Positioned(
-                            //       left: 0,
-                            //       right: 0,
-                            //       bottom: 0,
-                            //       child: Container(
-                            //         width: double.infinity,
-                            //         height: 24,
-                            //         color: Color.fromRGBO(152, 100, 255, 0.5),
-                            //         child: SvgPicture.asset('assets/icons/camera.svg'),
-                            //       )
-                            //   ),
-
-                            if(true)
+                            if(_categoryCreateController.image.value != '') ...[
+                              Image.network(
+                                _categoryCreateController.image.value,
+                                width: 100,
+                                height: 100,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) => Image.asset(
+                                  'assets/images/image.png',
+                                  width: 100,
+                                  height: 100,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    width: double.infinity,
+                                    height: 24,
+                                    color: Color.fromRGBO(152, 100, 255, 0.5),
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        if(arguments['stockAdd'] == null && arguments['stockEdit'] == null) {
+                                          _pickImageFromGallery();
+                                        }
+                                      },
+                                      child: SvgPicture.asset('assets/icons/camera.svg'),
+                                    ),
+                                  )
+                              ),
+                            ] else
                               Center(
-                                child: SvgPicture.asset('assets/icons/camera-2.svg')
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      if(arguments != null && (arguments['stockAdd'] == null || arguments['stockEdit'] == null)) {
+                                        _pickImageFromGallery();
+                                      }
+                                    },
+                                    child: SvgPicture.asset('assets/icons/camera-2.svg'),
+                                  )
                               )
                           ],
                         ),
                       ),
                       SizedBox(height: 16),
                       TextInputContainer(
+                        controller: _titleController,
                         label: 'Tên danh mục',
                         textHint: 'Nhập tên danh mục',
-                        requiredValue: false,
+                        requiredValue: true,
                         event: () {},
                         sizeLabel: 14,
                         borderColor: ColorApp.borderColor10,
                         colorLabel: ColorApp.textPrimary,
                         weightLabel: FontWeight.w600,
                         radius: 6,
+                        readOnly: arguments != null && (arguments['stockAdd'] != null || arguments['stockEdit'] != null) ? true : false,
                       ),
                       SizedBox(height: 16),
                       TextInputContainer(
+                        controller: _feeController,
                         label: 'Phí theo dõi',
                         textHint: 'Nhập phí theo dõi',
-                        requiredValue: false,
+                        requiredValue: true,
                         event: () {},
                         sizeLabel: 14,
                         borderColor: ColorApp.borderColor10,
                         colorLabel: ColorApp.textPrimary,
                         weightLabel: FontWeight.w600,
                         radius: 6,
+                        readOnly: arguments != null && (arguments['stockAdd'] != null || arguments['stockEdit'] != null) ? true : false,
                       ),
                       const SizedBox(height: 16),
                       TextAreaContainer(
+                        controller: _desController,
                         label: 'Mô tả',
                         textHint: 'Miêu tả về danh mục hoặc giới thiệu về kinh nghiệm của bạn',
                         requiredValue: false,
@@ -282,6 +403,7 @@ class _PreviewCategoryState extends State<PreviewCategory> {
                         borderColor: ColorApp.borderColor10,
                         colorLabel: ColorApp.textPrimary,
                         weightLabel: FontWeight.w600,
+                        readOnly: arguments != null && (arguments['stockAdd'] != null || arguments['stockEdit'] != null) ? true : false,
                       ),
                       const SizedBox(height: 19),
                       Container(
@@ -289,7 +411,15 @@ class _PreviewCategoryState extends State<PreviewCategory> {
                         child: ButtonPrimary(
                             title: 'Hoàn thành',
                             background: ColorApp.main,
-                            event: () {},
+                            event: () {
+                              if(arguments != null && arguments['stockAdd'] != null) {
+                                stockAddController.handleStockAdd(arguments['portFolioId'], stockIds);
+                              } else if(arguments != null && arguments['stockEdit'] != null) {
+                                stockAddController.handleStockAdd(arguments['portFolioId'], stockIds, checkEdit: arguments['stockEdit']);
+                              } else {
+                                _categoryCreateController.handlePortfolioAdd(_titleController.text, _feeController.text, _desController.text);
+                              }
+                            },
                             radius: 12
                         ),
                       ),
@@ -302,5 +432,4 @@ class _PreviewCategoryState extends State<PreviewCategory> {
         )
     );
   }
-
 }

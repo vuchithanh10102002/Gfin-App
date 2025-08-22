@@ -407,13 +407,14 @@ class _HistoryTransState extends State<HistoryTrans> {
                         }
 
                         final cashout = controller.cashOuts[index];
+                        // print(cashout);
                         final status = cashout['type'] as String?;
                         final statusText = cashout['status_txt'] as String? ?? 'Chờ xử lý';
                         final statusColor = status == 'success' 
                           ? ColorApp.colorGreen2 
                           : status == 'failed'
                               ? ColorApp.colorRed
-                              : ColorApp.textGrey2;
+                              : ColorApp.colorOrange2;
                             
                         return Container(
                           padding: const EdgeInsets.all(16),
@@ -436,7 +437,7 @@ class _HistoryTransState extends State<HistoryTrans> {
                                     ),
                                   ),
                                   Text(
-                                    cashout['created_at'] ?? '',
+                                    cashout['created'] ?? '',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       height: 1.66,
@@ -462,7 +463,7 @@ class _HistoryTransState extends State<HistoryTrans> {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Text(
-                                        cashout['bank_account_name'] ?? '',
+                                        cashout['bank'] ?? '',
                                         style: const TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
@@ -470,7 +471,7 @@ class _HistoryTransState extends State<HistoryTrans> {
                                         ),
                                       ),
                                       Text(
-                                        '${cashout['bank_account_no'] ?? ''} - ${cashout['bank_name'] ?? ''}',
+                                        '${cashout['bank_account_no'] ?? ''} - ${cashout['bank'] ?? ''}',
                                         style: const TextStyle(
                                           fontSize: 12,
                                           height: 1.66,

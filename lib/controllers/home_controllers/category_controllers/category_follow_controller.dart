@@ -33,7 +33,8 @@ class CategoryFollowController extends GetxController {
   final RxMap<int, bool> _stocksDataLoading = <int, bool>{}.obs;
   final RxMap<int, List<dynamic>> _stocksDataCache = <int, List<dynamic>>{}.obs;
 
-  final AccessServerRepository _accessServerRepository = AccessServerRepository();
+  final AccessServerRepository _accessServerRepository =
+      AccessServerRepository();
   final ScrollController scrollController = ScrollController();
 
   final Rx<ApiResponse<List<dynamic>>> portfolioListRes =
@@ -43,9 +44,10 @@ class CategoryFollowController extends GetxController {
       ApiResponse<List<dynamic>>.completed([]).obs;
 
   // Getters
-  List<dynamic> get pinnedItemsView => _pinnedItemsView.value; // Dữ liệu hiển thị chính
-  List<dynamic> get pinnedItems => _pinnedItems.value;         // Dữ liệu tạm thời
-  List<dynamic> get unpinnedItems => _unpinnedItems.value;     // Dữ liệu tạm thời
+  List<dynamic> get pinnedItemsView =>
+      _pinnedItemsView.value; // Dữ liệu hiển thị chính
+  List<dynamic> get pinnedItems => _pinnedItems.value; // Dữ liệu tạm thời
+  List<dynamic> get unpinnedItems => _unpinnedItems.value; // Dữ liệu tạm thời
   bool get isLoading => _isLoading.value;
   bool get isLoadingMore => _isLoadingMore.value;
   bool get hasMoreData => _hasMoreData.value;
@@ -104,7 +106,6 @@ class CategoryFollowController extends GetxController {
       await _loadStocksDataForPinnedItems();
 
       await _getPortfolioHighest();
-
     } catch (e) {
       _error.value = 'Lỗi khi tải dữ liệu: ${e.toString()}';
     } finally {
@@ -124,7 +125,6 @@ class CategoryFollowController extends GetxController {
       // Load owner data và stocks data cho các item mới
       await _loadOwnerDataForPinnedItems();
       await _loadStocksDataForPinnedItems();
-
     } catch (e) {
       print('Error refreshing follow data: ${e.toString()}');
     }
@@ -139,7 +139,8 @@ class CategoryFollowController extends GetxController {
   }
 
   Future<void> preparePopupData() async {
-    if (_pinnedItems.isEmpty || _pinnedItems.length != _pinnedItemsView.length) {
+    if (_pinnedItems.isEmpty ||
+        _pinnedItems.length != _pinnedItemsView.length) {
       _pinnedItems.assignAll(_pinnedItemsView);
     }
 
@@ -190,7 +191,8 @@ class CategoryFollowController extends GetxController {
         data: jsonEncode(data),
       );
 
-      final response = await _accessServerRepository.postData(requestData.toMap());
+      final response =
+          await _accessServerRepository.postData(requestData.toMap());
 
       // Parse response
       dynamic ownerData = _parseOwnerDataResponse(response);
@@ -200,7 +202,6 @@ class CategoryFollowController extends GetxController {
 
       // Update pinned items view với owner_data
       _updatePinnedItemsViewWithOwnerData(ownerId, ownerData);
-
     } catch (e) {
       print('Error loading owner data for ID $ownerId: ${e.toString()}');
       _ownerDataCache[ownerId] = null; // Cache null để không load lại
@@ -233,7 +234,8 @@ class CategoryFollowController extends GetxController {
         data: jsonEncode(data),
       );
 
-      final response = await _accessServerRepository.postData(requestData.toMap());
+      final response =
+          await _accessServerRepository.postData(requestData.toMap());
       // Parse response
       List<dynamic> stocksData = _parseStocksDataResponse(response);
 
@@ -242,9 +244,9 @@ class CategoryFollowController extends GetxController {
 
       // Update pinned items view với stocks_data
       _updatePinnedItemsViewWithStocksData(portfolioId, stocksData);
-
     } catch (e) {
-      print('Error loading stocks data for portfolio ID $portfolioId: ${e.toString()}');
+      print(
+          'Error loading stocks data for portfolio ID $portfolioId: ${e.toString()}');
       _stocksDataCache[portfolioId] = []; // Cache empty list để không load lại
     } finally {
       _stocksDataLoading[portfolioId] = false;
@@ -256,27 +258,24 @@ class CategoryFollowController extends GetxController {
     try {
       RequestData requestData = RequestData(
         query: 'portfolio_list',
-        data: jsonEncode({
-          'page': 1,
-          'owner_id': '',
-          'filter': 'highest'
-        }),
+        data: jsonEncode({'page': 1, 'owner_id': '', 'type': 'highest'}),
       );
 
-      final List<dynamic> portfolios = await _accessServerRepository.postData(requestData.toMap());
+      final List<dynamic> portfolios =
+          await _accessServerRepository.postData(requestData.toMap());
 
       setPortfolioListRes(ApiResponse.completed(portfolios));
-    } catch(e) {
+    } catch (e) {
       print('Error: $e');
     }
   }
 
-  // FIXED: Sửa lại method addPortfolioToUnpinned
   Future<void> addPortfolioToUnpinned(int portfolioId) async {
     try {
       // Kiểm tra xem portfolio đã tồn tại trong portfolioFollowRes chưa
       if (portfolioFollowRes.value.data != null) {
-        bool existsInFollow = portfolioFollowRes.value.data!.any((item) => item['id'] == portfolioId);
+        bool existsInFollow = portfolioFollowRes.value.data!
+            .any((item) => item['id'] == portfolioId);
         if (existsInFollow) {
           print('Portfolio với ID $portfolioId đã tồn tại trong follow list');
           return;
@@ -293,10 +292,12 @@ class CategoryFollowController extends GetxController {
         data: jsonEncode(data),
       );
 
-      final response = await _accessServerRepository.postData(requestData.toMap());
+      final response =
+          await _accessServerRepository.postData(requestData.toMap());
 
       // Update appDataController
-      appDataController.appDataRes.value.data!.followingPortfolio.add(portfolioId);
+      appDataController.appDataRes.value.data!.followingPortfolio
+          .add(portfolioId);
       appDataController.appDataRes.refresh();
 
       // Parse portfolio data
@@ -320,12 +321,12 @@ class CategoryFollowController extends GetxController {
       if (portfolioData['owner_id'] != null) {
         await handleGetUserPortFolio(portfolioData['owner_id']);
 
-        _updatePortfolioFollowResWithOwnerDataById(portfolioId, _ownerDataCache[portfolioData['owner_id']]);
+        _updatePortfolioFollowResWithOwnerDataById(
+            portfolioId, _ownerDataCache[portfolioData['owner_id']]);
       }
 
       // Load stocks data
       await handleGetPortfolioStocks(portfolioId);
-
     } catch (e) {
       print('Error adding portfolio to unpinned: ${e.toString()}');
       Get.snackbar(
@@ -361,12 +362,12 @@ class CategoryFollowController extends GetxController {
     return [];
   }
 
-  // FIXED: Update pinned items view với owner data
   void _updatePinnedItemsViewWithOwnerData(int ownerId, dynamic ownerData) {
     // Update pinnedItemsView
     for (int i = 0; i < _pinnedItemsView.length; i++) {
       if (_pinnedItemsView[i]['owner_id'] == ownerId) {
-        Map<String, dynamic> updatedItem = Map<String, dynamic>.from(_pinnedItemsView[i]);
+        Map<String, dynamic> updatedItem =
+            Map<String, dynamic>.from(_pinnedItemsView[i]);
         updatedItem['owner_data'] = ownerData;
         _pinnedItemsView[i] = updatedItem;
       }
@@ -375,7 +376,8 @@ class CategoryFollowController extends GetxController {
     // Update temp data nếu có
     for (int i = 0; i < _pinnedItems.length; i++) {
       if (_pinnedItems[i]['owner_id'] == ownerId) {
-        Map<String, dynamic> updatedItem = Map<String, dynamic>.from(_pinnedItems[i]);
+        Map<String, dynamic> updatedItem =
+            Map<String, dynamic>.from(_pinnedItems[i]);
         updatedItem['owner_data'] = ownerData;
         _pinnedItems[i] = updatedItem;
       }
@@ -384,7 +386,8 @@ class CategoryFollowController extends GetxController {
     // Update unpinned items
     for (int i = 0; i < _unpinnedItems.length; i++) {
       if (_unpinnedItems[i]['owner_id'] == ownerId) {
-        Map<String, dynamic> updatedItem = Map<String, dynamic>.from(_unpinnedItems[i]);
+        Map<String, dynamic> updatedItem =
+            Map<String, dynamic>.from(_unpinnedItems[i]);
         updatedItem['owner_data'] = ownerData;
         _unpinnedItems[i] = updatedItem;
       }
@@ -394,12 +397,13 @@ class CategoryFollowController extends GetxController {
     _updatePortfolioFollowResWithOwnerData(ownerId, ownerData);
   }
 
-  // FIXED: Update pinned items view với stocks data
-  void _updatePinnedItemsViewWithStocksData(int portfolioId, List<dynamic> stocksData) {
+  void _updatePinnedItemsViewWithStocksData(
+      int portfolioId, List<dynamic> stocksData) {
     // Update pinnedItemsView
     for (int i = 0; i < _pinnedItemsView.length; i++) {
       if (_pinnedItemsView[i]['id'] == portfolioId) {
-        Map<String, dynamic> updatedItem = Map<String, dynamic>.from(_pinnedItemsView[i]);
+        Map<String, dynamic> updatedItem =
+            Map<String, dynamic>.from(_pinnedItemsView[i]);
         updatedItem['stocks'] = stocksData;
         _pinnedItemsView[i] = updatedItem;
       }
@@ -408,7 +412,8 @@ class CategoryFollowController extends GetxController {
     // Update temp data nếu có
     for (int i = 0; i < _pinnedItems.length; i++) {
       if (_pinnedItems[i]['id'] == portfolioId) {
-        Map<String, dynamic> updatedItem = Map<String, dynamic>.from(_pinnedItems[i]);
+        Map<String, dynamic> updatedItem =
+            Map<String, dynamic>.from(_pinnedItems[i]);
         updatedItem['stocks'] = stocksData;
         _pinnedItems[i] = updatedItem;
       }
@@ -417,7 +422,8 @@ class CategoryFollowController extends GetxController {
     // Update unpinned items
     for (int i = 0; i < _unpinnedItems.length; i++) {
       if (_unpinnedItems[i]['id'] == portfolioId) {
-        Map<String, dynamic> updatedItem = Map<String, dynamic>.from(_unpinnedItems[i]);
+        Map<String, dynamic> updatedItem =
+            Map<String, dynamic>.from(_unpinnedItems[i]);
         updatedItem['stocks'] = stocksData;
         _unpinnedItems[i] = updatedItem;
       }
@@ -427,7 +433,6 @@ class CategoryFollowController extends GetxController {
     _updatePortfolioFollowResWithStocksData(portfolioId, stocksData);
   }
 
-  // FIXED: Update portfolioFollowRes với owner data by ownerId
   void _updatePortfolioFollowResWithOwnerData(int ownerId, dynamic ownerData) {
     if (portfolioFollowRes.value.data != null) {
       List<dynamic> updatedData = List.from(portfolioFollowRes.value.data!);
@@ -435,7 +440,8 @@ class CategoryFollowController extends GetxController {
 
       for (int i = 0; i < updatedData.length; i++) {
         if (updatedData[i]['owner_id'] == ownerId) {
-          Map<String, dynamic> updatedItem = Map<String, dynamic>.from(updatedData[i]);
+          Map<String, dynamic> updatedItem =
+              Map<String, dynamic>.from(updatedData[i]);
           updatedItem['owner_data'] = ownerData;
           updatedData[i] = updatedItem;
           hasUpdate = true;
@@ -448,15 +454,16 @@ class CategoryFollowController extends GetxController {
     }
   }
 
-  // FIXED: Update portfolioFollowRes với owner data by portfolioId
-  void _updatePortfolioFollowResWithOwnerDataById(int portfolioId, dynamic ownerData) {
+  void _updatePortfolioFollowResWithOwnerDataById(
+      int portfolioId, dynamic ownerData) {
     if (portfolioFollowRes.value.data != null) {
       List<dynamic> updatedData = List.from(portfolioFollowRes.value.data!);
       bool hasUpdate = false;
 
       for (int i = 0; i < updatedData.length; i++) {
         if (updatedData[i]['id'] == portfolioId) {
-          Map<String, dynamic> updatedItem = Map<String, dynamic>.from(updatedData[i]);
+          Map<String, dynamic> updatedItem =
+              Map<String, dynamic>.from(updatedData[i]);
           updatedItem['owner_data'] = ownerData;
           updatedData[i] = updatedItem;
           hasUpdate = true;
@@ -470,15 +477,16 @@ class CategoryFollowController extends GetxController {
     }
   }
 
-  // FIXED: Update portfolioFollowRes với stocks data by portfolioId
-  void _updatePortfolioFollowResWithStocksData(int portfolioId, List<dynamic> stocksData) {
+  void _updatePortfolioFollowResWithStocksData(
+      int portfolioId, List<dynamic> stocksData) {
     if (portfolioFollowRes.value.data != null) {
       List<dynamic> updatedData = List.from(portfolioFollowRes.value.data!);
       bool hasUpdate = false;
 
       for (int i = 0; i < updatedData.length; i++) {
         if (updatedData[i]['id'] == portfolioId) {
-          Map<String, dynamic> updatedItem = Map<String, dynamic>.from(updatedData[i]);
+          Map<String, dynamic> updatedItem =
+              Map<String, dynamic>.from(updatedData[i]);
           updatedItem['stocks'] = stocksData;
           updatedData[i] = updatedItem;
           hasUpdate = true;
@@ -530,7 +538,6 @@ class CategoryFollowController extends GetxController {
 
       await _loadUnpinnedItems(page: nextPage, isInitial: false);
       _currentPage.value = nextPage;
-
     } catch (e) {
       Get.snackbar(
         'Lỗi',
@@ -546,7 +553,7 @@ class CategoryFollowController extends GetxController {
   Future<void> _loadPinnedItems() async {
     Map<String, dynamic> data = {
       'page': 1,
-      'filter': 'pinned',
+      'type': 'pinned',
     };
 
     RequestData requestData = RequestData(
@@ -554,7 +561,8 @@ class CategoryFollowController extends GetxController {
       data: jsonEncode(data),
     );
 
-    final response = await _accessServerRepository.postData(requestData.toMap());
+    final response =
+        await _accessServerRepository.postData(requestData.toMap());
 
     List<dynamic> pinnedPortfolios = _parseApiResponse(response);
 
@@ -565,7 +573,7 @@ class CategoryFollowController extends GetxController {
   Future<void> _loadfollowItems() async {
     Map<String, dynamic> data = {
       'page': 1,
-      'filter': '',
+      'type': '',
     };
 
     RequestData requestData = RequestData(
@@ -575,10 +583,11 @@ class CategoryFollowController extends GetxController {
 
     setPortfolioFollowRes(ApiResponse.loading());
     try {
-      final response = await _accessServerRepository.postData(requestData.toMap());
+      final response =
+          await _accessServerRepository.postData(requestData.toMap());
 
       setPortfolioFollowRes(ApiResponse.completed(response));
-    } catch(e) {
+    } catch (e) {
       print(e.toString());
       setPortfolioFollowRes(ApiResponse.completed(null));
     }
@@ -591,7 +600,7 @@ class CategoryFollowController extends GetxController {
   }) async {
     Map<String, dynamic> data = {
       'page': page,
-      'filter': 'unpinned',
+      'type': 'unpinned',
     };
 
     RequestData requestData = RequestData(
@@ -599,7 +608,8 @@ class CategoryFollowController extends GetxController {
       data: jsonEncode(data),
     );
 
-    final response = await _accessServerRepository.postData(requestData.toMap());
+    final response =
+        await _accessServerRepository.postData(requestData.toMap());
     List<dynamic> unpinnedPortfolios = _parseApiResponse(response);
 
     if (isInitial) {
@@ -631,7 +641,6 @@ class CategoryFollowController extends GetxController {
     _pinnedItems.insert(newIndex, item);
   }
 
-  // FIXED: Improve togglePin method để load đầy đủ data khi pin item
   Future<void> togglePin(dynamic item) async {
     if (_pinnedItems.contains(item)) {
       _pinnedItems.remove(item);
@@ -658,7 +667,8 @@ class CategoryFollowController extends GetxController {
         // Update item trong _pinnedItems với owner data từ cache
         for (int i = 0; i < _pinnedItems.length; i++) {
           if (_pinnedItems[i]['id'] == portfolioId) {
-            Map<String, dynamic> updatedItem = Map<String, dynamic>.from(_pinnedItems[i]);
+            Map<String, dynamic> updatedItem =
+                Map<String, dynamic>.from(_pinnedItems[i]);
             updatedItem['owner_data'] = _ownerDataCache[ownerId];
             _pinnedItems[i] = updatedItem;
             break;
@@ -670,7 +680,8 @@ class CategoryFollowController extends GetxController {
         // Update item trong _pinnedItems với stocks data từ cache
         for (int i = 0; i < _pinnedItems.length; i++) {
           if (_pinnedItems[i]['id'] == portfolioId) {
-            Map<String, dynamic> updatedItem = Map<String, dynamic>.from(_pinnedItems[i]);
+            Map<String, dynamic> updatedItem =
+                Map<String, dynamic>.from(_pinnedItems[i]);
             updatedItem['stocks'] = _stocksDataCache[portfolioId];
             _pinnedItems[i] = updatedItem;
             break;
@@ -680,7 +691,6 @@ class CategoryFollowController extends GetxController {
     }
   }
 
-  // FIXED: Improve applyChanges để đảm bảo data đầy đủ khi save
   Future<void> applyChanges() async {
     try {
       // Đảm bảo tất cả pinned items có đầy đủ owner data và stocks data
@@ -723,25 +733,23 @@ class CategoryFollowController extends GetxController {
       _pinnedItemsView.assignAll(updatedPinnedItems);
 
       // Call API to save changes
-      List<int> idListPinnedItems = _pinnedItems.map((item) => item['id'] as int).toList();
+      List<int> idListPinnedItems =
+          _pinnedItems.map((item) => item['id'] as int).toList();
 
       RequestData requestData = RequestData(
           query: 'update_following_pos',
-          data: jsonEncode({
-            'portfolio_ids': idListPinnedItems
-          })
-      );
+          data: jsonEncode({'portfolio_ids': idListPinnedItems}));
 
       currentIndex.value = 0;
 
-      final response = await _accessServerRepository.postData(requestData.toMap());
+      final response =
+          await _accessServerRepository.postData(requestData.toMap());
 
       Get.snackbar(
         'Thành công',
         'Đã lưu thay đổi!',
         backgroundColor: Colors.green.shade100,
       );
-
     } catch (e) {
       print(e.toString());
       Get.snackbar(
@@ -755,13 +763,11 @@ class CategoryFollowController extends GetxController {
     }
   }
 
-  // Save changes (deprecated - sử dụng applyChanges thay thế)
   @Deprecated('Use applyChanges() instead')
   Future<void> saveChanges() async {
     await applyChanges();
   }
 
-  // Cancel changes: Reset temp data về trạng thái ban đầu
   void cancelChanges() {
     resetTempData();
   }
@@ -776,6 +782,22 @@ class CategoryFollowController extends GetxController {
   void clearOwnerDataCache() {
     _ownerDataCache.clear();
     _ownerDataLoading.clear();
+  }
+
+  Future<void> _fetchSendQuickOrder(RequestData req) async {
+    try {
+      final data = await _accessServerRepository.postData(req.toMap());
+      print(data);
+    } catch (e, s) {
+      s.printError();
+    }
+  }
+
+  Future<void> handleSendQuickOrder(int id) async {
+    RequestData requestData = RequestData(
+        query: 'send_quick_order', data: jsonEncode({'portfolio_id': id}));
+
+    await _fetchSendQuickOrder(requestData);
   }
 
   @override

@@ -45,6 +45,7 @@ class _TrackingFeeViewState extends State<TrackingFeeView> {
   void initState() {
     super.initState();
     scrollController.addListener(_onScroll);
+    userController.handleGetUser();
   }
 
   void _onScroll() {
@@ -96,13 +97,15 @@ class _TrackingFeeViewState extends State<TrackingFeeView> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      '${userController.userRes.value.data!.g_points}',
-                      style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w600,
-                          height: 1.25,
-                          color: Colors.white),
+                    Obx(
+                        () => Text(
+                          '${userController.userRes.value.data?.g_points ?? 0}',
+                          style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w600,
+                              height: 1.25,
+                              color: Colors.white),
+                        )
                     ),
                     SizedBox(width: 4),
                     SvgPicture.asset(

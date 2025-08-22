@@ -27,6 +27,24 @@ class _MainWrapState extends State<MainWrap> {
   UserController userController = Get.put(UserController());
 
   @override
+  void initState() {
+    super.initState();
+    // final args = Get.arguments;
+    // if (args != null && args['page'] != null) {
+    //   WidgetsBinding.instance.addPostFrameCallback((_) {
+    //     homeController.goToTab(args['page']);
+    //     homeController.currentPage.value = args['page'];
+    //   });
+    // } else {
+    //   // Sử dụng page từ constructor
+    //   WidgetsBinding.instance.addPostFrameCallback((_) {
+    //     homeController.goToTab(widget.page);
+    //     homeController.currentPage.value = widget.page;
+    //   });
+    // }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
@@ -42,7 +60,7 @@ class _MainWrapState extends State<MainWrap> {
         ),
       ),
       child: SafeArea(
-        child: Scaffold(
+          child: Scaffold(
         extendBody: true,
         backgroundColor: Colors.transparent,
         drawer: Drawer(
@@ -72,32 +90,34 @@ class _MainWrapState extends State<MainWrap> {
                     Container(
                       width: double.infinity,
                       padding: EdgeInsets.fromLTRB(20, 44, 20, 36),
-                      child:
-                      Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
                             clipBehavior: Clip.hardEdge,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(100)
-                            ),
-                            child: Obx(
-                                () => userController.userRes.value.data?.avatar != null &&
-                                    userController.userRes.value.data!.avatar!.isNotEmpty
-                                    ? Image.network(
-                                  userController.userRes.value.data!.avatar!,
-                                  width: 64,
-                                  height: 64,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => Image.asset(
-                                    'assets/images/user.png',
+                                borderRadius: BorderRadius.circular(100)),
+                            child: Obx(() => userController
+                                            .userRes.value.data?.avatar !=
+                                        null &&
+                                    userController
+                                        .userRes.value.data!.avatar!.isNotEmpty
+                                ? Image.network(
+                                    userController.userRes.value.data!.avatar!,
                                     width: 64,
                                     height: 64,
                                     fit: BoxFit.cover,
-                                  ),
-                                )
-                                    : Image.asset('assets/images/user.png', width: 64, height: 64, fit: BoxFit.cover)
-                            ),
+                                    errorBuilder:
+                                        (context, error, stackTrace) =>
+                                            Image.asset(
+                                      'assets/images/user.png',
+                                      width: 64,
+                                      height: 64,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  )
+                                : Image.asset('assets/images/user.png',
+                                    width: 64, height: 64, fit: BoxFit.cover)),
                           ),
                           const SizedBox(width: 12),
                           Column(
@@ -106,17 +126,18 @@ class _MainWrapState extends State<MainWrap> {
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Obx(
-                                    () => Text(
-                                      userController.userRes.value.data?.fullname ?? '',
-                                      style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600
-                                      ),
-                                    )
-                                  ),
+                                  Obx(() => Text(
+                                        userController
+                                                .userRes.value.data?.fullname ??
+                                            '',
+                                        style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600),
+                                      )),
                                   const SizedBox(width: 8),
-                                  if(userController.userRes.value.data?.level != 0)
+                                  if (userController
+                                          .userRes.value.data?.level !=
+                                      0)
                                     SvgPicture.asset(
                                       'assets/icons/Vip${userController.userRes.value.data?.level}.svg',
                                       fit: BoxFit.cover,
@@ -124,15 +145,14 @@ class _MainWrapState extends State<MainWrap> {
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Obx(
-                                () => Text(
-                                  userController.userRes.value.data?.nickname ?? '',
-                                  style: const TextStyle(
-                                      fontSize: 14,
-                                      color: ColorApp.textGrey2
-                                  ),
-                                )
-                              ),
+                              Obx(() => Text(
+                                    userController
+                                            .userRes.value.data?.nickname ??
+                                        '',
+                                    style: const TextStyle(
+                                        fontSize: 14,
+                                        color: ColorApp.textGrey2),
+                                  )),
                             ],
                           )
                         ],
@@ -157,8 +177,7 @@ class _MainWrapState extends State<MainWrap> {
                             'assets/icons/close.svg',
                             fit: BoxFit.cover,
                           ),
-                        )
-                    )
+                        ))
                   ],
                 ),
                 Expanded(
@@ -169,24 +188,23 @@ class _MainWrapState extends State<MainWrap> {
                         color: Colors.white,
                         borderRadius: BorderRadius.only(
                           topRight: Radius.circular(16),
-                        )
-                    ),
+                        )),
                     child: Column(
                       children: [
-                        Obx(
-                          () => _menuBarItem(
-                              icon: 'security-safe',
-                              title: 'Xác thực CCCD',
-                              page: Routes.xacthucView,
-                              isCccd: userController.userRes.value.data!.id_card_confirmed == 1 ? true : false
-                          )
-                        ),
+                        Obx(() => _menuBarItem(
+                            icon: 'security-safe',
+                            title: 'Xác thực CCCD',
+                            page: Routes.xacthucView,
+                            isCccd: userController.userRes.value.data!
+                                        .id_card_confirmed ==
+                                    1
+                                ? true
+                                : false)),
                         _menuBarItem(
-                          icon: 'user-square',
-                          title: 'Trang cá nhân',
-                          page: Routes.userInfo,
-                          isAdmin: true
-                        ),
+                            icon: 'user-square',
+                            title: 'Trang cá nhân',
+                            page: Routes.userInfo,
+                            isAdmin: true),
                         // _menuBarItem(
                         //   icon: 'crown',
                         //   title: 'Gói hội viên',
@@ -218,8 +236,7 @@ class _MainWrapState extends State<MainWrap> {
                             title: 'Đăng xuất',
                             page: '',
                             isLogin: true,
-                            color: ColorApp.colorRed
-                        ),
+                            color: ColorApp.colorRed),
                       ],
                     ),
                   ),
@@ -282,11 +299,7 @@ class _MainWrapState extends State<MainWrap> {
                       margin: const EdgeInsets.only(top: 7),
                       child: GestureDetector(
                         onTap: () {
-                          // if (Helper.checkLogin()) {
-                          //   Get.toNamed(Routes.create);
-                          // } else {
-                          //   showDialogError(error: CommonConstant.notLoginMessage);
-                          // }
+                          Get.toNamed(Routes.categoryCreate);
                         },
                         child: Column(
                           mainAxisSize: MainAxisSize.max,
@@ -296,8 +309,7 @@ class _MainWrapState extends State<MainWrap> {
                               width: 58,
                               decoration: BoxDecoration(
                                   color: ColorApp.main,
-                                  borderRadius: BorderRadius.circular(100)
-                              ),
+                                  borderRadius: BorderRadius.circular(100)),
                               alignment: Alignment.center,
                               child: SvgPicture.asset(
                                 'assets/icons/folder-add.svg',
@@ -345,20 +357,17 @@ class _MainWrapState extends State<MainWrap> {
                   )
                 ],
               ),
-            )
-        ),
-      )
-      ),
+            )),
+      )),
     );
   }
 
-
   Widget _bottomAppBarItem(
-      BuildContext context, {
-        required icon,
-        required page,
-        required lable,
-      }) {
+    BuildContext context, {
+    required icon,
+    required page,
+    required lable,
+  }) {
     return Expanded(
       child: GestureDetector(
         onTap: () => {
@@ -372,52 +381,52 @@ class _MainWrapState extends State<MainWrap> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Obx(
-                  () => Container(
-                    alignment: Alignment.center,
-                    width: 24,
-                    height: 24,
-                    child: SvgPicture.asset(
-                      homeController.currentPage.value == page ? 'assets/icons/${icon}-light.svg' : 'assets/icons/${icon}.svg',
-                      color: homeController.currentPage.value == page ? null : ColorApp.iconColor,
-                    ),
-                  )
-                ),
+                Obx(() => Container(
+                      alignment: Alignment.center,
+                      width: 24,
+                      height: 24,
+                      child: SvgPicture.asset(
+                        homeController.currentPage.value == page
+                            ? 'assets/icons/${icon}-light.svg'
+                            : 'assets/icons/${icon}.svg',
+                        color: homeController.currentPage.value == page
+                            ? null
+                            : ColorApp.iconColor,
+                      ),
+                    )),
                 const SizedBox(
                   height: 4,
                 ),
-                Obx(
-                    () => Text(
+                Obx(() => Text(
                       lable,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: homeController.currentPage.value == page ? ColorApp.main : ColorApp.textIcon,
+                        color: homeController.currentPage.value == page
+                            ? ColorApp.main
+                            : ColorApp.textIcon,
                       ),
-                    )
-                ),
+                    )),
               ],
-            )
-        ),
+            )),
       ),
     );
   }
 
-  Widget _menuBarItem({
-    required icon,
-    required page,
-    required title,
-    Color color = ColorApp.textPrimary,
-    bool isCccd = false,
-    bool isLang = false,
-    bool isLogin = false,
-    bool isAdmin = false
-  }) {
-
+  Widget _menuBarItem(
+      {required icon,
+      required page,
+      required title,
+      Color color = ColorApp.textPrimary,
+      bool isCccd = false,
+      bool isLang = false,
+      bool isLogin = false,
+      bool isAdmin = false}) {
     return ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
-          padding: EdgeInsets.zero, side: BorderSide.none,
+          padding: EdgeInsets.zero,
+          side: BorderSide.none,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(0), // bo góc
@@ -426,11 +435,12 @@ class _MainWrapState extends State<MainWrap> {
           shadowColor: WidgetStateProperty.all(Colors.transparent),
         ),
         onPressed: () async {
-          if(isLogin) {
+          if (isLogin) {
             homeController.handleLogout();
           } else {
-            if(isAdmin) {
-              await userController.handleGetUserDetail(userController.userRes.value.data!.id);
+            if (isAdmin) {
+              await userController
+                  .handleGetUserDetail(userController.userRes.value.data!.id);
               Get.toNamed(page, arguments: {
                 'isAdmin': true,
                 'userId': userController.userRes.value.data!.id,
@@ -449,74 +459,73 @@ class _MainWrapState extends State<MainWrap> {
                   'assets/icons/${icon}.svg',
                 ),
                 const SizedBox(width: 12),
-                Text(title,
+                Text(
+                  title,
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       letterSpacing: -0.28,
-                      color: color
-                  ),
+                      color: color),
                 )
               ],
             ),
-            isCccd ? Container(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    Color(0xFF7DC4FA),
-                    Color(0xFF567DF6),
-                    Color(0xFF7F56EF),
-                  ],
-                  stops: [0.0, 0.485, 1.0],
-                ),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Row(
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/verify.svg',
-                  ),
-                  const SizedBox(width: 4),
-                  const Text('Đã xác minh',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                        letterSpacing: -0.2,
-                        height: 1.66
+            isCccd
+                ? Container(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          Color(0xFF7DC4FA),
+                          Color(0xFF567DF6),
+                          Color(0xFF7F56EF),
+                        ],
+                        stops: [0.0, 0.485, 1.0],
+                      ),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/icons/verify.svg',
+                        ),
+                        const SizedBox(width: 4),
+                        const Text(
+                          'Đã xác minh',
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                              letterSpacing: -0.2,
+                              height: 1.66),
+                        )
+                      ],
                     ),
                   )
-                ],
-              ),
-            ) : SizedBox(),
-            isLang ? Row(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                  child: Image.asset(
-                    'assets/images/vietnam.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                SvgPicture.asset(
-                  'assets/icons/arrow-next.svg',
-                )
-              ],
-            ) : SizedBox()
+                : SizedBox(),
+            isLang
+                ? Row(
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                        child: Image.asset(
+                          'assets/images/vietnam.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      SvgPicture.asset(
+                        'assets/icons/arrow-next.svg',
+                      )
+                    ],
+                  )
+                : SizedBox()
           ],
-        )
-    );
+        ));
   }
 }
-
-
-
-

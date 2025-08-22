@@ -15,14 +15,12 @@ class CategoryList extends StatefulWidget {
 }
 
 class _CategoryListState extends State<CategoryList> {
-  late ScrollController _scrollController;
-  late CategoryListController controller;
+  final ScrollController _scrollController = ScrollController();
+  final CategoryListController controller = Get.put(CategoryListController());
 
   @override
   void initState() {
     super.initState();
-    controller = Get.put(CategoryListController());
-    _scrollController = ScrollController();
     _scrollController.addListener(_onScroll);
   }
 
@@ -137,7 +135,6 @@ class _CategoryListState extends State<CategoryList> {
   }
 
   Widget _buildTabContent(CategoryListController controller) {
-
     // Loading state for initial load
     if (controller.isLoading && !controller.isCurrentTabLoaded) {
       return const Padding(
@@ -261,7 +258,8 @@ class _CategoryListState extends State<CategoryList> {
         }),
 
         // Show more/less button
-        if (controller.canShowMore)
+        if (controller.canShowMore) ...[
+          controller.isExpanded ? SizedBox(height: 16) : SizedBox(),
           SizedBox(
             height: 24,
             child: Row(
@@ -297,7 +295,9 @@ class _CategoryListState extends State<CategoryList> {
                 ),
               ],
             ),
-          ),
+          )
+        ]
+
       ],
     );
   }

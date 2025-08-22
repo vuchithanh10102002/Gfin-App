@@ -29,6 +29,7 @@ class SearchPortfolioController extends GetxController {
     try {
       final Map<String, dynamic> response = await _accessServerRepository.postData(req.toMap());
 
+      print(response);
       setSearchList(ApiResponse.completed(response));
     } catch (e) {
       print(e.toString());
@@ -36,14 +37,18 @@ class SearchPortfolioController extends GetxController {
     }
   }
 
-  Future<void> handleSearchPortfolio(String search, {int page = 1}) async {
+  Future<void> handleSearchPortfolio(String search, {int page = 1, String owner_id = '', dynamic trending = null}) async {
     RequestData requestData = RequestData(
         query: 'portfolio_search',
         data: jsonEncode({
           'page': page,
+          'trending_id': trending,
+          'owner_id': owner_id,
           'key': search
         })
     );
+
+
 
     await fetchSearchPortfolio(requestData);
   }

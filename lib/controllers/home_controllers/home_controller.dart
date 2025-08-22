@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:get/get.dart';
+import 'package:gfin/controllers/ranking_controllers/search_controller.dart';
 import 'package:gfin/models/login/request_data.dart';
 import 'package:flutter/material.dart';
 
@@ -15,6 +16,7 @@ import '../login_views_controller/login/loginController.dart';
 
 class HomeController extends GetxController {
   final AccessServerRepository accessServerRepository = AccessServerRepository();
+  final SearchPortfolioController searchPortfolioController = Get.put(SearchPortfolioController());
 
   final Rx<ApiResponse<List<String>>> globalNotifyList =
       ApiResponse<List<String>>.completed(null).obs;
@@ -45,11 +47,14 @@ class HomeController extends GetxController {
   int get currentIndexValue => currentIndex.value;
   String get currentFilter => tabItems[currentIndexValue]['filter'];
 
-  PageController pageController = PageController(initialPage: 0);
+  late PageController pageController;
   RxInt currentPage = 0.obs;
 
   void goToTab(int page) {
     currentPage.value = page;
+    if(page == 1) {
+      searchPortfolioController.checkSearch.value = false;
+    }
     pageController.jumpToPage(page);
   }
 
@@ -90,7 +95,18 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    pageController = PageController(initialPage: currentPage.value);
+
     initData();
+
+    _handleNavigationArguments();
+  }
+
+  @override
+  void onClose() {
+    // Dispose PageController khi controller bị destroy
+    pageController.dispose();
+    super.onClose();
   }
 
   void initData() async {
@@ -106,6 +122,20 @@ class HomeController extends GetxController {
     }
     // Load data cho tab đầu tiên
     fetchUserRanking(currentFilter);
+  }
+
+  void _handleNavigationArguments() {
+    // Đợi một frame để đảm bảo UI đã được build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final arguments = Get.arguments as Map<String, dynamic>?;
+      if (arguments != null && arguments['initialTab'] != null) {
+        int initialTab = arguments['initialTab'];
+
+        Future.delayed(const Duration(milliseconds: 100), () {
+          goToTab(initialTab);
+        });
+      }
+    });
   }
 
   Future<void> handleLogout() async {

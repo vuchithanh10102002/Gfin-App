@@ -191,11 +191,13 @@ class _CategoryFollowDropItemState extends State<CategoryFollowDropItem>
             value: '${widget.item['fee'] ?? 0}',
             hasIcon: true,
             hasRightBorder: true,
+            hasLeftBorder: true,
           ),
           _buildStatColumn(
             title: 'Trạng thái',
             value: widget.item['status'] == 0 ? 'CHƯA CHỐT' : 'ĐÃ CHỐT',
             isStatus: true,
+            hasLeftBorder: true,
           ),
         ],
       ),
@@ -208,51 +210,50 @@ class _CategoryFollowDropItemState extends State<CategoryFollowDropItem>
     Color? valueColor,
     bool hasIcon = false,
     bool hasRightBorder = false,
+    bool hasLeftBorder = false,
     bool isStatus = false,
   }) {
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.only(
-          right: hasRightBorder ? 20 : 0,
-          left: hasRightBorder ? 0 : 20,
+    return Container(
+      padding: EdgeInsets.only(
+        right: hasRightBorder ? 12 : 0,
+        left: hasLeftBorder ? 12 : 0,
+      ),
+      decoration: hasRightBorder
+          ? const BoxDecoration(
+        border: Border(
+          right: BorderSide(width: 1, color: ColorApp.borderColor5),
         ),
-        decoration: hasRightBorder
-            ? const BoxDecoration(
-          border: Border(
-            right: BorderSide(width: 1, color: ColorApp.borderColor5),
+      )
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 12,
+              height: 1,
+              color: ColorApp.textGrey2,
+              letterSpacing: -0.24,
+            ),
           ),
-        )
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          const SizedBox(height: 4),
+          if (isStatus)
+            _buildStatusChip(value)
+          else if (hasIcon)
+            _buildValueWithIcon(value)
+          else
             Text(
-              title,
-              style: const TextStyle(
+              value,
+              style: TextStyle(
                 fontSize: 12,
                 height: 1,
-                color: ColorApp.textGrey2,
+                fontWeight: FontWeight.w600,
+                color: valueColor ?? Colors.black,
                 letterSpacing: -0.24,
               ),
             ),
-            const SizedBox(height: 4),
-            if (isStatus)
-              _buildStatusChip(value)
-            else if (hasIcon)
-              _buildValueWithIcon(value)
-            else
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 12,
-                  height: 1,
-                  fontWeight: FontWeight.w600,
-                  color: valueColor ?? Colors.black,
-                  letterSpacing: -0.24,
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -423,50 +424,56 @@ class _CategoryFollowDropItemState extends State<CategoryFollowDropItem>
   }
 
   Widget _buildActionButtons() {
-    return Row(
-      children: [
-        Expanded(
-          child: TextButton(
-            onPressed: () {
-              if (isExpanded) {
-                _expansionTileController.collapse();
-              } else {
-                _expansionTileController.expand();
-              }
-            },
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  isExpanded ? 'Rút gọn' : 'Xem thêm',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    height: 1,
-                    letterSpacing: -0.28,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Transform.rotate(
-                  angle: isExpanded ? math.pi : 0,
-                  child: SvgPicture.asset('assets/icons/arrow-down-2.svg'),
-                ),
-              ],
+    return TextButton(
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      onPressed: () {
+        if (isExpanded) {
+          _expansionTileController.collapse();
+        } else {
+          _expansionTileController.expand();
+        }
+      },
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            isExpanded ? 'Rút gọn' : 'Xem thêm',
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              height: 1,
+              letterSpacing: -0.28,
             ),
           ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: ButtonPrimary(
-            event: () {
-              // TODO: Implement quick order functionality
-            },
-            title: 'Đặt lệnh nhanh',
-            height: 40,
+          const SizedBox(width: 4),
+          Transform.rotate(
+            angle: isExpanded ? math.pi : 0,
+            child: SvgPicture.asset('assets/icons/arrow-down-2.svg'),
           ),
-        ),
-      ],
+        ],
+      ),
     );
+    // return Row(
+    //   children: [
+    //     Expanded(
+    //       child: ,
+    //     ),
+    //     const SizedBox(width: 16),
+    //     Expanded(
+    //       child: ButtonPrimary(
+    //         event: () {
+    //           // TODO: Implement quick order functionality
+    //         },
+    //         title: 'Đặt lệnh nhanh',
+    //         height: 40,
+    //       ),
+    //     ),
+    //   ],
+    // );
   }
 
   @override

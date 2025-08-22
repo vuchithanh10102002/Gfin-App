@@ -60,9 +60,12 @@ class TrackingFeeController extends GetxController {
           'filter': currentFilter.value
         })
       );
+      print(req);
 
       final response = await accessServerRepository.postData(req.toMap());
 
+
+      print(response);
       if (isLoadMore) {
         transactions.addAll(response);
       } else {

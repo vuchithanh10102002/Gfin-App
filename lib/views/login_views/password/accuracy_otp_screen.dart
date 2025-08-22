@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gfin/controllers/g_controllers/ruttien_controller.dart';
 import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
 import 'package:gfin/controllers/user_controllers/edit_controller.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
@@ -22,7 +23,6 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
   final AccuracyOtpController _accuracyOtpController = Get.put(AccuracyOtpController());
   final EditController editController = Get.put(EditController());
 
-
   @override
   Widget build(BuildContext context) {
 
@@ -42,7 +42,6 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
     );
 
     // print(_accuracyOtpController.showIndicator.value);
-    print(_accuracyOtpController.checkUpdateEmail.value);
 
 
     return ScreenContainer(
@@ -58,6 +57,11 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
 
         if(_accuracyOtpController.checkUpdateEmail.value) {
           _accuracyOtpController.setAccuracyOtpUpdateEmail(strPin);
+        }
+
+        if(_accuracyOtpController.checkCashOut.value) {
+          final RuttienController ruttienController = Get.find<RuttienController>();
+          ruttienController.handleRutTien(strPin);
         }
       },
       title: '',

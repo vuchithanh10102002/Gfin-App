@@ -54,12 +54,14 @@ class _GViewState extends State<GView> with SingleTickerProviderStateMixin {
                   ),
                   Row(
                     children: [
-                      Text(
-                        '${userController.userRes.value.data!.g_points}',
-                        style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            height: 1.5),
+                      Obx(
+                          () => Text(
+                            '${userController.userRes.value.data?.g_points ?? 0}',
+                            style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                height: 1.5),
+                          )
                       ),
                       SizedBox(width: 4),
                       SvgPicture.asset(

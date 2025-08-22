@@ -22,23 +22,27 @@ class CategoryController extends GetxController {
   final Rx<ApiResponse<Map<String, dynamic>>> portFolioRes =
       ApiResponse<Map<String, dynamic>>.completed(null).obs;
 
+  final Rx<ApiResponse<Map<String, dynamic>>> portFolioByIdRes =
+      ApiResponse<Map<String, dynamic>>.completed(null).obs;
+
   final Rx<ApiResponse<Map<String, dynamic>>> userPortFolioRes =
       ApiResponse<Map<String, dynamic>>.completed(null).obs;
 
   final Rx<ApiResponse<Map<String, dynamic>>> userStockRes =
       ApiResponse<Map<String, dynamic>>.completed(null).obs;
 
+  late List<int> stockIds = <int>[];
+  var buttonStates = <int, Map<String, dynamic>>{}.obs;
+
   @override
   void onInit() {
     super.onInit();
   }
 
-  // Modified initData - only load user portfolio, not stock data
   Future<void> initData() async {
     if(portFolioRes.value.data?['owner_id'] != null && portFolioRes.value.data?['owner_id'] != '') {
       await handleGetUserPortFolio(portFolioRes.value.data?['owner_id']);
     }
-    // Remove stock loading from here - will be called separately in UI
   }
 
   // New method to load stock data separately
@@ -50,21 +54,37 @@ class CategoryController extends GetxController {
 
   void setPortFolioRes(ApiResponse<Map<String, dynamic>> res) {
     portFolioRes.value = res;
+    update();
+  }
+
+  void setPortfolioByIdRes(ApiResponse<Map<String, dynamic>> res) {
+    portFolioByIdRes.value = res;
   }
 
   void setUserPortFolioRes(ApiResponse<Map<String, dynamic>> res) {
     userPortFolioRes.value = res;
+    update();
   }
 
   void setStockRes(ApiResponse<Map<String, dynamic>> res) {
     userStockRes.value = res;
   }
 
+  void updateButtonState(int id, {required bool isFollowing, required bool isAdmin}) {
+    buttonStates[id] = {
+      'color': isFollowing ? ColorApp.backgroundPurple : ColorApp.main,
+      'icon': isFollowing ? 'assets/icons/tick-circle.svg' : 'assets/icons/add.svg',
+      'text': isFollowing ? "Đã theo dõi" : "Theo dõi",
+      'colorText': isFollowing ? ColorApp.textGrey3 : Colors.white,
+    };
+    update();
+  }
+
   dynamic getButtonProperty({int? id, int? total, int? limit, required String type, bool isAdmin = false}) {
     //check admin
     if(isAdmin) {
       switch (type) {
-        case 'text': return "Sửa";
+        case 'text': return "Chi tiết";
         case 'icon': return 'assets/icons/edit.svg';
         case 'color': return ColorApp.main;
         case 'colorText': return Colors.white;
@@ -72,7 +92,6 @@ class CategoryController extends GetxController {
     }
 
     // Check total == limit first
-
 
     if(appDataController.appDataRes.value.data?.followingPortfolio != null && appDataController.appDataRes.value.data!.followingPortfolio.contains(id)) {
       switch (type) {
@@ -99,16 +118,17 @@ class CategoryController extends GetxController {
     }
   }
 
+
+
   Future<void> _fetchGetItemPortFolio(RequestData req) async {
     setPortFolioRes(ApiResponse.loading());
 
     try {
-      final Map<String, dynamic> data = await accessServerRepository.postData(req.toMap());
+      final data = await accessServerRepository.postData(req.toMap());
       setPortFolioRes(ApiResponse.completed(data));
 
       await initData();
 
-      // Navigate ngay khi có portfolio data
       Get.toNamed(Routes.categoryInfo);
 
     } catch (e, s) {
@@ -142,6 +162,12 @@ class CategoryController extends GetxController {
 
     try {
       final Map<String, dynamic> data = await accessServerRepository.postData(req.toMap());
+
+      if (data['data'] != null && data['data'] is List) {
+        List<dynamic> portfolioList = data['data'];
+        stockIds = portfolioList.map((item) => item['id'] as int).toList();
+      }
+
       setStockRes(ApiResponse.completed(data));
     } catch (e, s) {
       s.printError();
@@ -207,6 +233,17 @@ class CategoryController extends GetxController {
     }
   }
 
+  Future<void> _fetchGetPortfolioById(RequestData req) async {
+    setPortfolioByIdRes(ApiResponse.loading());
+    try {
+      final data = await accessServerRepository.postData(req.toMap());
+      setPortfolioByIdRes(ApiResponse.completed(data));
+    } catch(e, s) {
+      s.printError();
+      setPortfolioByIdRes(ApiResponse.error(e.toString()));
+    }
+  }
+
   Future<void> handleGetItemPortFolio(int id) async {
     RequestData requestData = RequestData(
       query: 'portfolio_detail',
@@ -240,7 +277,6 @@ class CategoryController extends GetxController {
     await _fetchGetStockPortFolio(requestData);
   }
 
-
   Future<void> handleFollowPortfolio(int id) async {
     RequestData requestData = RequestData(
       query: 'following_portfolio_add',
@@ -261,6 +297,39 @@ class CategoryController extends GetxController {
     );
 
     await _fetchUnFollowPortfolio(requestData, id);
+  }
+
+  Future<void> handleGetPortfolioById(int id) async {
+    RequestData requestData = RequestData(
+      query: 'portfolio_detail',
+      data: json.encode({
+        'portfolio_id': id
+      }),
+    );
+
+    await _fetchGetPortfolioById(requestData);
+  }
+
+  Future<void> reloadData(int id) async {
+    RequestData requestData = RequestData(
+      query: 'portfolio_detail',
+      data: json.encode({
+        'portfolio_id': id
+      }),
+    );
+
+    setPortFolioRes(ApiResponse.loading());
+
+    try {
+      final data = await accessServerRepository.postData(requestData.toMap());
+      await handleGetStockPortFolio(id);
+      setPortFolioRes(ApiResponse.completed(data));
+
+      update();
+
+    } catch(e, s) {
+      s.printError();
+    }
   }
 
   // Thêm method để reset data khi cần

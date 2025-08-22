@@ -54,6 +54,9 @@ dependencies:
   sqflite: ^2.4.1
   path: ^1.9.0
   image_picker: ^1.1.2
+  google_sign_in: ^6.2.1
+  flutter_facebook_auth: ^6.1.1
+  calendar_date_picker2: ^1.1.7
 
 dev_dependencies:
   flutter_test:

@@ -1,15 +1,17 @@
 import 'dart:convert';
 
 import 'package:get/get.dart';
+import 'package:gfin/controllers/home_controllers/category_views/sort_controller.dart';
 
 import '../../../models/login/request_data.dart';
 import '../../../services/repository/access_server_repository.dart';
 import '../../../services/response/api_response.dart';
-
+import '../../../services/response/api_status.dart';
 
 class PortfolioFollowController extends GetxController {
-
-  final AccessServerRepository accessServerRepository = AccessServerRepository();
+  final AccessServerRepository accessServerRepository =
+      AccessServerRepository();
+  final SortController sortController = Get.put(SortController());
 
   final List<Map<String, dynamic>> tabItems = [
     {
@@ -36,8 +38,15 @@ class PortfolioFollowController extends GetxController {
     // }
   ];
 
+  //sort
+  final RxBool checkFollow = false.obs;
+  final RxBool checkRating = false.obs;
+  final RxBool checkProfit = false.obs;
+  final RxString sort = ''.obs;
+
   final RxMap<String, List<dynamic>> tabDataMap = <String, List<dynamic>>{}.obs;
-  final RxMap<String, ApiResponse<List<dynamic>>> tabApiResponseMap = <String, ApiResponse<List<dynamic>>>{}.obs;
+  final RxMap<String, ApiResponse<List<dynamic>>> tabApiResponseMap =
+      <String, ApiResponse<List<dynamic>>>{}.obs;
   final RxMap<String, int> tabPageMap = <String, int>{}.obs;
   final RxMap<String, bool> tabLoadingMoreMap = <String, bool>{}.obs;
   final RxMap<String, bool> tabHasMoreMap = <String, bool>{}.obs;
@@ -61,7 +70,7 @@ class PortfolioFollowController extends GetxController {
       String filter = item['filter'];
       tabDataMap[filter] = [];
       tabApiResponseMap[filter] = ApiResponse.completed([]);
-      tabPageMap[filter] = 1;
+      tabPageMap[filter] = 0;
       tabLoadingMoreMap[filter] = false;
       tabHasMoreMap[filter] = true;
     }
@@ -86,15 +95,22 @@ class PortfolioFollowController extends GetxController {
   }
 
   void setCurrentIndex(int index) {
-    currentIndex.value = index;
-    // Load data cho tab mới nếu chưa có
-    String filter = tabItems[index]['filter'];
-    if (!tabDataMap.containsKey(filter) || tabDataMap[filter]!.isEmpty) {
-      fetchPortfolioFollow(filter);
+    if (currentIndex.value != index) {
+      currentIndex.value = index;
+      String filter = tabItems[index]['filter'];
+
+      bool needFetchData = !tabDataMap.containsKey(filter) ||
+          (tabDataMap[filter]!.isEmpty &&
+              tabApiResponseMap[filter]?.status != Status.loading);
+
+      if (needFetchData) {
+        fetchPortfolioFollow(filter);
+      }
     }
   }
 
-  Future<void> fetchPortfolioFollow(String filter, {bool loadMore = false}) async {
+  Future<void> fetchPortfolioFollow(String filter,
+      {bool loadMore = false}) async {
     // Nếu đang loading more thì không cho phép gọi lại
     if (loadMore && tabLoadingMoreMap[filter] == true) return;
 
@@ -113,7 +129,9 @@ class PortfolioFollowController extends GetxController {
 
       Map<String, dynamic> requestPayload = {
         'page': currentPage,
-        'filter': filter,
+        'type': filter,
+        'sort': sort.value,
+        'filter': sortController.filterData.value
       };
 
       RequestData requestData = RequestData(
@@ -121,8 +139,8 @@ class PortfolioFollowController extends GetxController {
         data: jsonEncode(requestPayload),
       );
 
-      final List<dynamic> response = await accessServerRepository.postData(requestData.toMap());
-
+      final List<dynamic> response =
+          await accessServerRepository.postData(requestData.toMap());
 
       if (response.isNotEmpty) {
         setTabData(filter, response, append: loadMore);
@@ -142,8 +160,7 @@ class PortfolioFollowController extends GetxController {
           setTabApiResponse(filter, ApiResponse.completed([]));
         }
       }
-
-    } catch(e, s) {
+    } catch (e, s) {
       print('Error fetching user ranking: $e');
       s.printError();
       if (!loadMore) {
@@ -161,18 +178,34 @@ class PortfolioFollowController extends GetxController {
     try {
       RequestData requestData = RequestData(
           query: 'portfolio_stock_list',
-          data: jsonEncode({
-            'portfolio_id': id
-          })
-      );
+          data: jsonEncode({'portfolio_id': id}));
 
-      final Map<String, dynamic> response = await accessServerRepository.postData(requestData.toMap());
+      final Map<String, dynamic> response =
+          await accessServerRepository.postData(requestData.toMap());
 
       setPortFolioStockRes(ApiResponse.completed(response['data']));
     } catch (e, s) {
       s.printError();
       setPortFolioStockRes(ApiResponse.completed(null));
     }
+  }
+
+  void resetAllTabs() {
+    for (var item in tabItems) {
+      String type = item['filter'];
+      tabDataMap[type] = [];
+      tabPageMap[type] = 0;
+      tabHasMoreMap[type] = true;
+      tabLoadingMoreMap[type] = false;
+    }
+  }
+
+  void changeSort() {
+    // Reset và reload tất cả tabs
+    resetAllTabs();
+
+    // Fetch lại data cho tab hiện tại với sort mới
+    fetchPortfolioFollow(currentFilter);
   }
 
   // Method để refresh data của tab hiện tại
@@ -194,6 +227,4 @@ class PortfolioFollowController extends GetxController {
   bool get isLoadingMore => tabLoadingMoreMap[currentFilter] ?? false;
 
   bool get hasMoreData => tabHasMoreMap[currentFilter] ?? true;
-
-
 }

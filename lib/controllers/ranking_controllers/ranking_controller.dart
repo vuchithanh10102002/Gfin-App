@@ -30,6 +30,12 @@ class RankingController extends GetxController {
     // },
   ];
 
+  //sort
+  final RxBool checkFollow = false.obs;
+  final RxBool checkRating = false.obs;
+  final RxBool checkProfit = false.obs;
+  final RxString sort = ''.obs;
+
   final RxMap<String, List<dynamic>> tabDataMap = <String, List<dynamic>>{}.obs;
   final RxMap<String, ApiResponse<List<dynamic>>> tabApiResponseMap = <String, ApiResponse<List<dynamic>>>{}.obs;
   final RxMap<String, int> tabPageMap = <String, int>{}.obs;
@@ -64,7 +70,7 @@ class RankingController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    initData();
+    // initData();
   }
 
   void initData() async {
@@ -101,6 +107,7 @@ class RankingController extends GetxController {
       Map<String, dynamic> requestPayload = {
         'page': currentPage,
         'filter': filter,
+        'sort': sort.value
       };
 
       RequestData requestData = RequestData(
@@ -108,21 +115,14 @@ class RankingController extends GetxController {
         data: jsonEncode(requestPayload),
       );
 
-
-      print(requestData);
-
       final List<dynamic> response = await accessServerRepository.postData(requestData.toMap());
-      print('lliiii');
-      print(response);
 
       if (response.isNotEmpty) {
         setTabData(filter, response, append: loadMore);
         setTabApiResponse(filter, ApiResponse.completed(tabDataMap[filter]));
 
-        // Tăng page number cho lần load more tiếp theo
         tabPageMap[filter] = currentPage + 1;
 
-        // Kiểm tra xem còn data để load không (giả sử nếu response < 20 items thì hết data)
         if (response.length < 10) {
           tabHasMoreMap[filter] = false;
         }
@@ -145,6 +145,24 @@ class RankingController extends GetxController {
         tabLoadingMoreMap[filter] = false;
       }
     }
+  }
+
+  void resetAllTabs() {
+    for (var item in tabItems) {
+      String type = item['filter'];
+      tabDataMap[type] = [];
+      tabPageMap[type] = 1;
+      tabHasMoreMap[type] = true;
+      tabLoadingMoreMap[type] = false;
+    }
+  }
+
+  void changeSort() {
+    // Reset và reload tất cả tabs
+    resetAllTabs();
+
+    // Fetch lại data cho tab hiện tại với sort mới
+    fetchPortfolioRanking(currentFilter);
   }
 
   // Method để refresh data của tab hiện tại

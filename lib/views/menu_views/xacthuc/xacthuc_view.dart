@@ -271,7 +271,8 @@ class _XacthucViewState extends State<XacthucView> {
         gradient: true,
         button_title: xacthucController.confirmCccd.value ? 'Cập nhật' : 'Gửi xác thực',
         widget: Container(
-          height: bodyHeight,
+          // height: bodyHeight,
+          margin: EdgeInsets.only(bottom: 100),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

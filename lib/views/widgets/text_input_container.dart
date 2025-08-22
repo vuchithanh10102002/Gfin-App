@@ -84,7 +84,7 @@ class TextInputContainer extends StatelessWidget {
             ),
             color: readOnly ? ColorApp.backgroundGrey3 : Colors.transparent,
           ),
-          height: size.height * 0.06,
+          height: 46,
           child: Row(
             children: [
               Expanded(

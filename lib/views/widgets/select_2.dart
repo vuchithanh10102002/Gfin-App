@@ -13,12 +13,16 @@ class SelectField extends StatefulWidget {
   final String label;
   final List<SelectItem> items;
   final SelectItem? initialValue;
+  final ValueChanged<dynamic>? onChanged;
+
   const SelectField({
     Key? key,
     required this.label,
     required this.items,
     this.initialValue,
+    this.onChanged,
   }) : super(key: key);
+
 
   @override
   State<SelectField> createState() => _SelectFieldState();
@@ -61,6 +65,9 @@ class _SelectFieldState extends State<SelectField> {
         _value = selected;
         _focused = true;
       });
+      if (widget.onChanged != null) {
+        widget.onChanged!(selected);
+      }
     }
   }
 

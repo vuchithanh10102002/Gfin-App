@@ -10,6 +10,7 @@ import 'package:gfin/views/widgets/button_primary.dart';
 import 'dart:math' as math;
 
 import '../../app/routes.dart';
+import '../../controllers/home_controllers/category_views/sort_controller.dart';
 import '../../services/response/api_status.dart';
 import '../../utils/colorApp.dart';
 import '../element/category_item.dart';
@@ -26,6 +27,8 @@ class _CategoryListViewsState extends State<CategoryListViews>
     with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
   final PortfolioCreateController portfolioCreateController = Get.put(PortfolioCreateController());
+  final SortController sortController = Get.put(SortController());
+
 
   @override
   void initState() {
@@ -64,32 +67,34 @@ class _CategoryListViewsState extends State<CategoryListViews>
                               flex: 1,
                               child: Stack(
                                 children: [
-                                  GestureDetector(
-                                    onTap: () {
-                                      // Get.toNamed(Routes.search);
-                                    },
-                                    child: SizedBox(
-                                      height: 40,
-                                      child: Container(
-                                        height: 40,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius:
-                                              BorderRadius.circular(50),
-                                        ),
-                                        alignment: Alignment.centerLeft,
-                                        padding:
-                                            const EdgeInsets.only(left: 40),
-                                        child: const Text(
-                                          'Tìm kiếm',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                            height: 1.43,
-                                            color: ColorApp.textGrey3,
-                                          ),
-                                        ),
+                                  Container(
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(50),
+                                    ),
+                                    padding: const EdgeInsets.only(left: 40, right: 16, top: 8),
+                                    child: TextField(
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.black,
                                       ),
+                                      decoration: const InputDecoration(
+                                        hintText: 'Tìm kiếm',
+                                        hintStyle: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                          // height: 1.43,
+                                          color: ColorApp.textGrey3,
+                                        ),
+                                        border: InputBorder.none,
+                                        contentPadding: EdgeInsets.zero,
+                                        isDense: true,
+                                      ),
+                                      onSubmitted: (value) {
+                                        portfolioCreateController.key.value = value;
+                                        portfolioCreateController.changeSort();
+                                      },
                                     ),
                                   ),
                                   Positioned(
@@ -148,6 +153,12 @@ class _CategoryListViewsState extends State<CategoryListViews>
                               onTap: (index) {
                                 setState(() {
                                   _currentIndex = index;
+                                  sortController.resetFilters();
+                                  if(_currentIndex == 1) {
+                                    portfolioCreateController.checkTabFollow.value = true;
+                                  } else {
+                                    portfolioCreateController.checkTabFollow.value = false;
+                                  }
                                 });
                               },
                               padding: EdgeInsets.zero,

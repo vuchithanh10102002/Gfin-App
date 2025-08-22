@@ -15,6 +15,7 @@ import 'dart:math' as math;
 import '../../../utils/colorApp.dart';
 import '../../app/routes.dart';
 import '../../controllers/app_controllers/user_controller.dart';
+import '../element/popup_error.dart';
 import '../element/popup_notify_cmt.dart';
 import '../widgets/button_primary.dart';
 import '../widgets/text_area_container.dart';
@@ -132,13 +133,13 @@ class _EditUserState extends State<EditUser> {
                     width: double.infinity,
                     padding: EdgeInsets.symmetric(vertical: 7),
                     color: editController.isUploadingAvatar.value
-                        ? Color.fromRGBO(152, 100, 255, 0.8)
-                        : Color.fromRGBO(152, 100, 255, 0.5),
+                        ? const Color.fromRGBO(152, 100, 255, 0.8)
+                        : const Color.fromRGBO(152, 100, 255, 0.5),
                     child: Center(
                       child: AnimatedSwitcher(
                         duration: Duration(milliseconds: 300),
                         child: editController.isUploadingAvatar.value
-                            ? SizedBox(
+                            ? const SizedBox(
                           key: ValueKey('loading'),
                           width: 20,
                           height: 20,
@@ -148,7 +149,7 @@ class _EditUserState extends State<EditUser> {
                           ),
                         )
                             : SvgPicture.asset(
-                          key: ValueKey('camera'),
+                          key: const ValueKey('camera'),
                           'assets/icons/camera.svg',
                         ),
                       ),
@@ -174,6 +175,23 @@ class _EditUserState extends State<EditUser> {
           Navigator.of(context).pop();
           Get.toNamed(Routes.editEmail);
         },
+      ),
+    );
+  }
+
+  void _showPopupDeleteUser() {
+    showDialog(
+      context: context,
+      builder: (context) => PopupError(
+        content: 'Bạn có muốn xóa tài khoản của mình?',
+        title: 'Xóa tài khoản',
+        textButton: 'Xác nhận',
+        colorButton: ColorApp.colorRed,
+        event: () async {
+          Navigator.of(context).pop();
+          await editController.handleDeleteAccount();
+        },
+        image: '',
       ),
     );
   }
@@ -266,7 +284,7 @@ class _EditUserState extends State<EditUser> {
 
                   Positioned(
                     top: 23,
-                    right: 3,
+                    right: 0,
                     child: IconButton(
                       onPressed: _showPopup,
                       icon: SvgPicture.asset(
@@ -402,6 +420,10 @@ class _EditUserState extends State<EditUser> {
                       : _handleSave,
                   radius: 12,
                 )),
+              ),
+              SizedBox(height: 40),
+              Center(
+                child: TextButton(onPressed: _showPopupDeleteUser, child: const Text('Xóa tài khoản!', style: TextStyle(fontSize: 14, color: ColorApp.colorRed), textAlign: TextAlign.center,)),
               ),
               SizedBox(height: 15),
             ],

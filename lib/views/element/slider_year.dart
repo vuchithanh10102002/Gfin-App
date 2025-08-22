@@ -73,7 +73,7 @@ class _SliderYearState extends State<SliderYear> {
       }
 
       if (incomes.isEmpty && _controller.yearDataLoaded.value) {
-        return Center(child: Text('Không có dữ liệu'));
+        return Center(child: Text('Không có báo cáo'));
       }
 
       return Stack(

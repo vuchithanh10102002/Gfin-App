@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gfin/controllers/login_views_controller/login/loginController.dart';
+import 'package:gfin/controllers/login_views_controller/login/loginFacebookController.dart';
 import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
 
 import 'package:gfin/views/widgets/button_login_with.dart';
 import 'package:gfin/views/widgets/button_primary.dart';
 import 'package:gfin/views/widgets/show_dialog_error.dart';
 import '../../../app/routes.dart';
+import '../../../controllers/login_views_controller/login/loginGoogleController.dart';
 import '../../../utils/colorApp.dart';
 import '../../../utils/validate.dart';
 import '../../widgets/text_input_container.dart';
@@ -23,15 +25,28 @@ class Login extends StatefulWidget {
 class _LoginState extends State<Login> {
   final LoginController _loginController = Get.put(LoginController());
   final AccuracyOtpController _accuracyOtpController = Get.put(AccuracyOtpController());
+  final LoginFacebookController loginFacebookController = Get.put(LoginFacebookController());
+  final LoginGoogleController loginGoogleController = Get.put(LoginGoogleController());
 
   @override
   Widget build(BuildContext context) {
 
     return Column(
       children: [
-        ButtonLoginWith(title: 'Đăng nhập bằng Google', icon: 'assets/icons/google.svg', event: () {}),
+        ButtonLoginWith(
+            title: 'Đăng nhập bằng Google',
+            icon: 'assets/icons/google.svg',
+            event: () {
+              loginGoogleController.login();
+            }
+        ),
         const SizedBox(height: 12),
-        ButtonLoginWith(title: 'Đăng nhập bằng Facebook', icon: 'assets/icons/facebook.svg', event: () {}),
+        ButtonLoginWith(
+            title: 'Đăng nhập bằng Facebook',
+            icon: 'assets/icons/facebook.svg',
+            event: () {
+              loginFacebookController.login();
+            }),
         const SizedBox(height: 20),
         const Row(
           children: [

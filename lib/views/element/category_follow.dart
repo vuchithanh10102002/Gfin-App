@@ -437,56 +437,66 @@ class _CategoryFollowState extends State<CategoryFollow>
                 itemBuilder: (context, stockIndex) {
                   return Container(
                       padding: EdgeInsets.only(bottom: 16),
-                      child: CategoryFollowItem(item: stocks[stockIndex]));
+                      child: CategoryFollowItem(item: stocks[stockIndex], portfolioId: portfolioId,));
                 },
               ),
-            SizedBox(height: 4),
+            // SizedBox(height: 4),
             // Chỉ hiển thị buttons khi không loading và có stocks
             if (!isStocksLoading && stocks.isNotEmpty)
-              Row(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: TextButton(
-                      onPressed: () {
-                        setState(() {
-                          isExpanded = !isExpanded;
-                        });
-                      },
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            isExpanded ? 'Rút gọn' : 'Xem thêm',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              height: 1,
-                              letterSpacing: -0.28,
-                            ),
-                          ),
-                          SizedBox(width: 4),
-                          Transform.rotate(
-                            angle: isExpanded ? math.pi : 0,
-                            child: SvgPicture.asset(
-                              'assets/icons/arrow-down-2.svg',
-                            ),
-                          ),
-                        ],
+              TextButton(
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                onPressed: () {
+                  setState(() {
+                    isExpanded = !isExpanded;
+                  });
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      isExpanded ? 'Rút gọn' : 'Xem thêm',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        height: 1,
+                        letterSpacing: -0.28,
                       ),
                     ),
-                  ),
-                  SizedBox(width: 16),
-                  Expanded(
-                    flex: 1,
-                    child: ButtonPrimary(
-                      event: () {},
-                      title: 'Đặt lệnh nhanh',
-                      height: 40,
+                    SizedBox(width: 4),
+                    Transform.rotate(
+                      angle: isExpanded ? math.pi : 0,
+                      child: SvgPicture.asset(
+                        'assets/icons/arrow-down-2.svg',
+                      ),
                     ),
-                  )
-                ],
+                  ],
+                ),
               )
+              // Row(
+              //   children: [
+              //     Expanded(
+              //       flex: 1,
+              //       child:
+              //       ,
+              //     ),
+              //     // SizedBox(width: 16),
+              //     // Expanded(
+              //     //   flex: 1,
+              //     //   child: ButtonPrimary(
+              //     //     event: () {
+              //     //       print(portfolioId);
+              //     //       categoryFollowController.handleSendQuickOrder(portfolioId);
+              //     //     },
+              //     //     title: 'Đặt lệnh nhanh',
+              //     //     height: 40,
+              //     //   ),
+              //     // )
+              //   ],
+              // )
           ],
         ),
       );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gfin/controllers/g_controllers/ruttien_controller.dart';
+import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -25,13 +26,12 @@ class _RuttienViewState extends State<RuttienView> {
   int _currentIndex = 0;
   final NumberFormat currencyFormat = NumberFormat('#,###');
   final RuttienController ruttienController = Get.put(RuttienController());
-  final QLThuNhapController qlThuNhapController = Get.find<QLThuNhapController>();
+  final QLThuNhapController qlThuNhapController = Get.put(QLThuNhapController());
+
 
   final TextEditingController stk = TextEditingController();
   final TextEditingController chutk = TextEditingController();
   final TextEditingController tienrut = TextEditingController();
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +44,9 @@ class _RuttienViewState extends State<RuttienView> {
     return ScreenContainer(
         button_title: 'Yêu cầu rút tiền',
         event: () {
+          ruttienController.owner.value = chutk.text;
+          ruttienController.stk.value = stk.text;
+          // accuracyOtpController.handleAccuracyOtpCashOut();
           Get.toNamed(Routes.xacnhanView);
         },
         bg_color: Colors.white,
@@ -61,6 +64,9 @@ class _RuttienViewState extends State<RuttienView> {
                 () => SelectField(
                   label: 'Ngân hàng thụ hưởng',
                   items: ruttienController.banksRes.value.data ?? [],
+                  onChanged: (selectedBank) {
+                    ruttienController.bank.value = selectedBank.label;
+                  },
                 )
               ),
               SizedBox(height: 16),
@@ -74,26 +80,33 @@ class _RuttienViewState extends State<RuttienView> {
                 controller: chutk,
               ),
               SizedBox(height: 16),
-              TextInput2(
-                label: 'Số tiền yêu cầu rút*',
-                keyboardType: TextInputType.number,
-                controller: tienrut,
-                suffixIcon: 'assets/icons/info-3.svg',
-                tooltipMessage: 'Số dư hiện tại của bạn là: ${currencyFormat.format(qlThuNhapController.thunhapRes.value
-                    .data?['provisional_balance'])}đ',
-                maxValue: qlThuNhapController.thunhapRes.value
-                    .data?['provisional_balance'],
+              Obx(
+                  () {
+                    final formatter = NumberFormat('#,###');
+                    tienrut.text = formatter.format(ruttienController.money.value ?? 0);
+
+                    return TextInput2(
+                      label: 'Số tiền yêu cầu rút*',
+                      keyboardType: TextInputType.number,
+                      controller: tienrut,
+                      suffixIcon: 'assets/icons/info-3.svg',
+                      tooltipMessage: 'Số dư hiện tại của bạn là: ${currencyFormat.format(qlThuNhapController.thunhapRes.value
+                          .data?['provisional_balance'] ?? 0)}đ',
+                      maxValue: qlThuNhapController.thunhapRes.value
+                          .data?['provisional_balance'] ?? 0,
+                    );
+                  }
               ),
-              SizedBox(height: 16),
-              const Text(
-                '*Số tiền rút tối thiểu là 200,000 VND',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  fontStyle: FontStyle.italic,
-                  color: ColorApp.textGrey2
-                ),
-              )
+              // SizedBox(height: 16),
+              // const Text(
+              //   '*Số tiền rút tối thiểu là 200,000 VND',
+              //   style: TextStyle(
+              //     fontSize: 12,
+              //     fontWeight: FontWeight.w500,
+              //     fontStyle: FontStyle.italic,
+              //     color: ColorApp.textGrey2
+              //   ),
+              // )
             ],
           ),
         )

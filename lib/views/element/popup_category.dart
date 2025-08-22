@@ -39,6 +39,7 @@ class _PopupCategoryState extends State<PopupCategory> {
     double width = MediaQuery.of(context).size.width;
 
     return Dialog(
+      insetPadding: EdgeInsets.all(15),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),

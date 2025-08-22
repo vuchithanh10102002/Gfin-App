@@ -125,7 +125,9 @@ class _QlthunhapViewState extends State<QlthunhapView> {
                               icon: SvgPicture.asset(
                                   'assets/icons/arrow_right.svg'),
                               padding: EdgeInsets.zero,
-                              onPressed: () {},
+                              onPressed: () {
+                                Get.toNamed(Routes.historyTrans);
+                              },
                             ),
                           )
                         ],
@@ -156,6 +158,7 @@ class _QlthunhapViewState extends State<QlthunhapView> {
                                       Get.toNamed(Routes.ruttienView);
                                     },
                                     style: ElevatedButton.styleFrom(
+                                        padding: EdgeInsets.symmetric(horizontal: 0),
                                         backgroundColor: Colors.transparent,
                                         foregroundColor: Colors.transparent,
                                         shadowColor: Colors.transparent,

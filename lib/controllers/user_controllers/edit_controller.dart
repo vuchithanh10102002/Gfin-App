@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:gfin/controllers/home_controllers/home_controller.dart';
 import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../app/routes.dart';
 import '../../configs/configs.dart';
 import '../../database/table/token_table.dart';
@@ -19,6 +21,7 @@ import '../app_controllers/user_controller.dart';
 
 class EditController extends GetxController {
   UserController userController = Get.find<UserController>();
+  final HomeController homeController = Get.find<HomeController>();
   Rx<User> userEdit = User(
     id: 0,
     email: '',
@@ -308,8 +311,36 @@ class EditController extends GetxController {
     );
 
     await _fetchUpdateEmail(resquestData);
-
   }
+
+  Future<void> handleDeleteAccount() async {
+    RequestData requestData = RequestData(query: 'user_delete_account', data: '');
+    
+    try {
+      final data = await accessServerRepository.postData(requestData.toMap());
+
+      await TokensTable.delete();
+      homeController.handleLogout();
+
+      Get.snackbar(
+        'Thành công',
+        'Xóa tài khoản thành công!',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+        duration: Duration(seconds: 2),
+        icon: Icon(Icons.check_circle, color: Colors.white),
+      );
+
+      await Future.delayed(const Duration(milliseconds: 1));
+
+      Get.offAllNamed(Routes.login);
+
+    } catch(e, s) {
+      s.printError();
+    }
+  }
+
   // Helper methods
   void clearUploadStatus() {
     uploadStatus.value = '';

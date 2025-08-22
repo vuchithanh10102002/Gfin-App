@@ -10,6 +10,8 @@ class Portfolio {
   int limit_followers;
   int total_stock_symbols;
   int total_followers;
+  int? total_rates;
+  double? avg_star;
   double avg_profit_loss;
   String avg_profit_loss_txt;
   int status;
@@ -27,6 +29,8 @@ class Portfolio {
     required this.limit_followers,
     required this.total_stock_symbols,
     required this.total_followers,
+    this.total_rates,
+    this.avg_star,
     required this.avg_profit_loss,
     required this.avg_profit_loss_txt,
     required this.status,
@@ -45,6 +49,8 @@ class Portfolio {
     int? limit_followers,
     int? total_stock_symbols,
     int? total_followers,
+    int? total_rates,
+    double? avg_star,
     double? avg_profit_loss,
     String? avg_profit_loss_txt,
     int? status,
@@ -62,6 +68,8 @@ class Portfolio {
       limit_followers: limit_followers ?? this.limit_followers,
       total_stock_symbols: total_stock_symbols ?? this.total_stock_symbols,
       total_followers: total_followers ?? this.total_followers,
+      total_rates: total_rates ?? this.total_rates,
+      avg_star: avg_star ?? this.avg_star,
       avg_profit_loss: avg_profit_loss ?? this.avg_profit_loss,
       avg_profit_loss_txt: avg_profit_loss_txt ?? this.avg_profit_loss_txt,
       status: status ?? this.status,
@@ -82,6 +90,8 @@ class Portfolio {
       'limit_followers': limit_followers,
       'total_stock_symbols': total_stock_symbols,
       'total_followers': total_followers,
+      'total_rates': total_rates,
+      'avg_star': avg_star,
       'avg_profit_loss': avg_profit_loss,
       'avg_profit_loss_txt': avg_profit_loss_txt,
       'status': status,
@@ -102,6 +112,8 @@ class Portfolio {
       limit_followers: map['limit_followers'] as int,
       total_stock_symbols: map['total_stock_symbols'] as int,
       total_followers: map['total_followers'] as int,
+      total_rates: map['total_rates'] as int?,
+      avg_star: (map['avg_star'] as num?)?.toDouble(),
       avg_profit_loss: (map['avg_profit_loss'] as num).toDouble(),
       avg_profit_loss_txt: map['avg_profit_loss_txt'] as String,
       status: map['status'] as int,
@@ -118,7 +130,13 @@ class Portfolio {
     if (data == null) return null;
     if (data is List && data.isEmpty) return null; // Trường hợp là mảng rỗng []
     if (data is Map) {
-      return Map<String, String>.from(data);
+      // Sử dụng map để convert tất cả values thành String
+      return data.map<String, String>((key, value) {
+        return MapEntry(
+            key.toString(),
+            value?.toString() ?? ''
+        );
+      });
     }
     return null;
   }
@@ -130,7 +148,7 @@ class Portfolio {
 
   @override
   String toString() {
-    return 'Portfolio(id: $id, owner_id: $owner_id, title: $title, description: $description, image: $image, fee: $fee, limit_followers: $limit_followers, total_stock_symbols: $total_stock_symbols, total_followers: $total_followers, avg_profit_loss: $avg_profit_loss, avg_profit_loss_txt: $avg_profit_loss_txt, status: $status, removed_in: $removed_in, statistics: $statistics, effectives: $effectives)';
+    return 'Portfolio(id: $id, owner_id: $owner_id, title: $title, description: $description, image: $image, fee: $fee, limit_followers: $limit_followers, total_stock_symbols: $total_stock_symbols, total_followers: $total_followers, avg_star: $avg_star, total_rates: $total_rates, avg_profit_loss: $avg_profit_loss, avg_profit_loss_txt: $avg_profit_loss_txt, status: $status, removed_in: $removed_in, statistics: $statistics, effectives: $effectives)';
   }
 
   @override
@@ -146,6 +164,8 @@ class Portfolio {
         other.limit_followers == limit_followers &&
         other.total_stock_symbols == total_stock_symbols &&
         other.total_followers == total_followers &&
+        other.total_rates == total_rates &&
+        other.avg_star == avg_star &&
         other.avg_profit_loss == avg_profit_loss &&
         other.avg_profit_loss_txt == avg_profit_loss_txt &&
         other.status == status &&
@@ -165,6 +185,8 @@ class Portfolio {
     limit_followers.hashCode ^
     total_stock_symbols.hashCode ^
     total_followers.hashCode ^
+    total_rates.hashCode ^
+    avg_star.hashCode ^
     avg_profit_loss.hashCode ^
     avg_profit_loss_txt.hashCode ^
     status.hashCode ^

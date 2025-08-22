@@ -37,6 +37,7 @@ class AccuracyOtpController extends GetxController {
   RxBool checkRegister = false.obs;
   RxBool checkResetPass = false.obs;
   RxBool checkUpdateEmail = false.obs;
+  RxBool checkCashOut = false.obs;
 
   String tokenOtp = '';
   RxString tokenChangePass = ''.obs;
@@ -131,6 +132,13 @@ class AccuracyOtpController extends GetxController {
         Get.toNamed(Routes.editUser);
       }
 
+      if(checkCashOut.value) {
+        final data = await _accessServerRepository.postData(req.toMap());
+
+        print(data);
+        Get.toNamed(Routes.ruttienView);
+      }
+
     } catch (e, s) {
       s.printError();
     }
@@ -170,6 +178,12 @@ class AccuracyOtpController extends GetxController {
     );
 
     await _fetchAccuracyOtp(resquestData);
+  }
+
+  Future<void> handleAccuracyOtpCashOut() async {
+    await getOtpCashOut();
+    checkCashOut.value = true;
+    Get.toNamed(Routes.accuracyOTP);
   }
 
   void setAccuracyOtp(String pin) {
@@ -243,6 +257,22 @@ class AccuracyOtpController extends GetxController {
     }
   }
 
+  Future<void> getOtpCashOut() async {
+    RequestData requestData = RequestData(
+        query: 'cash_out_send_otp',
+        data: ''
+    );
+
+    try {
+      final data = await _accessServerRepository.postData(requestData.toMap());
+
+      showIndicator.value = false;
+      remainingTime.value = 60;
+      startTimer();
+    } catch (e, s) {
+      s.printError();
+    }
+  }
 
   void startTimer() {
     Timer.periodic(const Duration(seconds: 1), (timer) {

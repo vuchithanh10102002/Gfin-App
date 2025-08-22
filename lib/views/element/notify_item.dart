@@ -3,9 +3,9 @@ import 'package:flutter_svg/svg.dart';
 import 'package:gfin/utils/colorApp.dart';
 
 class NotifyItem extends StatelessWidget {
-  const NotifyItem({super.key, required this.status});
+  const NotifyItem({super.key, required this.item});
 
-  final bool status;
+  final dynamic item;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +32,7 @@ class NotifyItem extends StatelessWidget {
                   spreadRadius: -13.33,
                 ),
               ],
-              gradient: status ? const LinearGradient(
+              gradient: item['type'] == 'normal' ? const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
@@ -42,34 +42,34 @@ class NotifyItem extends StatelessWidget {
                 stops: [0.263, 0.864], // 26.3%, 86.4%
                 transform: GradientRotation(15.46 * (3.14159265359 / 180)),
               ) : null,
-              color: status ? null : ColorApp.colorRed,
+              color: item['type'] == 'normal' ? null : ColorApp.colorRed,
             ),
-            child: status ? SvgPicture.asset('assets/icons/beacon.svg') : SvgPicture.asset('assets/icons/info-2.svg'),
+            child: item['type'] == 'normal' ? SvgPicture.asset('assets/icons/beacon.svg') : SvgPicture.asset('assets/icons/info-2.svg'),
           ),
           SizedBox(width: 8),
           Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Danh mục sắp bị xóa',
+                  Text(item['title'],
                     style: TextStyle(
                         fontSize: 16,
                         height: 1.5,
                         fontWeight: FontWeight.w600,
-                        color: status ? ColorApp.textPrimary : ColorApp.colorRed
+                        color: item['type'] == 'normal' ? ColorApp.textPrimary : ColorApp.colorRed
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text('Danh mục xxx sẽ tạm dừng kể từ ngày 25/03/2025 (30 ngày kể từ ngày quyết định xóa). Quyền lợi của bạn vẫn được đảm bảo trong thời gian này.',
-                    style: TextStyle(
+                  Text(item['content'],
+                    style: const TextStyle(
                         fontSize: 14,
                         height: 1.43,
                         color: ColorApp.textGrey3
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text('10 phút trước',
-                    style: TextStyle(
+                  Text(item['ago'],
+                    style: const TextStyle(
                         fontSize: 12,
                         height: 1.6,
                         color: ColorApp.textGrey2
