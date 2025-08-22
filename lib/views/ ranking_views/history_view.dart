@@ -32,8 +32,6 @@ class _HistoryViewState extends State<HistoryView> {
   final HistoryController historyController = Get.put(HistoryController());
   DateTimeRange? selectedDateRange;
 
-  String selected = '90 ngày';
-  final List<String> items = ['7 ngày', '30 ngày', '90 ngày'];
 
   @override
   Widget build(BuildContext context) {
@@ -286,6 +284,9 @@ class _HistoryViewState extends State<HistoryView> {
                                   final startDateStr = DateFormat('d/M/yyyy').format(startDate);
                                   final endDateStr = DateFormat('d/M/yyyy').format(endDate);
 
+                                  historyController.startDateStr.value = startDateStr;
+                                  historyController.endDateStr.value = endDateStr;
+
                                   historyController.handleGetStockHistory(widget.portfolio.id, '$startDateStr - $endDateStr');
                                 }
                               },
@@ -301,50 +302,133 @@ class _HistoryViewState extends State<HistoryView> {
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    alignment: Alignment.centerLeft,
-                                    width: 60,
-                                    child: GestureDetector(
-                                      child: Row(
-                                        children: [
-                                          const Text('Mã CP',
-                                            style: TextStyle(
-                                                fontSize: 12,
-                                                height: 1.16,
-                                                fontWeight: FontWeight.w500,
-                                                color: ColorApp.textGrey2
+                                  Obx(
+                                      () => GestureDetector(
+                                        onTap: () {
+                                          historyController.checkLL.value = false;
+                                          historyController.checkSan.value = false;
+
+                                          if(historyController.checkMa.value) {
+                                            if(historyController.sort.value == 'symbol-desc') {
+                                              historyController.sort.value = 'symbol-asc';
+                                            } else if(historyController.sort.value == 'symbol-asc') {
+                                              historyController.sort.value = 'symbol-desc';
+                                            }
+                                          } else {
+                                            historyController.sort.value = 'symbol-desc';
+                                          }
+
+                                          historyController.checkMa.value = true;
+                                          historyController.changeSort(widget.portfolio.id);
+                                        },
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              'Mã CP',
+                                              style: TextStyle(
+                                                  fontSize: 12,
+                                                  height: 1.16,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: historyController.checkMa.value ? ColorApp.main : ColorApp.textGrey2),
                                             ),
-                                          ),
-                                          SizedBox(width: 4),
-                                          Column(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              SvgPicture.asset(
-                                                'assets/icons/fillter-top.svg',
-                                                color: ColorApp.textGrey2,
-                                              ),
-                                              SizedBox(height: 2),
-                                              SvgPicture.asset(
-                                                'assets/icons/fillter-bottom.svg',
-                                                color: ColorApp.main,
-                                              )
-                                            ],
-                                          )
-                                        ],
-                                      ),
-                                    ),
+                                            SizedBox(width: 4),
+                                            Column(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                SvgPicture.asset(
+                                                  'assets/icons/fillter-top.svg',
+                                                  color: historyController.sort.value == 'symbol-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                                ),
+                                                SizedBox(height: 2),
+                                                SvgPicture.asset(
+                                                  'assets/icons/fillter-bottom.svg',
+                                                  color: historyController.sort.value == 'symbol-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                                )
+                                              ],
+                                            )
+                                          ],
+                                        ),
+                                      )
                                   ),
                                   const SizedBox(width: 12),
-                                  GestureDetector(
+                                  Obx(
+                                      () => GestureDetector(
+                                        onTap: () {
+                                          historyController.checkMa.value = false;
+                                          historyController.checkLL.value = false;
+
+                                          if(historyController.checkSan.value) {
+                                            if(historyController.sort.value == 'exchange-desc') {
+                                              historyController.sort.value = 'exchange-asc';
+                                            } else if(historyController.sort.value == 'exchange-asc') {
+                                              historyController.sort.value = 'exchange-desc';
+                                            }
+                                          } else {
+                                            historyController.sort.value = 'exchange-desc';
+                                          }
+
+                                          historyController.checkSan.value = true;
+                                          historyController.changeSort(widget.portfolio.id);
+                                        },
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              'Sàn GD',
+                                              style: TextStyle(
+                                                  fontSize: 12,
+                                                  height: 1.16,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: historyController.checkSan.value ? ColorApp.main : ColorApp.textGrey2),
+                                            ),
+                                            SizedBox(width: 4),
+                                            Column(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                SvgPicture.asset(
+                                                  'assets/icons/fillter-top.svg',
+                                                  color: historyController.sort.value == 'exchange-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                                ),
+                                                SizedBox(height: 2),
+                                                SvgPicture.asset(
+                                                  'assets/icons/fillter-bottom.svg',
+                                                  color: historyController.sort.value == 'exchange-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                                )
+                                              ],
+                                            )
+                                          ],
+                                        ),
+                                      )
+                                  ),
+                                ],
+                              ),
+                              Obx(
+                                  () => GestureDetector(
+                                    onTap: () {
+                                      historyController.checkMa.value = false;
+                                      historyController.checkSan.value = false;
+
+                                      if(historyController.checkLL.value) {
+                                        if(historyController.sort.value == 'profit-desc') {
+                                          historyController.sort.value = 'profit-asc';
+                                        } else if(historyController.sort.value == 'profit-asc') {
+                                          historyController.sort.value = 'profit-desc';
+                                        }
+                                      } else {
+                                        historyController.sort.value = 'profit-desc';
+                                      }
+
+                                      historyController.checkLL.value = true;
+                                      historyController.changeSort(widget.portfolio.id);
+                                    },
                                     child: Row(
                                       children: [
-                                        const Text('Sàn GD',
+                                        Text(
+                                          '%LL/TG nắm giữ',
                                           style: TextStyle(
                                               fontSize: 12,
                                               height: 1.16,
                                               fontWeight: FontWeight.w500,
-                                              color: ColorApp.textGrey2
-                                          ),
+                                              color: historyController.checkLL.value ? ColorApp.main : ColorApp.textGrey2),
                                         ),
                                         SizedBox(width: 4),
                                         Column(
@@ -352,49 +436,19 @@ class _HistoryViewState extends State<HistoryView> {
                                           children: [
                                             SvgPicture.asset(
                                               'assets/icons/fillter-top.svg',
-                                              color: ColorApp.textGrey2,
+                                              color: historyController.sort.value == 'profit-asc' ? ColorApp.main : ColorApp.textGrey2,
                                             ),
                                             SizedBox(height: 2),
                                             SvgPicture.asset(
                                               'assets/icons/fillter-bottom.svg',
-                                              color: ColorApp.main,
+                                              color: historyController.sort.value == 'profit-desc' ? ColorApp.main : ColorApp.textGrey2,
                                             )
                                           ],
                                         )
                                       ],
                                     ),
-                                  ),
-                                ],
+                                  )
                               ),
-                              GestureDetector(
-                                child: Row(
-                                  children: [
-                                    const Text('%LL/TG nắm giữ',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          height: 1.16,
-                                          fontWeight: FontWeight.w500,
-                                          color: ColorApp.textGrey2
-                                      ),
-                                    ),
-                                    SizedBox(width: 4),
-                                    Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        SvgPicture.asset(
-                                          'assets/icons/fillter-top.svg',
-                                          color: ColorApp.textGrey2,
-                                        ),
-                                        SizedBox(height: 2),
-                                        SvgPicture.asset(
-                                          'assets/icons/fillter-bottom.svg',
-                                          color: ColorApp.main,
-                                        )
-                                      ],
-                                    )
-                                  ],
-                                ),
-                              )
                             ],
                           ),
                         ),

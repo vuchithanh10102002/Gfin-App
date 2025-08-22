@@ -11,6 +11,15 @@ class HistoryController extends GetxController {
   final AccessServerRepository accessServerRepository =
   AccessServerRepository();
 
+  //sort
+  final RxBool checkMa = false.obs;
+  final RxBool checkSan = false.obs;
+  final RxBool checkLL = false.obs;
+  final RxString sort = ''.obs;
+
+  final RxString startDateStr = ''.obs;
+  final RxString endDateStr = ''.obs;
+
   final Rx<ApiResponse<Map<String, dynamic>>> chartRes =
       ApiResponse<Map<String, dynamic>>.completed({}).obs;
 
@@ -72,7 +81,8 @@ class HistoryController extends GetxController {
         query: 'user_stock_history',
         data: jsonEncode({
           'portfolio_id': id,
-          'timerange': date
+          'timerange': date,
+          'sort': sort.value
         })
     );
 
@@ -89,5 +99,13 @@ class HistoryController extends GetxController {
 
     return '$startDate - $endDate';
   }
-  
+
+  void changeSort(int id) {
+    if(startDateStr.value != '' && endDateStr.value != '') {
+      handleGetStockHistory(id, '${startDateStr.value} - ${endDateStr.value}');
+    } else {
+      handleGetStockHistory(id, '');
+    }
+  }
+
 }

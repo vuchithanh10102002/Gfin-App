@@ -13,6 +13,7 @@ import 'dart:math' as math;
 import 'package:get/get.dart';
 import 'package:gfin/views/element/popup_ranking.dart';
 import 'package:gfin/views/element/popup_report.dart';
+import 'package:gfin/views/widgets/show_dialog_error.dart';
 
 import '../../app/routes.dart';
 import '../../controllers/ai_controllers/category_delete_controller.dart';
@@ -114,7 +115,6 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
     WidgetsBinding.instance.addPostFrameCallback((_) {
       categoryController.loadStockData();
     });
-    
   }
 
   void _showError(int stockId, int portFolioId) {
@@ -140,6 +140,32 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
     showDialog(
       context: context,
       builder: (context) => HistoryView(portfolio: portfolio, stock: stock, checkFollow: checkFollow,),
+    );
+  }
+
+  void _showDeleteError(int id) {
+    showDialog(
+      context: context,
+      builder: (context) => PopupError(
+        image: 'assets/images/erase.png',
+        title: 'Chú ý?',
+        content: 'Bạn có chắc chắn muốn xóa danh mục này không?',
+        event: () async => await categoryDeleteController.handlePortfolioDelete(id),
+      ),
+    );
+  }
+
+  void _showDeleteError2(int id) {
+    showDialog(
+      context: context,
+      builder: (context) => PopupError(
+        image: 'assets/images/trash-bin.png',
+        title: 'Xóa danh mục?',
+        content: 'Bạn đang thực hiện thao tác xóa danh mục. Danh mục ‘Market trends’ hiện có 489,234 người theo dõi. Để bảo vệ quyền lợi của các thành viên, chúng tôi sẽ gửi thông báo đến những người theo dõi, và danh mục sẽ chính thức bị xóa sau 30 ngày."',
+        colorButton: ColorApp.main,
+        textButton: 'Đồng ý xóa',
+        event: () async => await categoryDeleteController.handlePortfolioDelete(id),
+      ),
     );
   }
 
@@ -543,6 +569,11 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
 
                   Portfolio portfolio = Portfolio.fromMap(portfolioData);
 
+                  bool checkAdmin = false;
+                  if(controller.userPortFolioRes.value.data?['id'] == userController.userRes.value.data?.id) {
+                    checkAdmin = true;
+                  }
+
                   return Container(
                     padding: EdgeInsets.fromLTRB(0, 5, 16, 0),
                     child: Row(
@@ -598,33 +629,43 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                     return Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Container(
-                                          width: double.infinity,
-                                          height: 56,
-                                          alignment: Alignment.centerLeft,
-                                          padding: EdgeInsets.all(16),
-                                          decoration: const BoxDecoration(
-                                            border: Border(
-                                              bottom: BorderSide(width: 1, color: Color(0xFFE6E6E6))
-                                            )
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
-                                            children: [
-                                              SvgPicture.asset(
-                                                'assets/icons/add-2.svg',
+                                        Visibility(
+                                          visible: checkAdmin,
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              Get.toNamed(Routes.categoryCreate, arguments: {
+                                                'stockAdd': true
+                                              });
+                                            },
+                                            child: Container(
+                                              width: double.infinity,
+                                              height: 56,
+                                              alignment: Alignment.centerLeft,
+                                              padding: EdgeInsets.all(16),
+                                              decoration: const BoxDecoration(
+                                                  border: Border(
+                                                      bottom: BorderSide(width: 1, color: Color(0xFFE6E6E6))
+                                                  )
                                               ),
-                                              const SizedBox(width: 8),
-                                              const Text(
-                                                'Tạo danh mục mới',
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  height: 1.57,
-                                                  fontWeight: FontWeight.w500
-                                                ),
-                                              )
-                                            ],
-                                          ),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.start,
+                                                children: [
+                                                  SvgPicture.asset(
+                                                    'assets/icons/add-2.svg',
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  const Text(
+                                                    'Tạo danh mục mới',
+                                                    style: TextStyle(
+                                                        fontSize: 14,
+                                                        height: 1.57,
+                                                        fontWeight: FontWeight.w500
+                                                    ),
+                                                  )
+                                                ],
+                                              ),
+                                            ),
+                                          )
                                         ),
                                         Container(
                                           width: double.infinity,
@@ -654,33 +695,49 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                             ],
                                           ),
                                         ),
-                                        Container(
-                                          width: double.infinity,
-                                          height: 56,
-                                          alignment: Alignment.centerLeft,
-                                          padding: EdgeInsets.all(16),
-                                          decoration: const BoxDecoration(
-                                              border: Border(
-                                                  bottom: BorderSide(width: 1, color: Color(0xFFE6E6E6))
-                                              )
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
-                                            children: [
-                                              SvgPicture.asset(
-                                                'assets/icons/edit-4.svg',
-                                              ),
-                                              const SizedBox(width: 8),
-                                              const Text(
-                                                'Chỉnh sửa danh mục',
-                                                style: TextStyle(
-                                                    fontSize: 14,
-                                                    height: 1.57,
-                                                    fontWeight: FontWeight.w500
+                                        Visibility(
+                                          visible: checkAdmin,
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              categoryEditController.handleGetItemPortFolio(portfolio.id);
+                                              categoryEditController.handleGetStockPortFolio(portfolio.id);
+
+                                              Get.toNamed(Routes.categoryEdit, arguments: {
+                                                'stockEdit': true,
+                                                'portFolioId': portfolio.id,
+                                                'stockIds': categoryController.stockIds,
+                                                'stockList': categoryController.userStockRes.value.data?['data'],
+                                              });
+                                            },
+                                            child: Container(
+                                                width: double.infinity,
+                                                height: 56,
+                                                alignment: Alignment.centerLeft,
+                                                padding: EdgeInsets.all(16),
+                                                decoration: const BoxDecoration(
+                                                    border: Border(
+                                                        bottom: BorderSide(width: 1, color: Color(0xFFE6E6E6))
+                                                    )
                                                 ),
-                                              )
-                                            ],
-                                          ),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                    SvgPicture.asset(
+                                                      'assets/icons/edit-4.svg',
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    const Text(
+                                                      'Chỉnh sửa danh mục',
+                                                      style: TextStyle(
+                                                          fontSize: 14,
+                                                          height: 1.57,
+                                                          fontWeight: FontWeight.w500
+                                                      ),
+                                                    )
+                                                  ],
+                                                ),
+                                              ),
+                                          )
                                         ),
                                         GestureDetector(
                                           onTap: () {
@@ -716,34 +773,50 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                             ),
                                           ),
                                         ),
-                                        Container(
-                                          width: double.infinity,
-                                          height: 56,
-                                          alignment: Alignment.centerLeft,
-                                          padding: EdgeInsets.all(16),
-                                          decoration: const BoxDecoration(
-                                              border: Border(
-                                                  bottom: BorderSide(width: 1, color: Color(0xFFE6E6E6))
-                                              )
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
-                                            children: [
-                                              SvgPicture.asset(
-                                                'assets/icons/trash-2.svg',
+                                        Visibility(
+                                          visible: checkAdmin,
+                                          child: GestureDetector(
+                                            onTap: () {
+                                               if(portfolio.removed_in != '') {
+                                                  showDialogError(error: 'Danh mục đang trong thời gian xóa!');
+                                               } else {
+                                                 if(portfolio.total_followers <= 0) {
+                                                   _showDeleteError(portfolio.id);
+                                                 } else {
+                                                   _showDeleteError2(portfolio.id);
+                                                 }
+                                               }
+                                            },
+                                            child: Container(
+                                              width: double.infinity,
+                                              height: 56,
+                                              alignment: Alignment.centerLeft,
+                                              padding: EdgeInsets.all(16),
+                                              decoration: const BoxDecoration(
+                                                  border: Border(
+                                                      bottom: BorderSide(width: 1, color: Color(0xFFE6E6E6))
+                                                  )
                                               ),
-                                              const SizedBox(width: 8),
-                                              const Text(
-                                                'Xóa danh mục',
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  height: 1.57,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: ColorApp.colorRed
-                                                ),
-                                              )
-                                            ],
-                                          ),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.start,
+                                                children: [
+                                                  SvgPicture.asset(
+                                                    'assets/icons/trash-2.svg',
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  const Text(
+                                                    'Xóa danh mục',
+                                                    style: TextStyle(
+                                                        fontSize: 14,
+                                                        height: 1.57,
+                                                        fontWeight: FontWeight.w500,
+                                                        color: ColorApp.colorRed
+                                                    ),
+                                                  )
+                                                ],
+                                              ),
+                                            ),
+                                          )
                                         )
                                       ],
                                     );
@@ -780,10 +853,10 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                   checkAdmin = true;
                 }
 
-                Color colorButton = categoryController.buttonStates[portfolio.id]?['color'] ?? categoryController.getButtonProperty(id: portfolio.id, total: portfolio.total_followers, limit: portfolio.limit_followers, type: 'color', isAdmin: checkAdmin);
-                String iconButton = categoryController.buttonStates[portfolio.id]?['icon'] ?? categoryController.getButtonProperty(id: portfolio.id, total: portfolio.total_followers, limit: portfolio.limit_followers, type: 'icon', isAdmin: checkAdmin);
-                String textButton = categoryController.buttonStates[portfolio.id]?['text'] ?? categoryController.getButtonProperty(id: portfolio.id, total: portfolio.total_followers, limit: portfolio.limit_followers, type: 'text', isAdmin: checkAdmin);
-                Color colorText = categoryController.buttonStates[portfolio.id]?['colorText'] ?? categoryController.getButtonProperty(id: portfolio.id, total: portfolio.total_followers, limit: portfolio.limit_followers, type: 'colorText', isAdmin: checkAdmin);
+                Color colorButton = categoryController.buttonStates[portfolio.id]?['color'] ?? categoryController.getButtonProperty(id: portfolio.id, total: portfolio.total_followers, limit: portfolio.limit_followers, type: 'color', isAdmin: checkAdmin, isDetail: true);
+                String iconButton = categoryController.buttonStates[portfolio.id]?['icon'] ?? categoryController.getButtonProperty(id: portfolio.id, total: portfolio.total_followers, limit: portfolio.limit_followers, type: 'icon', isAdmin: checkAdmin, isDetail: true);
+                String textButton = categoryController.buttonStates[portfolio.id]?['text'] ?? categoryController.getButtonProperty(id: portfolio.id, total: portfolio.total_followers, limit: portfolio.limit_followers, type: 'text', isAdmin: checkAdmin, isDetail: true);
+                Color colorText = categoryController.buttonStates[portfolio.id]?['colorText'] ?? categoryController.getButtonProperty(id: portfolio.id, total: portfolio.total_followers, limit: portfolio.limit_followers, type: 'colorText', isAdmin: checkAdmin, isDetail: true);
 
                 return SingleChildScrollView(
                   physics: const ClampingScrollPhysics(),

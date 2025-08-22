@@ -317,7 +317,7 @@ class _CategoryRankingState extends State<CategoryRanking>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Obx(
-                                () => GestureDetector(
+                            () => GestureDetector(
                               onTap: () {
                                 rankingController.checkRating.value = false;
                                 rankingController.checkProfit.value = false;

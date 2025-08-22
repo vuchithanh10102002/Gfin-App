@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:gfin/views/element/popup_error.dart';
 
 import '../../controllers/home_controllers/category_controllers/category_controller.dart';
+import '../widgets/show_dialog_error.dart';
 
 class CategoryCreatedItem extends StatefulWidget {
   CategoryCreatedItem({
@@ -64,11 +65,16 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
               onPressed: (_) {},
               child: GestureDetector(
                 onTap: () {
-                  if(widget.item['total_followers'] <= 0) {
-                    _showError(widget.item['id']);
+                  if(widget.item['removed_in'] != '') {
+                    showDialogError(error: 'Danh mục đang trong thời gian xóa!');
                   } else {
-                    _showError2(widget.item['id']);
+                    if(widget.item['total_followers'] <= 0) {
+                      _showError(widget.item['id']);
+                    } else {
+                      _showError2(widget.item['id']);
+                    }
                   }
+
                 },
                 child: Container(
                   padding: EdgeInsets.all(8),

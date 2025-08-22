@@ -80,11 +80,11 @@ class CategoryController extends GetxController {
     update();
   }
 
-  dynamic getButtonProperty({int? id, int? total, int? limit, required String type, bool isAdmin = false}) {
+  dynamic getButtonProperty({int? id, int? total, int? limit, required String type, bool isAdmin = false, bool isDetail = false}) {
     //check admin
     if(isAdmin) {
       switch (type) {
-        case 'text': return "Chi tiết";
+        case 'text': return  isDetail ? "Sửa" : "Chi tiết";
         case 'icon': return 'assets/icons/edit.svg';
         case 'color': return ColorApp.main;
         case 'colorText': return Colors.white;

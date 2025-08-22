@@ -45,8 +45,7 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-
-    return widget.checkFollow ?
+    return !widget.checkFollow ?
         SizedBox(
           height: 34,
           child: Row(
