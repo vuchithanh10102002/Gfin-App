@@ -253,10 +253,10 @@ class UserController extends GetxController {
   }
 
 
-  // void changeSort() {
-  //   loadData();
-  //   update();
-  // }
+  void refreshData() {
+    loadData();
+    update();
+  }
 
   void resetTabData() {
     // Reset tất cả các tab về mảng rỗng

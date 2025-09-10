@@ -4,7 +4,10 @@ import 'package:gfin/controllers/app_controllers/app_data_controller.dart';
 import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/utils/colorApp.dart';
 import 'package:get/get.dart';
+import 'package:gfin/views/element/popup_confirm_follow.dart';
+import 'package:gfin/views/element/popup_error.dart';
 import 'package:gfin/views/element/popup_notify.dart';
+import 'package:gfin/views/widgets/show_dialog_error.dart';
 
 import '../../controllers/home_controllers/category_controllers/category_controller.dart';
 import '../../models/portfolio/portfolio.dart';
@@ -36,8 +39,32 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
     );
   }
 
+  void _showPopupConfirmFollow(int coin) {
+    showDialog(
+      context: context,
+      builder: (context) => PopupConfirmFollow(
+        title: 'Theo dõi danh mục',
+        event: () => categoryController.handleFollowPortfolio(widget.data!.id),
+        g_coin: coin,
+      ),
+    );
+  }
+
+  void _showPopupConfirmUnFollow() {
+    showDialog(
+      context: context,
+      builder: (context) => PopupError(
+          title: 'Bỏ theo dõi danh mục',
+          content: 'Bạn có muốn bỏ theo dõi danh mục này không. Nếu bỏ theo dõi mọi chi phí để theo dõi sẽ không thể hoàn lại!',
+        textButton: 'Xác nhận',
+        event: () => categoryController.handleUnFollowPortfolio(widget.data!.id),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    print(userController.userRes.value.data?.g_points);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -49,6 +76,7 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
             child: Row(
               children: [
                 Container(
+                  clipBehavior: Clip.hardEdge,
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
@@ -61,6 +89,7 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
                     errorBuilder: (context, error, stackTrace) => Image.asset(
                       'assets/images/ava1.png',
                     ),
+                    fit: BoxFit.cover,
                   )
                       : Image.asset('assets/images/ava1.png'),
                 ),
@@ -208,12 +237,17 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
                           categoryController.handleGetItemPortFolio(widget.data!.id);
                         } else {
                           if(appDataController.appDataRes.value.data!.followingPortfolio.contains(widget.data!.id)) {
-                            categoryController.handleUnFollowPortfolio(widget.data!.id);
+                            _showPopupConfirmUnFollow();
                           } else {
                             if(widget.data?.total_followers == widget.data?.limit_followers) {
 
                             } else {
-                              categoryController.handleFollowPortfolio(widget.data!.id);
+                              if(userController.userRes.value.data!.g_points > widget.data!.fee) {
+                                _showPopupConfirmFollow(widget.data!.fee);
+                              } else {
+                                showDialogError(error: 'Bạn không có đủ g_coin để theo dõi danh mục này!');
+                              }
+                              // categoryController.handleFollowPortfolio(widget.data!.id);
                             }
                           }
                         }

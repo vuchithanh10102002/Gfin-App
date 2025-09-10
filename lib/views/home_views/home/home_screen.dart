@@ -4,6 +4,10 @@ import 'package:get/get.dart';
 import 'package:gfin/views/home_views/home/home_index.dart';
 
 import '../../../app/routes.dart';
+import '../../../controllers/home_controllers/category_controllers/category_follow_controller.dart';
+import '../../../controllers/home_controllers/category_controllers/category_list_controller.dart';
+import '../../../controllers/home_controllers/home_controller.dart';
+import '../../../controllers/home_controllers/slider_controller.dart';
 import '../../../utils/colorApp.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -16,6 +20,10 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  final SliderController sliderController = Get.put(SliderController());
+  HomeController homeController = Get.put(HomeController());
+  final CategoryFollowController categoryFollowController = Get.put(CategoryFollowController());
+  final CategoryListController categoryListController = Get.put(CategoryListController());
 
   @override
   Widget build(BuildContext context) {
@@ -136,19 +144,27 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        body: SingleChildScrollView(
-          physics: const ClampingScrollPhysics(),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            child: Column(
-              children: [
-                Visibility(
-                  visible: _currentIndex == 0,
-                  child: HomeIndex(),
+        body: RefreshIndicator(
+            onRefresh: () async {
+              sliderController.initData();
+              homeController.onInit();
+              categoryFollowController.reloadAllData();
+              categoryListController.reloadAllData();
+            },
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: Column(
+                  children: [
+                    Visibility(
+                      visible: _currentIndex == 0,
+                      child: HomeIndex(),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
+              ),
+            )
         ),
       )
     );

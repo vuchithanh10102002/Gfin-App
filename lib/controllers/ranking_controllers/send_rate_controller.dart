@@ -41,19 +41,25 @@ class SendRateController extends GetxController {
     try {
       Map<String, dynamic> data = await accessServerRepository.postData(req.toMap());
 
-      Get.snackbar(
-        'Thành công',
-        'Gửi đánh giá thành công!',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-        duration: Duration(seconds: 2),
-        icon: const Icon(Icons.check_circle, color: Colors.white),
-      );
+      if(data['status'] == 0) {
+        showDialogError(error: data['msg']);
+      } else {
+        Get.snackbar(
+          'Thành công',
+          'Gửi đánh giá thành công!',
+          snackPosition: SnackPosition.TOP,
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+          duration: Duration(seconds: 2),
+          icon: const Icon(Icons.check_circle, color: Colors.white),
+        );
 
-      rate.value = 0;
+        rate.value = 0;
 
-      setSendRateRes(ApiResponse.completed(data));
+        setSendRateRes(ApiResponse.completed(data));
+      }
+
+
     } catch (e, s) {
       s.printError();
     }
@@ -71,7 +77,6 @@ class SendRateController extends GetxController {
   }
 
   Future<void> handleSendRateDetail(int id) async {
-    print(rate.value);
     if(rate.value == 0) {
       showDialogError(error: 'Vui lòng chọn số sao đánh giá!');
       return ;

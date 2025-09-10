@@ -132,5 +132,4 @@ class PopupError extends StatelessWidget {
       ),
     );
   }
-
 }

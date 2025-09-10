@@ -8,9 +8,14 @@ import 'package:gfin/views/widgets/button_primary.dart';
 import '../../../utils/colorApp.dart';
 import '../../widgets/text_input_container.dart';
 
-class Register extends StatelessWidget {
-  Register({super.key});
+class Register extends StatefulWidget {
+  const Register({super.key});
 
+  @override
+  _RegisterState createState() => _RegisterState();
+}
+
+class _RegisterState extends State<Register> {
   final Regiscontroller _registerController = Get.put(Regiscontroller());
 
   final TextEditingController _nameController = TextEditingController();
@@ -164,7 +169,8 @@ class Register extends StatelessWidget {
                 _codeController.text
               );
             }
-        )
+        ),
+        SizedBox(height: 20)
       ],
     );
   }

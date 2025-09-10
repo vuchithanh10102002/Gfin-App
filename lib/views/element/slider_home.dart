@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gfin/controllers/home_controllers/slider_controller.dart';
+import 'package:gfin/services/response/api_status.dart';
 import 'package:gfin/utils/colorApp.dart';
 import 'package:get/get.dart';
 
@@ -121,6 +122,17 @@ class SlideOne extends StatelessWidget {
       ),
       child: Obx(
           () {
+            print(sliderController.sliders.value.status);
+            if (sliderController.sliders.value.status == Status.loading) {
+              return Container(
+                padding: EdgeInsets.all(16),
+                alignment: Alignment.center,
+                child: const CircularProgressIndicator(
+                  color: ColorApp.main,
+                ),
+              );
+            }
+
             final List<dynamic> slide1Data = sliderController.sliders.value.data?['slide_1'] ?? [];
             return Row(
               children: slide1Data.asMap().entries.expand((entry) {
@@ -131,7 +143,7 @@ class SlideOne extends StatelessWidget {
                   if (index > 0) SizedBox(width: 8),
                   _sliderOneItem(
                     title: item['exchange'],
-                    number: item['percent_change_txt'],
+                    number: item['current_close'],
                     percent: item['percent_change'].abs().toString(),
                     status: item['percent_change'] > 0 ? true : false,
                   ),

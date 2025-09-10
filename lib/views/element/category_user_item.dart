@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gfin/utils/colorApp.dart';
+import 'package:gfin/views/element/popup_error.dart';
 import 'package:gfin/views/element/popup_notify.dart';
 import 'package:get/get.dart';
 
@@ -30,6 +31,21 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
     showDialog(
       context: context,
       builder: (context) => PopupNotify(),
+    );
+  }
+
+  void _showPopupConfirmUnFollow() {
+    showDialog(
+      context: context,
+      builder: (context) => PopupError(
+        title: 'Bỏ theo dõi danh mục',
+        content: 'Bạn có muốn bỏ theo dõi danh mục này không. Nếu bỏ theo dõi mọi chi phí để theo dõi sẽ không thể hoàn lại!',
+        textButton: 'Xác nhận',
+        event: () async {
+          await categoryController.handleUnFollowPortfolio(widget.item['id']);
+          userController.refreshData();
+        },
+      ),
     );
   }
 
@@ -142,7 +158,9 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                       backgroundColor: colorButton,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      _showPopupConfirmUnFollow();
+                    },
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -190,8 +208,8 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                       SizedBox(height: 4),
                       Text('${widget.item['avg_profit_loss_txt'] != '' ? widget.item['avg_profit_loss_txt'] : '0.0'}%',
                         style: TextStyle(
-                            fontSize: 12,
-                            height: 1,
+                            fontSize: 14,
+                            height: 1.43,
                             fontWeight: FontWeight.w600,
                             color: widget.item['avg_profit_loss'] == 0.0 ? ColorApp.colorYellow : (widget.item['avg_profit_loss'] > 0 ? ColorApp.colorGreen : ColorApp.colorRed),
                             letterSpacing: -0.24

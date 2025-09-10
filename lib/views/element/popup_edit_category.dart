@@ -11,10 +11,11 @@ import '../../utils/colorApp.dart';
 
 class PopupEditCategory extends StatefulWidget {
   PopupEditCategory({
-    super.key, required this.item
+    super.key, required this.item, required this.id
   });
 
   dynamic item;
+  int id;
 
   @override
 
@@ -31,156 +32,171 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
   final TextEditingController _contentController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+
+    _nguongmuaController.text = "${widget.item['purchase_threshold_low']}-${widget.item['purchase_threshold_high']}";
+    _nguongbanController.text = "${widget.item['sell_threshold_low']}-${widget.item['sell_threshold_high']}";
+    _catloController.text = widget.item['stop_loss_value'];
+    _navController.text = widget.item['nav_percent'];
+    _contentController.text = widget.item['ghichu'];
+  }
+
+  @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
-
-    _contentController.text = widget.item['ghichu'];
-
+    print(categoryEditController.portFolioRes.value.data);
     return Dialog(
+      // insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: width - 15,
-        ),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    widget.item['title'],
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      height: 1.5,
-                    ),
-                  ),
-                  SizedBox(
-                    height: 24,
-                    width: 24,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: SvgPicture.asset(
-                        'assets/icons/icon-x.svg',
-                      ),
-                    ),
-                  ),
-                ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+              maxWidth: MediaQuery.of(context).size.width - 15,
+            ),
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 16,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
               ),
-              SizedBox(height: 16),
-              Container(
-                height: 426,
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      Obx(
-                          () {
-                            _nguongmuaController.text = widget.item['purchase_threshold_low'] + '-' + widget.item['purchase_threshold_high'];
+              child: SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          widget.item['title'],
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            height: 1.5,
+                          ),
+                        ),
+                        SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: SvgPicture.asset('assets/icons/icon-x.svg'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Column(
+                      children: [
+                        Obx(() {
 
-                            return TextInputContainer(
-                              controller: _nguongmuaController,
-                              label: 'Ngưỡng mua',
-                              textHint: '21.3-',
-                              requiredValue: false,
-                              event: () {},
-                              error: categoryEditController.nguongmuaError.value != '' ? true : false,
-                              errorText: categoryEditController.nguongmuaError.value,
-                              sizeLabel: 14,
-                              radius: 6,
-                              borderColor: ColorApp.borderColor11,
-                            );
-                          }
-                      ),
-                      SizedBox(height: 16),
-                      Obx(
-                        () {
-                          _nguongbanController.text = widget.item['sell_threshold_low'] + '-' + widget.item['sell_threshold_high'];
-
+                          return TextInputContainer(
+                            controller: _nguongmuaController,
+                            label: 'Ngưỡng mua',
+                            textHint: '21.3-',
+                            requiredValue: false,
+                            event: () {},
+                            error: categoryEditController
+                                .nguongmuaError.value.isNotEmpty,
+                            errorText: categoryEditController.nguongmuaError.value,
+                            sizeLabel: 14,
+                            radius: 6,
+                            borderColor: ColorApp.borderColor11,
+                          );
+                        }),
+                        const SizedBox(height: 16),
+                        Obx(() {
                           return TextInputContainer(
                             controller: _nguongbanController,
                             label: 'Ngưỡng bán',
                             textHint: '25-27',
                             requiredValue: false,
                             event: () {},
-                            error: categoryEditController.nguongbanError.value != '' ? true : false,
-                            errorText: categoryEditController.nguongbanError.value,
+                            error: categoryEditController
+                                .nguongbanError.value.isNotEmpty,
+                            errorText:
+                            categoryEditController.nguongbanError.value,
                             sizeLabel: 14,
                             radius: 6,
                             borderColor: ColorApp.borderColor11,
                           );
-                        }
-                      ),
-                      SizedBox(height: 16),
-                      Obx(
-                        () {
-                          _catloController.text = widget.item['stop_loss_value'];
-
+                        }),
+                        const SizedBox(height: 16),
+                        Obx(() {
                           return TextInputContainer(
                             controller: _catloController,
                             label: 'Cắt lỗ',
                             textHint: '20.8',
                             requiredValue: false,
                             event: () {},
-                            error: categoryEditController.catloError.value != '' ? true : false,
+                            error: categoryEditController
+                                .catloError.value.isNotEmpty,
                             errorText: categoryEditController.catloError.value,
                             sizeLabel: 14,
                             radius: 6,
                             borderColor: ColorApp.borderColor11,
                           );
-                        }
-                      ),
-                      SizedBox(height: 16),
-                      Obx(
-                        () {
-                          _navController.text = widget.item['nav_percent'];
-
+                        }),
+                        const SizedBox(height: 16),
+                        Obx(() {
                           return TextInputContainer(
                             controller: _navController,
                             label: '%NAV',
                             textHint: '0.9%',
                             requiredValue: false,
                             event: () {},
-                            error: categoryEditController.navError.value != '' ? true : false,
+                            error: categoryEditController
+                                .navError.value.isNotEmpty,
                             errorText: categoryEditController.navError.value,
                             sizeLabel: 14,
                             radius: 6,
                             borderColor: ColorApp.borderColor11,
                           );
-                        }
-                      ),
-                      SizedBox(height: 16),
-                      TextInputContainer(
-                        controller: _contentController,
-                        label: 'Ghi chú',
-                        textHint: '',
-                        requiredValue: false,
-                        event: () {},
-                        sizeLabel: 14,
-                        radius: 6,
-                        borderColor: ColorApp.borderColor11,
-                      ),
-                    ],
-                  ),
+                        }),
+                        const SizedBox(height: 16),
+                        TextInputContainer(
+                          controller: _contentController,
+                          label: 'Ghi chú',
+                          textHint: '',
+                          requiredValue: false,
+                          event: () {},
+                          sizeLabel: 14,
+                          radius: 6,
+                          borderColor: ColorApp.borderColor11,
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+                    ButtonPrimary(
+                      title: 'Lưu',
+                      height: 40,
+                      event: () {
+                        Navigator.of(context).pop();
+                        categoryEditController.handleEditStock(
+                          widget.id,
+                          widget.item['id'],
+                          _nguongmuaController.text,
+                          _nguongbanController.text,
+                          _catloController.text,
+                          _navController.text,
+                          _contentController.text,
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: 16),
-              ButtonPrimary(title: 'Lưu', event: () {
-                Navigator.of(context).pop();
-                categoryEditController.handleAddStock(categoryEditController.portFolioRes.value.data?['id'], widget.item['id'], _nguongmuaController.text, _nguongbanController.text, _catloController.text, _navController.text, _contentController.text);
-              },height: 40,)
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }

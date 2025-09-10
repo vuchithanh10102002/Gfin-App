@@ -262,8 +262,7 @@ class _CategoryListViewsState extends State<CategoryListViews>
                                                         'assets/icons/plus-2.svg',
                                                         size: 156,
                                                         event: () {
-                                                          Get.toNamed(
-                                                              Routes.categoryCreate);
+                                                          Get.toNamed(Routes.categoryCreate);
                                                         },
                                                         height: 44,
                                                       )

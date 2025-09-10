@@ -118,6 +118,7 @@ class _NotifyListState extends State<NotifyList> {
                   ),
                 );
               }),
+              SizedBox(height: 100)
             ],
           ),
         ));

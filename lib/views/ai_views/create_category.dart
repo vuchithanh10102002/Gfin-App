@@ -69,11 +69,11 @@ class _CreateCategoryState extends State<CreateCategory> {
   @override
   Widget build(BuildContext context) {
 
-    print(appDataController.appDataRes.value.data?.command);
     return Container(
       color: const Color(0xFFFBFDFF),
       child: SafeArea(
         child: Scaffold(
+            resizeToAvoidBottomInset: true,
             extendBody: true,
             backgroundColor: Colors.transparent,
             body: SingleChildScrollView(
@@ -607,251 +607,250 @@ class _CreateCategoryState extends State<CreateCategory> {
                 ],
               )
             ),
-            bottomNavigationBar:
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Visibility(
-                      visible: false,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        margin: EdgeInsets.only(bottom: 12),
-                        height: 32,
-                        decoration: BoxDecoration(
+            bottomSheet: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Visibility(
+                    visible: false,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      margin: EdgeInsets.only(bottom: 12),
+                      height: 32,
+                      decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(100),
                           color: ColorApp.colorRed
-                        ),
-                        child: const Text(
-                          'Không quá 20 mã cố phiếu cho danh mục',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
+                      ),
+                      child: const Text(
+                        'Không quá 20 mã cố phiếu cho danh mục',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                             color: Colors.white,
                             height: 0.66
-                          ),
-                        ),
-                      )
-                    ),
-                    Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color.fromRGBO(133, 112, 176, 0.08),
-                            offset: Offset(14, -17),
-                            blurRadius: 40,
-                            spreadRadius: 4,
-                          ),
-                        ],
-                      ),
-                      padding: EdgeInsets.all(16),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [
-                              Color(0xFF0015D3), // #0015D3
-                              Color(0xFF8B4CFC), // #8B4CFC
-                              Color(0xFF7B0975), // #7B0975
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        padding: EdgeInsets.all(1),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(11),
-                          ),
-                          padding: EdgeInsets.all(15),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                height: 40,
-                                padding: EdgeInsets.only(bottom: 12),
-                                decoration: const BoxDecoration(
-                                    border: Border(
-                                        bottom: BorderSide(width: 1, color: ColorApp.borderColor5)
-                                    )
-                                ),
-                                child: TextField(
-                                  controller: _searchController,
-                                  onChanged: (value) {
-                                    _categoryCreateController.key.value = value;
-                                  },
-                                  decoration: const InputDecoration(
-                                    hintText: 'Nhập các từ khóa về danh mục của bạn',
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    contentPadding: EdgeInsets.symmetric(vertical: 10),
-                                  ),
-                                  style: TextStyle(fontSize: 14, letterSpacing: -0.2),
-                                  textAlignVertical: TextAlignVertical.top,
-                                ),
-                              ),
-                              SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  SizedBox(
-                                    width: 32,
-                                    height: 32,
-                                    child: IconButton(
-                                        onPressed: () {
-                                          showModalBottomSheet(
-                                            context: context,
-                                            shape: const RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
-                                            ),
-                                            backgroundColor: Colors.white,
-                                            builder: (context) {
-                                              return Padding(
-                                                padding: const EdgeInsets.all(24),
-                                                child: Column(
-                                                  children: [
-                                                    Row(
-                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                      children: [
-                                                        const Text(
-                                                          'Câu lệnh gợi ý',
-                                                          style: TextStyle(
-                                                            fontSize: 16,
-                                                            height: 1.5,
-                                                            fontWeight: FontWeight.w600,
-                                                          ),
-                                                        ),
-                                                        SizedBox(
-                                                          width: 24,
-                                                          height: 24,
-                                                          child: IconButton(
-                                                            icon: SvgPicture.asset('assets/icons/icon-x.svg'),
-                                                            onPressed: () => Navigator.pop(context),
-                                                            padding: EdgeInsets.zero,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    SizedBox(height: 16),
-                                                    Expanded(
-                                                      child: SingleChildScrollView(
-                                                        child: Column(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: [
-                                                            ListView.builder(
-                                                              itemCount: appDataController.appDataRes.value.data?.command?.length,
-                                                              shrinkWrap: true,
-                                                              physics: NeverScrollableScrollPhysics(),
-                                                              itemBuilder: (context, index) {
-                                                                dynamic item = appDataController.appDataRes.value.data!.command?[index];
-
-                                                                return GestureDetector(
-                                                                  onTap: () {
-                                                                    List<int> stockIds = [];
-                                                                    if(arguments != null) {
-                                                                      stockIds = arguments['stockIds'];
-                                                                    }
-                                                                    _categoryCreateController.handleGetStock('', stockIds, item['id']);
-                                                                    _categoryCreateController.key.value = item['title'];
-                                                                    Navigator.pop(context);
-                                                                  },
-                                                                  child: Container(
-                                                                    decoration: BoxDecoration(
-                                                                      color: ColorApp.backgroundPurple,
-                                                                      borderRadius: BorderRadius.circular(8),
-                                                                      border: Border.all(
-                                                                        width: 1,
-                                                                        color: const Color.fromRGBO(118, 118, 128, 0.12),
-                                                                      ),
-                                                                    ),
-                                                                    padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                                                                    margin: EdgeInsets.only(bottom: 16),
-                                                                    child: Text(
-                                                                      item['title'],
-                                                                      style: const TextStyle(
-                                                                        fontSize: 14,
-                                                                        letterSpacing: -0.14,
-                                                                        height: 1.4,
-                                                                        color: ColorApp.main,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                );
-                                                              },
-                                                            )
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ),
-
-                                                    SizedBox(height: 16),
-                                                    ButtonPrimary(title: 'Đóng', event: () {},)
-                                                  ],
-                                                ),
-                                              );
-                                            },
-                                          );
-                                        },
-                                        icon: SvgPicture.asset(
-                                          'assets/icons/lightbulb-on.svg',
-                                        )
-                                    ),
-                                  ),
-                                  Obx(
-                                      () => Container(
-                                        width: 32,
-                                        height: 32,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(20),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Color.fromRGBO(96, 60, 255, 0.48),
-                                              offset: Offset(0, 21),
-                                              blurRadius: 27,
-                                              spreadRadius: -10,
-                                            ),
-                                          ],
-                                          color: _categoryCreateController.key.value != '' ? null : ColorApp.backgroundGrey11,
-                                          gradient: _categoryCreateController.key.value != '' ? const LinearGradient(
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                            colors: [
-                                              Color(0xFF4A25E1), // #4A25E1
-                                              Color(0xFF7B5AFF), // #7B5AFF
-                                            ],
-                                            stops: [0.263, 0.864],
-                                            transform: GradientRotation(15.46 * (3.14159265359 / 180)),
-                                          ) : null,
-                                        ),
-                                        child: IconButton(
-                                            onPressed: () {
-                                              if(_categoryCreateController.key.value != '') {
-                                                List<int> stockIds = [];
-                                                if(arguments != null) {
-                                                  stockIds = arguments['stockIds'];
-                                                }
-                                                _categoryCreateController.handleGetStock(_categoryCreateController.key.value, stockIds);
-                                                _searchController.text = '';
-                                              }
-                                            },
-                                            icon: SvgPicture.asset(
-                                              _categoryCreateController.key.value != '' ? 'assets/icons/send-1.svg' : 'assets/icons/send.svg',
-                                            )
-                                        ),
-                                      )
-                                  )
-                                ],
-                              )
-                            ],
-                          ),
                         ),
                       ),
                     )
-                  ],
                 ),
+                Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color.fromRGBO(133, 112, 176, 0.08),
+                        offset: Offset(14, -17),
+                        blurRadius: 40,
+                        spreadRadius: 4,
+                      ),
+                    ],
+                  ),
+                  padding: EdgeInsets.all(16),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          Color(0xFF0015D3), // #0015D3
+                          Color(0xFF8B4CFC), // #8B4CFC
+                          Color(0xFF7B0975), // #7B0975
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: EdgeInsets.all(1),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      padding: EdgeInsets.all(15),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            height: 40,
+                            padding: EdgeInsets.only(bottom: 12),
+                            decoration: const BoxDecoration(
+                                border: Border(
+                                    bottom: BorderSide(width: 1, color: ColorApp.borderColor5)
+                                )
+                            ),
+                            child: TextField(
+                              controller: _searchController,
+                              onChanged: (value) {
+                                _categoryCreateController.key.value = value;
+                              },
+                              decoration: const InputDecoration(
+                                hintText: 'Nhập các từ khóa về danh mục của bạn',
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                              ),
+                              style: TextStyle(fontSize: 14, letterSpacing: -0.2),
+                              textAlignVertical: TextAlignVertical.top,
+                            ),
+                          ),
+                          SizedBox(height: 12),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                width: 32,
+                                height: 32,
+                                child: IconButton(
+                                    onPressed: () {
+                                      showModalBottomSheet(
+                                        context: context,
+                                        shape: const RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.vertical(top: Radius.circular(10)),
+                                        ),
+                                        backgroundColor: Colors.white,
+                                        builder: (context) {
+                                          return Padding(
+                                            padding: const EdgeInsets.all(24),
+                                            child: Column(
+                                              children: [
+                                                Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    const Text(
+                                                      'Câu lệnh gợi ý',
+                                                      style: TextStyle(
+                                                        fontSize: 16,
+                                                        height: 1.5,
+                                                        fontWeight: FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                    SizedBox(
+                                                      width: 24,
+                                                      height: 24,
+                                                      child: IconButton(
+                                                        icon: SvgPicture.asset('assets/icons/icon-x.svg'),
+                                                        onPressed: () => Navigator.pop(context),
+                                                        padding: EdgeInsets.zero,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                SizedBox(height: 16),
+                                                Expanded(
+                                                  child: SingleChildScrollView(
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        ListView.builder(
+                                                          itemCount: appDataController.appDataRes.value.data?.command?.length,
+                                                          shrinkWrap: true,
+                                                          physics: NeverScrollableScrollPhysics(),
+                                                          itemBuilder: (context, index) {
+                                                            dynamic item = appDataController.appDataRes.value.data!.command?[index];
+
+                                                            return GestureDetector(
+                                                              onTap: () {
+                                                                List<int> stockIds = [];
+                                                                if(arguments != null) {
+                                                                  stockIds = arguments['stockIds'];
+                                                                }
+                                                                _categoryCreateController.handleGetStock('', stockIds, item['id']);
+                                                                _categoryCreateController.key.value = item['title'];
+                                                                Navigator.pop(context);
+                                                              },
+                                                              child: Container(
+                                                                decoration: BoxDecoration(
+                                                                  color: ColorApp.backgroundPurple,
+                                                                  borderRadius: BorderRadius.circular(8),
+                                                                  border: Border.all(
+                                                                    width: 1,
+                                                                    color: const Color.fromRGBO(118, 118, 128, 0.12),
+                                                                  ),
+                                                                ),
+                                                                padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                                                margin: EdgeInsets.only(bottom: 16),
+                                                                child: Text(
+                                                                  item['title'],
+                                                                  style: const TextStyle(
+                                                                    fontSize: 14,
+                                                                    letterSpacing: -0.14,
+                                                                    height: 1.4,
+                                                                    color: ColorApp.main,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            );
+                                                          },
+                                                        )
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+
+                                                SizedBox(height: 16),
+                                                ButtonPrimary(title: 'Đóng', event: () {},)
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    },
+                                    icon: SvgPicture.asset(
+                                      'assets/icons/lightbulb-on.svg',
+                                    )
+                                ),
+                              ),
+                              Obx(
+                                      () => Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color.fromRGBO(96, 60, 255, 0.48),
+                                          offset: Offset(0, 21),
+                                          blurRadius: 27,
+                                          spreadRadius: -10,
+                                        ),
+                                      ],
+                                      color: _categoryCreateController.key.value != '' ? null : ColorApp.backgroundGrey11,
+                                      gradient: _categoryCreateController.key.value != '' ? const LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          Color(0xFF4A25E1), // #4A25E1
+                                          Color(0xFF7B5AFF), // #7B5AFF
+                                        ],
+                                        stops: [0.263, 0.864],
+                                        transform: GradientRotation(15.46 * (3.14159265359 / 180)),
+                                      ) : null,
+                                    ),
+                                    child: IconButton(
+                                        onPressed: () {
+                                          if(_categoryCreateController.key.value != '') {
+                                            List<int> stockIds = [];
+                                            if(arguments != null) {
+                                              stockIds = arguments['stockIds'];
+                                            }
+                                            _categoryCreateController.handleGetStock(_categoryCreateController.key.value, stockIds);
+                                            _searchController.text = '';
+                                          }
+                                        },
+                                        icon: SvgPicture.asset(
+                                          _categoryCreateController.key.value != '' ? 'assets/icons/send-1.svg' : 'assets/icons/send.svg',
+                                        )
+                                    ),
+                                  )
+                              )
+                            ],
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              ],
+            ),
           )
       ),
     );

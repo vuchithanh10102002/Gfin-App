@@ -105,6 +105,7 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
                 Row(
                   children: [
                     Container(
+                      clipBehavior: Clip.hardEdge,
                       width: 50,
                       height: 50,
                       decoration: BoxDecoration(
@@ -196,12 +197,12 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
                               ),
                             ),
                             SizedBox(height: 4),
-                            Text(widget.item['avg_profit_loss_txt'],
-                              style: const TextStyle(
-                                  fontSize: 12,
-                                  height: 1,
+                            Text('${widget.item['avg_profit_loss_txt'] != '' ? widget.item['avg_profit_loss_txt'] : '0.0'}%',
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  height: 1.43,
                                   fontWeight: FontWeight.w600,
-                                  color: ColorApp.colorGreen,
+                                  color: widget.item['avg_profit_loss'] == 0.0 ? ColorApp.colorYellow : (widget.item['avg_profit_loss'] > 0 ? ColorApp.colorGreen : ColorApp.colorRed),
                                   letterSpacing: -0.24
                               ),
                             ),

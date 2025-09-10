@@ -21,7 +21,7 @@ import '../app_controllers/user_controller.dart';
 
 class EditController extends GetxController {
   UserController userController = Get.find<UserController>();
-  final HomeController homeController = Get.find<HomeController>();
+  final HomeController homeController = Get.put(HomeController());
   Rx<User> userEdit = User(
     id: 0,
     email: '',

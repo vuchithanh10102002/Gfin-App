@@ -800,6 +800,45 @@ class CategoryFollowController extends GetxController {
     await _fetchSendQuickOrder(requestData);
   }
 
+  Future<void> reloadAllData() async {
+    try {
+      _isLoading.value = true;
+      _error.value = '';
+
+      // Reset trạng thái
+      _currentPage.value = 1;
+      _hasMoreData.value = true;
+
+      // Clear cache
+      _ownerDataCache.clear();
+      _ownerDataLoading.clear();
+      _stocksDataCache.clear();
+      _stocksDataLoading.clear();
+
+      // Clear data cũ
+      _pinnedItemsView.clear();
+      _pinnedItems.clear();
+      _unpinnedItems.clear();
+
+      // Load lại toàn bộ
+      await _loadfollowItems();              // follow data
+      await _loadPinnedItems();              // pinned
+      await _loadUnpinnedItems(page: 1, isInitial: true); // unpinned
+      await _loadOwnerDataForPinnedItems();  // owner data
+      await _loadStocksDataForPinnedItems(); // stocks data
+      await _getPortfolioHighest();          // portfolio highest
+    } catch (e) {
+      _error.value = 'Lỗi khi reload dữ liệu: ${e.toString()}';
+      Get.snackbar(
+        'Lỗi',
+        _error.value,
+        backgroundColor: Colors.red.shade100,
+      );
+    } finally {
+      _isLoading.value = false;
+    }
+  }
+
   @override
   void onClose() {
     scrollController.dispose();

@@ -32,7 +32,7 @@ class SliderController extends GetxController {
 
     try {
       final Map<String, dynamic> data = await accessServerRepository.postData(requestData.toMap());
-      print(data);
+      // print(data);
       // List<String> notifyTitles = data
       //     .map((item) => item['title']?.toString() ?? '')
       //     .where((title) => title.isNotEmpty)

@@ -55,11 +55,6 @@ class _CategoryFollowState extends State<CategoryFollow>
   final CategoryListController categoryListController =
       Get.put(CategoryListController());
 
-  List<Widget> items = List.generate(
-      8,
-      (index) => CategoryFollowItem(
-            item: null,
-          ));
   final UserController userController = Get.find<UserController>();
 
   int _getFilteredItemCount() {
@@ -568,7 +563,6 @@ class _CategoryFollowState extends State<CategoryFollow>
           ),
           SizedBox(height: 16),
 
-          // Sử dụng Obx để reactive với pinnedItemsView
           Obx(() {
             final tabItem = categoryFollowController.pinnedItemsView;
             final isLoading = categoryFollowController.isLoading;
@@ -576,7 +570,6 @@ class _CategoryFollowState extends State<CategoryFollow>
             final portfolioFollowData =
                 categoryFollowController.portfolioFollowRes.value.data;
 
-            // Tính toán có portfolio nào được follow không
             final hasFollowedFromAPI = portfolioFollowData?.isNotEmpty ?? false;
             final hasAnyFollowedPortfolios = hasFollowedFromAPI;
 
@@ -719,7 +712,9 @@ class _CategoryFollowState extends State<CategoryFollow>
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(20),
-                      child: CircularProgressIndicator(),
+                      child: CircularProgressIndicator(
+                        color: ColorApp.main,
+                      ),
                     ),
                   )
                 else

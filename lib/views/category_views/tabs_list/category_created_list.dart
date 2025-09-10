@@ -202,14 +202,14 @@ class _CategoryCreatedListState extends State<CategoryCreatedList>
         ),
         itemBuilder: (context, index) {
           // Loading more indicator
-          if (controller.isCurrentLoadingIndex(index)) {
-            return Container(
-              key: ValueKey('loading_$index'),
-              padding: const EdgeInsets.all(16),
-              alignment: Alignment.center,
-              child: const CircularProgressIndicator(color: ColorApp.main),
-            );
-          }
+          // if (controller.isCurrentLoadingIndex(index)) {
+          //   return Container(
+          //     key: ValueKey('loading_$index'),
+          //     padding: const EdgeInsets.all(16),
+          //     alignment: Alignment.center,
+          //     child: const CircularProgressIndicator(color: ColorApp.main),
+          //   );
+          // }
 
           if (index >= data.length) return const SizedBox.shrink();
 

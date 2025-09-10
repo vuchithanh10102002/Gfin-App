@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:gfin/views/widgets/button_primary.dart';
 import 'package:get/get.dart';
 
+import '../../app/routes.dart';
 import '../../controllers/package_controllers/package_controller.dart';
 import '../../services/response/api_status.dart';
 import '../../utils/colorApp.dart';
@@ -16,7 +17,7 @@ class NapG extends StatefulWidget {
 
 class _NapGState extends State<NapG> {
   final PackageController packageController = Get.put(PackageController());
-  PageController _pageController = PageController();
+  final PageController _pageController = PageController();
   int _currentIndex = 0;
   int _selectedItemIndex = -1;
 
@@ -24,7 +25,7 @@ class _NapGState extends State<NapG> {
   Widget build(BuildContext context) {
     return SafeArea(
         top: true,
-        bottom: false,
+        bottom: true,
         child: Scaffold(
           backgroundColor: Colors.white,
           appBar: AppBar(
@@ -244,7 +245,9 @@ class _NapGState extends State<NapG> {
                   return ButtonPrimary(
                       title: 'Tiếp tục${packageController.package.value['price'] != null && packageController.package.value['price'] != '' ? ' - Tổng cộng ${packageController.package.value['price']}' : ''}',
                       background: ColorApp.colorYellow,
-                      event: () {},
+                      event: () {
+                        Get.toNamed(Routes.napGcheck, arguments: packageController.package.value);
+                      },
                       textSize: 16
                   );
                 }

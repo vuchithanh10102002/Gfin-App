@@ -10,18 +10,19 @@ class LoginFacebookController extends GetxController {
   // AccessToken? accessToken;
 
   Future<void> checkIfIsLogged() async {
-    final accessToken = await FacebookAuth.instance.accessToken;
-    if (accessToken != null) {
-      final userDataValue = await FacebookAuth.instance.getUserData();
-      userData.value = toMapUser(userDataValue);
-      print(userData.value);
-      // this.accessToken = accessToken;
-      print('login facebook ${userData.value}');
-      Get.toNamed(Routes.home);
-    } else {
-      //
-    }
-    checking.value = false;
+    // final accessToken = await FacebookAuth.instance.accessToken;
+
+    // if (accessToken != null) {
+    //   final userDataValue = await FacebookAuth.instance.getUserData();
+    //   userData.value = toMapUser(userDataValue);
+    //   print(userData.value);
+    //   // this.accessToken = accessToken;
+    //   print('login facebook ${userData.value}');
+    //   Get.toNamed(Routes.home);
+    // } else {
+    //   //
+    // }
+    // checking.value = false;
   }
 
   User toMapUser(Map map) {

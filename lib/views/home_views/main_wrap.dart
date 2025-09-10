@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/controllers/home_controllers/home_controller.dart';
+import 'package:gfin/controllers/home_controllers/slider_controller.dart';
 import 'package:gfin/views/%20ranking_views/ranking_views.dart';
 import 'package:gfin/views/category_views/category_list_views.dart';
 import 'package:gfin/views/element/sidebar_filter.dart';
@@ -10,6 +11,8 @@ import 'package:gfin/views/g_views/g_view.dart';
 import 'package:get/get.dart';
 
 import '../../app/routes.dart';
+import '../../controllers/home_controllers/category_controllers/category_follow_controller.dart';
+import '../../controllers/home_controllers/category_controllers/category_list_controller.dart';
 import '../../utils/colorApp.dart';
 import 'home/home_screen.dart';
 
@@ -24,25 +27,10 @@ class MainWrap extends StatefulWidget {
 
 class _MainWrapState extends State<MainWrap> {
   HomeController homeController = Get.put(HomeController());
+  final CategoryFollowController categoryFollowController = Get.put(CategoryFollowController());
+  final CategoryListController categoryListController = Get.put(CategoryListController());
   UserController userController = Get.put(UserController());
-
-  @override
-  void initState() {
-    super.initState();
-    // final args = Get.arguments;
-    // if (args != null && args['page'] != null) {
-    //   WidgetsBinding.instance.addPostFrameCallback((_) {
-    //     homeController.goToTab(args['page']);
-    //     homeController.currentPage.value = args['page'];
-    //   });
-    // } else {
-    //   // Sử dụng page từ constructor
-    //   WidgetsBinding.instance.addPostFrameCallback((_) {
-    //     homeController.goToTab(widget.page);
-    //     homeController.currentPage.value = widget.page;
-    //   });
-    // }
-  }
+  final SliderController sliderController = Get.put(SliderController());
 
   @override
   Widget build(BuildContext context) {
@@ -374,7 +362,13 @@ class _MainWrapState extends State<MainWrap> {
           homeController.goToTab(page),
           setState(() {
             homeController.currentPage.value = page;
-          })
+          }),
+          if(page == 0) {
+            sliderController.initData(),
+            homeController.onInit(),
+            categoryFollowController.reloadAllData(),
+            categoryListController.reloadAllData()
+          }
         },
         child: Container(
             color: Colors.transparent,

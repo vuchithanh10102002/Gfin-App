@@ -50,7 +50,8 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
   void _showEditCategory() {
     showDialog(
       context: context,
-      builder: (context) => PopupEditCategory(item: widget.item,),
+      // useSafeArea: false,
+      builder: (context) => PopupEditCategory(item: widget.item, id: widget.portfolioId),
     );
   }
 
@@ -175,7 +176,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                       ],
                     )
                 ),
-                widget.item['profit_loss_percent_txt'] != '' ? Transform.translate(
+                Transform.translate(
                   offset: Offset(5, 0),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -190,7 +191,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                             borderRadius: BorderRadius.circular(4)
                         ),
                         child: Text(
-                          widget.item['profit_loss_percent_txt'],
+                          widget.item['profit_loss_percent_txt'] != '' ? widget.item['profit_loss_percent_txt'] : '0.00%',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                               fontSize: 14,
@@ -202,7 +203,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                       )
                     ],
                   ),
-                ) : SizedBox()
+                )
               ],
             ),
           ),
@@ -388,7 +389,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                Text(widget.item['matched_order_value'],
+                                Text(widget.item['matched_order_value'] ?? '',
                                   style: const TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.w700,

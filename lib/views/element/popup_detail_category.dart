@@ -52,7 +52,7 @@ class PopupDetailCategory extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      flex: 191,
+                      // flex: 191,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -94,7 +94,7 @@ class PopupDetailCategory extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                        flex: 100,
+                        // flex: 100,
                         child: Column(
                           children: [
                             Row(

@@ -53,6 +53,7 @@ class _UserItemState extends State<UserItem> with SingleTickerProviderStateMixin
                 ),
                 SizedBox(width: 12),
                 Container(
+                  clipBehavior: Clip.hardEdge,
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
@@ -65,6 +66,7 @@ class _UserItemState extends State<UserItem> with SingleTickerProviderStateMixin
                     errorBuilder: (context, error, stackTrace) => Image.asset(
                       'assets/images/user.png',
                     ),
+                    fit: BoxFit.cover,
                   )
                       : Image.asset('assets/images/user.png'),
                 ),

@@ -7,4 +7,5 @@ class Configs {
 
   // static String getAppId = 'api/get-app-id?app_name=gfin';
   static String getAppId = 'https://webpx.vn/api/get-app-id?app_name=chatbot_tuvi';
+  static String youtubeLink = 'vnd.youtube:SIz8J38nc7A';
 }

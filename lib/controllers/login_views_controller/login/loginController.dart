@@ -132,13 +132,13 @@ class LoginController extends GetxController {
 
       await saveCredentials(email, password);
 
-      Get.snackbar(
-        'Thông báo',
-        'Đăng nhập thành công.',
-        icon: const Icon(Icons.check, color: Colors.green),
-        colorText: Colors.white,
-        backgroundColor: const Color(0xFF312E2E),
-      );
+      // Get.snackbar(
+      //   'Thông báo',
+      //   'Đăng nhập thành công.',
+      //   icon: const Icon(Icons.check, color: Colors.green),
+      //   colorText: Colors.white,
+      //   backgroundColor: const Color(0xFF312E2E),
+      // );
       // Tới màn hình Home
       Get.offAllNamed(Routes.home);
 

@@ -169,11 +169,12 @@ class CategoryEditController extends GetxController {
     }
   }
 
-  Future<void> _fetchStockAdd(RequestData req, int id) async {
+  Future<void> _fetchStockEdit(RequestData req, int id) async {
     try {
       final data = await accessServerRepository.postData(req.toMap());
 
       await handleGetStockPortFolio(id);
+      await categoryController.handleGetStockPortFolio(id);
       Get.snackbar(
         'Thành công',
         'Sửa mã cổ phiếu thành công!',
@@ -183,6 +184,7 @@ class CategoryEditController extends GetxController {
         duration: Duration(seconds: 2),
         icon: const Icon(Icons.check_circle, color: Colors.white),
       );
+
     } catch(e, s) {
       s.printError();
     }
@@ -325,7 +327,7 @@ class CategoryEditController extends GetxController {
     await _fetchEditPortFolio(requestData, id);
   }
 
-  Future<void> handleAddStock(int portfolio_id, int stock_id, String nguongmua, String nguongban, String catlo, String nav, String content) async {
+  Future<void> handleEditStock(int portfolio_id, int stock_id, String nguongmua, String nguongban, String catlo, String nav, String content) async {
     validateNguongMua(nguongmua);
     validateNguongBan(nguongban);
     validateCatLo(catlo);
@@ -357,7 +359,7 @@ class CategoryEditController extends GetxController {
         }),
       );
 
-      await _fetchStockAdd(requestData, portfolio_id);
+      await _fetchStockEdit(requestData, portfolio_id);
     }
   }
 }

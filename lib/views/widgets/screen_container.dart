@@ -32,21 +32,21 @@ class ScreenContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return
-      Stack(
-        children: [
-          Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                  image: title != null ? const AssetImage('assets/images/background_2.png') : const AssetImage('assets/images/background.png'),
-                  fit: BoxFit.cover,
-                  alignment: Alignment.bottomCenter
+    return SafeArea(
+        child: Stack(
+          children: [
+            Container(
+              width: double.infinity,
+              height: double.infinity,
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                    image: title != null ? const AssetImage('assets/images/background_2.png') : const AssetImage('assets/images/background.png'),
+                    fit: BoxFit.cover,
+                    alignment: Alignment.bottomCenter
+                ),
               ),
-            ),
-            child:
-            title != null ?
+              child:
+              title != null ?
               Scaffold(
                 backgroundColor: bg_color,
                 appBar: AppBar(
@@ -73,26 +73,26 @@ class ScreenContainer extends StatelessWidget {
                   actions: action,
                 ),
                 body:
-                  SingleChildScrollView(
-                    physics: const ClampingScrollPhysics(),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: padding),
-                      decoration: BoxDecoration(
-                        gradient: gradient ? const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFFE7F4EF),
-                            Color(0xFFDBDEF8),
-                            Color(0xFFFBFBFC),
-                          ],
-                          stops: [0.12, 0.52, 0.97],
-                        ) : null,
-                        color: gradient ? null : content_color,
-                      ),
-                      child: widget,
+                SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: padding),
+                    decoration: BoxDecoration(
+                      gradient: gradient ? const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFFE7F4EF),
+                          Color(0xFFDBDEF8),
+                          Color(0xFFFBFBFC),
+                        ],
+                        stops: [0.12, 0.52, 0.97],
+                      ) : null,
+                      color: gradient ? null : content_color,
                     ),
+                    child: widget,
                   ),
+                ),
               )
                   :
               Scaffold(
@@ -131,25 +131,25 @@ class ScreenContainer extends StatelessWidget {
                   ),
                 ),
               ),
-          ),
+            ),
 
-          if(button_title != null)
-            Positioned(
-              bottom: 0,
-              right: 15,
-              left: 15,
-              child: Container(
-                color: Colors.transparent,
-                padding: const EdgeInsets.fromLTRB(15, 0, 15, 29),
-                child: ButtonPrimary(
-                    title: button_title ?? '',
-                    background: button_color ?? ColorApp.main,
-                    event: event, radius: 12
-                ),
+            if(button_title != null)
+              Positioned(
+                  bottom: 0,
+                  right: 15,
+                  left: 15,
+                  child: Container(
+                    color: Colors.transparent,
+                    padding: const EdgeInsets.fromLTRB(15, 0, 15, 29),
+                    child: ButtonPrimary(
+                        title: button_title ?? '',
+                        background: button_color ?? ColorApp.main,
+                        event: event, radius: 12
+                    ),
+                  )
               )
-            )
-        ],
-      );
-
+          ],
+        )
+    );
   }
 }

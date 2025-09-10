@@ -13,13 +13,14 @@ import '../../services/response/api_response.dart';
 import '../../services/response/api_status.dart';
 import '../app_controllers/user_controller.dart';
 import '../login_views_controller/login/loginController.dart';
+import 'category_controllers/category_follow_controller.dart';
 
 class HomeController extends GetxController {
   final AccessServerRepository accessServerRepository = AccessServerRepository();
   final SearchPortfolioController searchPortfolioController = Get.put(SearchPortfolioController());
+  final CategoryFollowController categoryFollowController = Get.put(CategoryFollowController());
 
-  final Rx<ApiResponse<List<String>>> globalNotifyList =
-      ApiResponse<List<String>>.completed(null).obs;
+  final Rx<ApiResponse<List<String>>> globalNotifyList = ApiResponse<List<String>>.completed(null).obs;
 
   final List<Map<String, dynamic>> tabItems = [
     {

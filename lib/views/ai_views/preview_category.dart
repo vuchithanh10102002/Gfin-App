@@ -308,61 +308,72 @@ class _PreviewCategoryState extends State<PreviewCategory> {
                         ),
                       ),
                       SizedBox(height: 6),
-                      Container(
-                        width: 100,
-                        height: 100,
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            color: ColorApp.backgroundPurple
-                        ),
-                        clipBehavior: Clip.hardEdge,
-                        child: Stack(
-                          clipBehavior: Clip.hardEdge,
-                          children: [
-                            if(_categoryCreateController.image.value != '') ...[
-                              Image.network(
-                                _categoryCreateController.image.value,
-                                width: 100,
-                                height: 100,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) => Image.asset(
-                                  'assets/images/image.png',
-                                  width: 100,
-                                  height: 100,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  bottom: 0,
-                                  child: Container(
-                                    width: double.infinity,
-                                    height: 24,
-                                    color: Color.fromRGBO(152, 100, 255, 0.5),
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        if(arguments['stockAdd'] == null && arguments['stockEdit'] == null) {
-                                          _pickImageFromGallery();
-                                        }
-                                      },
-                                      child: SvgPicture.asset('assets/icons/camera.svg'),
+                      Obx(
+                          () => Container(
+                            width: 100,
+                            height: 100,
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                color: ColorApp.backgroundPurple
+                            ),
+                            clipBehavior: Clip.hardEdge,
+                            child: Stack(
+                              clipBehavior: Clip.hardEdge,
+                              children: [
+                                if(_categoryCreateController.image.value != '') ...[
+                                  Image.network(
+                                    _categoryCreateController.image.value,
+                                    width: 100,
+                                    height: 100,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) => Image.asset(
+                                      'assets/images/image.png',
+                                      width: 100,
+                                      height: 100,
+                                      fit: BoxFit.cover,
                                     ),
+                                  ),
+                                  Positioned(
+                                      left: 0,
+                                      right: 0,
+                                      bottom: 0,
+                                      child: Container(
+                                        width: double.infinity,
+                                        height: 24,
+                                        color: Color.fromRGBO(152, 100, 255, 0.5),
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            if(arguments == null) {
+                                              _pickImageFromGallery();
+                                            } else {
+                                              if(arguments['stockAdd'] == null && arguments['stockEdit'] == null) {
+                                                _pickImageFromGallery();
+                                              }
+                                            }
+
+
+                                          },
+                                          child: SvgPicture.asset('assets/icons/camera.svg'),
+                                        ),
+                                      )
+                                  ),
+                                ] else
+                                  Center(
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          if(arguments == null) {
+                                            _pickImageFromGallery();
+                                          }
+                                          if(arguments != null && (arguments['stockAdd'] == null || arguments['stockEdit'] == null)) {
+                                            _pickImageFromGallery();
+                                          }
+                                        },
+                                        child: SvgPicture.asset('assets/icons/camera-2.svg'),
+                                      )
                                   )
-                              ),
-                            ] else
-                              Center(
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      if(arguments != null && (arguments['stockAdd'] == null || arguments['stockEdit'] == null)) {
-                                        _pickImageFromGallery();
-                                      }
-                                    },
-                                    child: SvgPicture.asset('assets/icons/camera-2.svg'),
-                                  )
-                              )
-                          ],
-                        ),
+                              ],
+                            ),
+                          )
                       ),
                       SizedBox(height: 16),
                       TextInputContainer(

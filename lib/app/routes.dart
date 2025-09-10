@@ -14,6 +14,7 @@ import 'package:gfin/views/g_views/g_view_element/success_view.dart';
 import 'package:gfin/views/g_views/g_view_element/thunhap_detail.dart';
 import 'package:gfin/views/g_views/g_view_element/xacnhan_view.dart';
 import 'package:gfin/views/g_views/nap_g.dart';
+import 'package:gfin/views/g_views/nap_g_check.dart';
 import 'package:gfin/views/home_views/main_wrap.dart';
 import 'package:gfin/views/login_views/login/login_screen.dart';
 import 'package:gfin/views/login_views/password/accuracy_otp_screen.dart';
@@ -60,6 +61,7 @@ class Routes {
   static const updatePassword = '/update-password';
   static const ticket = '/ticket';
   static const editEmail = '/edit-email';
+  static const napGcheck = '/nap-g-check';
 
   static final routes = [
     GetPage(name: splashScreen, page: () => SplashScreen()),
@@ -90,6 +92,7 @@ class Routes {
     GetPage(name: updatePassword, page: () => UpdatePassword()),
     GetPage(name: ticket, page: () => TicketView()),
     GetPage(name: editEmail, page: () => EditEmail()),
+    GetPage(name: napGcheck, page: () => NapGCheck(item: Get.arguments)),
     GetPage(name: home, page: () => MainWrap()),
   ];
 

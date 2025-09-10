@@ -21,6 +21,7 @@ import '../../controllers/app_controllers/app_data_controller.dart';
 import '../../controllers/ranking_controllers/send_rate_controller.dart';
 import '../../services/response/api_status.dart';
 import '../element/category_follow_item.dart';
+import '../element/popup_confirm_follow.dart';
 import '../element/popup_error.dart';
 
 
@@ -182,6 +183,35 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
     showDialog(
       context: context,
       builder: (context) => PopupReport(id: id),
+    );
+  }
+
+  void _showPopupConfirmFollow(int coin, int id, bool checkAdmin) {
+    showDialog(
+      context: context,
+      builder: (context) => PopupConfirmFollow(
+        title: 'Theo dõi danh mục',
+        event: () async {
+          categoryController.updateButtonState(id, isFollowing: true, isAdmin: checkAdmin);
+          await categoryController.handleFollowPortfolio(id);
+        },
+        g_coin: coin,
+      ),
+    );
+  }
+
+  void _showPopupConfirmUnFollow(int id, bool checkAdmin) {
+    showDialog(
+      context: context,
+      builder: (context) => PopupError(
+        title: 'Bỏ theo dõi danh mục',
+        content: 'Bạn có muốn bỏ theo dõi danh mục này không. Nếu bỏ theo dõi mọi chi phí để theo dõi sẽ không thể hoàn lại!',
+        textButton: 'Xác nhận',
+        event: () async {
+          categoryController.updateButtonState(id, isFollowing: false, isAdmin: checkAdmin);
+          await categoryController.handleUnFollowPortfolio(id);
+        },
+      ),
     );
   }
 
@@ -978,14 +1008,17 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                             });
                                           } else {
                                             if(appDataController.appDataRes.value.data?.followingPortfolio != null && appDataController.appDataRes.value.data!.followingPortfolio.contains(portfolio.id)) {
-                                              categoryController.updateButtonState(portfolio.id, isFollowing: false, isAdmin: checkAdmin);
-                                              await categoryController.handleUnFollowPortfolio(portfolio.id);
+                                              _showPopupConfirmUnFollow(portfolio.id, checkAdmin);
                                             } else {
                                               if(portfolio.total_followers == portfolio.limit_followers) {
 
                                               } else {
-                                                categoryController.updateButtonState(portfolio.id, isFollowing: true, isAdmin: checkAdmin);
-                                                await categoryController.handleFollowPortfolio(portfolio.id);
+                                                if(userController.userRes.value.data!.g_points > portfolio.fee) {
+                                                  _showPopupConfirmFollow(portfolio.fee, portfolio.id, checkAdmin);
+                                                } else {
+                                                  showDialogError(error: 'Bạn không có đủ g_coin để theo dõi danh mục này!');
+                                                }
+
                                               }
                                             }
                                           }
@@ -1038,7 +1071,7 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                                   children: [
                                                     TextSpan(
                                                       text: '${portfolio.total_followers} / ',
-                                                      style: const TextStyle(
+                                                      style: const TextStyle( 
                                                           color: ColorApp.textPrimary,
                                                           fontSize: 14,
                                                           fontWeight: FontWeight.w600,
