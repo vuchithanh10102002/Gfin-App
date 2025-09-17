@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gfin/controllers/app_controllers/app_data_controller.dart';
@@ -31,6 +33,10 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
   AppDataController appDataController = Get.find<AppDataController>();
   UserController userController = Get.find<UserController>();
 
+  @override
+  void initState() {
+    super.initState();
+  }
 
   void _showPopup() {
     showDialog(
@@ -57,14 +63,16 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
           title: 'Bỏ theo dõi danh mục',
           content: 'Bạn có muốn bỏ theo dõi danh mục này không. Nếu bỏ theo dõi mọi chi phí để theo dõi sẽ không thể hoàn lại!',
         textButton: 'Xác nhận',
-        event: () => categoryController.handleUnFollowPortfolio(widget.data!.id),
+        event: () async {
+          await categoryController.handleUnFollowPortfolio(widget.data!.id);
+          categoryController.update();
+        },
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    print(userController.userRes.value.data?.g_points);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -110,94 +118,97 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
                         overflow: TextOverflow.ellipsis,
                       ),
                       SizedBox(height: 4),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                                color: ColorApp.backgroundGrey3,
-                                borderRadius: BorderRadius.circular(2)
-                            ),
-                            child: RichText(
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: widget.data?.avg_profit_loss_txt ?? '',
-                                    style: TextStyle(
-                                        color: widget.data?.avg_profit_loss != null && widget.data!.avg_profit_loss == 0.0 ? ColorApp.colorYellow : (widget.data!.avg_profit_loss != null && widget.data!.avg_profit_loss > 0 ? ColorApp.colorGreen : ColorApp.colorRed),
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1,
-                                        letterSpacing: 0.2
-                                    ),
-                                  ),
-                                  const TextSpan(
-                                    text: '/7d',
-                                    style: TextStyle(
-                                        color: ColorApp.textGrey2,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1,
-                                        letterSpacing: 0.2
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 4),
-                          Container(
-                            padding: EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                                color: ColorApp.backgroundPurple,
-                                borderRadius: BorderRadius.circular(2)
-                            ),
-                            child: RichText(
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '${widget.data?.total_stock_symbols ?? '0'} mã',
-                                    style: const TextStyle(
-                                        color: ColorApp.main,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w500,
-                                        height: 1,
-                                        letterSpacing: 0.2
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 4),
-                          Container(
-                              padding: EdgeInsets.symmetric(vertical: 3, horizontal: 4),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(4),
                               decoration: BoxDecoration(
-                                  color: Color.fromRGBO(232, 181, 14, 0.2),
-                                  borderRadius: BorderRadius.circular(2),
-                                  border: Border.all(width: 1, color: ColorApp.colorYellow)
+                                  color: ColorApp.backgroundGrey3,
+                                  borderRadius: BorderRadius.circular(2)
                               ),
-                              child:
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  SvgPicture.asset(
-                                    'assets/icons/star.svg',
-                                  ),
-                                  SizedBox(width: 2),
-                                 Text(
-                                   widget.data!.avg_star.toString(),
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w500,
-                                      height: 1,
+                              child: RichText(
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: widget.data?.avg_profit_loss_txt ?? '',
+                                      style: TextStyle(
+                                          color: widget.data?.avg_profit_loss != null && widget.data!.avg_profit_loss == 0.0 ? ColorApp.colorYellow : (widget.data!.avg_profit_loss != null && widget.data!.avg_profit_loss > 0 ? ColorApp.colorGreen : ColorApp.colorRed),
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w500,
+                                          height: 1,
+                                          letterSpacing: 0.2
+                                      ),
                                     ),
-                                  )
-                                ],
-                              )
-                          )
-                        ],
+                                    const TextSpan(
+                                      text: '/7d',
+                                      style: TextStyle(
+                                          color: ColorApp.textGrey2,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w500,
+                                          height: 1,
+                                          letterSpacing: 0.2
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Container(
+                              padding: EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                  color: ColorApp.backgroundPurple,
+                                  borderRadius: BorderRadius.circular(2)
+                              ),
+                              child: RichText(
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '${widget.data?.total_stock_symbols ?? '0'} mã',
+                                      style: const TextStyle(
+                                          color: ColorApp.main,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w500,
+                                          height: 1,
+                                          letterSpacing: 0.2
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Container(
+                                padding: EdgeInsets.symmetric(vertical: 3, horizontal: 4),
+                                decoration: BoxDecoration(
+                                    color: Color.fromRGBO(232, 181, 14, 0.2),
+                                    borderRadius: BorderRadius.circular(2),
+                                    border: Border.all(width: 1, color: ColorApp.colorYellow)
+                                ),
+                                child:
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    SvgPicture.asset(
+                                      'assets/icons/star.svg',
+                                    ),
+                                    SizedBox(width: 2),
+                                    Text(
+                                      widget.data!.avg_star.toString(),
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w500,
+                                        height: 1,
+                                      ),
+                                    )
+                                  ],
+                                )
+                            )
+                          ],
+                        ),
                       )
                     ],
                   )

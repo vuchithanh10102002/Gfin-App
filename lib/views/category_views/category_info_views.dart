@@ -912,6 +912,7 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                       child: Row(
                                         children: [
                                           Container(
+                                            clipBehavior: Clip.hardEdge,
                                             width: 55,
                                             height: 55,
                                             decoration: BoxDecoration(

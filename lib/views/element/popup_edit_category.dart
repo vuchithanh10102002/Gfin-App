@@ -35,17 +35,16 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
   void initState() {
     super.initState();
 
-    _nguongmuaController.text = "${widget.item['purchase_threshold_low']}-${widget.item['purchase_threshold_high']}";
-    _nguongbanController.text = "${widget.item['sell_threshold_low']}-${widget.item['sell_threshold_high']}";
-    _catloController.text = widget.item['stop_loss_value'];
-    _navController.text = widget.item['nav_percent'];
+    _nguongmuaController.text = widget.item['purchase_threshold_low'] != 'N/A' && widget.item['purchase_threshold_high'] != 'N/A' ? "${widget.item['purchase_threshold_low']}-${widget.item['purchase_threshold_high']}" : '';
+    _nguongbanController.text = widget.item['sell_threshold_low'] != 'N/A' && widget.item['sell_threshold_high'] != 'N/A' ? "${widget.item['sell_threshold_low']}-${widget.item['sell_threshold_high']}" : '';
+    _catloController.text = widget.item['stop_loss_value'] != 'N/A' ? widget.item['stop_loss_value'] : '';
+    _navController.text = widget.item['nav_percent'] != 'N/A' ? widget.item['nav_percent'] : '';
     _contentController.text = widget.item['ghichu'];
   }
 
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
-    print(categoryEditController.portFolioRes.value.data);
     return Dialog(
       // insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
       shape: RoundedRectangleBorder(
@@ -96,7 +95,6 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
                     Column(
                       children: [
                         Obx(() {
-
                           return TextInputContainer(
                             controller: _nguongmuaController,
                             label: 'Ngưỡng mua',
@@ -112,54 +110,258 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
                           );
                         }),
                         const SizedBox(height: 16),
-                        Obx(() {
-                          return TextInputContainer(
-                            controller: _nguongbanController,
-                            label: 'Ngưỡng bán',
-                            textHint: '25-27',
-                            requiredValue: false,
-                            event: () {},
-                            error: categoryEditController
-                                .nguongbanError.value.isNotEmpty,
-                            errorText:
-                            categoryEditController.nguongbanError.value,
-                            sizeLabel: 14,
-                            radius: 6,
-                            borderColor: ColorApp.borderColor11,
-                          );
-                        }),
+                        Stack(
+                          children: [
+                            Obx(() {
+                              return TextInputContainer(
+                                controller: _nguongbanController,
+                                label: 'Ngưỡng bán',
+                                textHint: '25-27',
+                                requiredValue: false,
+                                event: () {},
+                                error: categoryEditController
+                                    .nguongbanError.value.isNotEmpty,
+                                errorText:
+                                categoryEditController.nguongbanError.value,
+                                sizeLabel: 14,
+                                radius: 6,
+                                borderColor: ColorApp.borderColor11,
+                              );
+                            }),
+                            Positioned(
+                                top: 0,
+                                right: 0,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    GestureDetector(
+                                        onTap: () {
+                                          categoryEditController.validateNguongMua(_nguongmuaController.text);
+                                          if(categoryEditController.nguongmuaError.value == '' && _nguongmuaController.text != '') {
+                                            final parts = _nguongmuaController.text.split('-');
+
+                                            final start = double.parse(parts[0]);
+                                            final end = double.parse(parts[1]);
+
+                                            _nguongbanController.text = '${start * 0.05 + start}-${end * 0.05 + end}';
+                                          }
+                                        },
+                                        child: Text(
+                                          '+5%',
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: ColorApp.colorGreen
+                                          ),
+                                        )
+                                    ),
+                                    SizedBox(width: 5),
+                                    GestureDetector(
+                                        onTap: () {
+                                          categoryEditController.validateNguongMua(_nguongmuaController.text);
+                                          if(categoryEditController.nguongmuaError.value == '' && _nguongmuaController.text != '') {
+                                            final parts = _nguongmuaController.text.split('-');
+
+                                            final start = double.parse(parts[0]);
+                                            final end = double.parse(parts[1]);
+
+                                            _nguongbanController.text = '${start * 0.1 + start}-${end * 0.1 + end}';
+                                          }
+                                        },
+                                        child: Text(
+                                          '+10%',
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: ColorApp.colorGreen
+                                          ),
+                                        )
+                                    ),
+                                    SizedBox(width: 5),
+                                    GestureDetector(
+                                        onTap: () {
+                                          categoryEditController.validateNguongMua(_nguongmuaController.text);
+                                          if(categoryEditController.nguongmuaError.value == '' && _nguongmuaController.text != '') {
+                                            final parts = _nguongmuaController.text.split('-');
+
+                                            final start = double.parse(parts[0]);
+                                            final end = double.parse(parts[1]);
+
+                                            _nguongbanController.text = '${start * 0.2 + start}-${end * 0.2 + end}';
+                                          }
+                                        },
+                                        child: Text(
+                                          '+20%',
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: ColorApp.colorGreen
+                                          ),
+                                        )
+                                    ),
+                                  ],
+                                )
+                            )
+                          ],
+                        ),
                         const SizedBox(height: 16),
-                        Obx(() {
-                          return TextInputContainer(
-                            controller: _catloController,
-                            label: 'Cắt lỗ',
-                            textHint: '20.8',
-                            requiredValue: false,
-                            event: () {},
-                            error: categoryEditController
-                                .catloError.value.isNotEmpty,
-                            errorText: categoryEditController.catloError.value,
-                            sizeLabel: 14,
-                            radius: 6,
-                            borderColor: ColorApp.borderColor11,
-                          );
-                        }),
+                        Stack(
+                          children: [
+                            Obx(() {
+                              return TextInputContainer(
+                                controller: _catloController,
+                                label: 'Cắt lỗ',
+                                textHint: '20.8',
+                                requiredValue: false,
+                                event: () {},
+                                error: categoryEditController
+                                    .catloError.value.isNotEmpty,
+                                errorText: categoryEditController.catloError.value,
+                                sizeLabel: 14,
+                                radius: 6,
+                                borderColor: ColorApp.borderColor11,
+                              );
+                            }),
+                            Positioned(
+                                top: 0,
+                                right: 0,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    GestureDetector(
+                                        onTap: () {
+                                          categoryEditController.validateNguongMua(_nguongmuaController.text);
+                                          if(categoryEditController.nguongmuaError.value == '' && _nguongmuaController.text != '') {
+                                            final parts = _nguongmuaController.text.split('-');
+
+                                            final start = double.parse(parts[0]);
+
+                                            _catloController.text = '${start - start * 0.05}';
+                                          }
+                                        },
+                                        child: Text(
+                                          '-5%',
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                            color: ColorApp.colorRed
+                                          ),
+                                        )
+                                    ),
+                                    SizedBox(width: 5),
+                                    GestureDetector(
+                                        onTap: () {
+                                          categoryEditController.validateNguongMua(_nguongmuaController.text);
+                                          if(categoryEditController.nguongmuaError.value == '' && _nguongmuaController.text != '') {
+                                            final parts = _nguongmuaController.text.split('-');
+
+                                            final start = double.parse(parts[0]);
+
+                                            _catloController.text = '${start - start * 0.1}';
+                                          }
+                                        },
+                                        child: Text(
+                                          '-10%',
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: ColorApp.colorRed
+                                          ),
+                                        )
+                                    ),
+                                    SizedBox(width: 5),
+                                    GestureDetector(
+                                        onTap: () {
+                                          categoryEditController.validateNguongMua(_nguongmuaController.text);
+                                          if(categoryEditController.nguongmuaError.value == '' && _nguongmuaController.text != '') {
+                                            final parts = _nguongmuaController.text.split('-');
+
+                                            final start = double.parse(parts[0]);
+
+                                            _catloController.text = '${start - start * 0.2}';
+                                          }
+                                        },
+                                        child: Text(
+                                          '-20%',
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: ColorApp.colorRed
+                                          ),
+                                        )
+                                    ),
+                                  ],
+                                )
+                            )
+                          ],
+                        ),
                         const SizedBox(height: 16),
-                        Obx(() {
-                          return TextInputContainer(
-                            controller: _navController,
-                            label: '%NAV',
-                            textHint: '0.9%',
-                            requiredValue: false,
-                            event: () {},
-                            error: categoryEditController
-                                .navError.value.isNotEmpty,
-                            errorText: categoryEditController.navError.value,
-                            sizeLabel: 14,
-                            radius: 6,
-                            borderColor: ColorApp.borderColor11,
-                          );
-                        }),
+                        Stack(
+                          children: [
+                            Obx(() {
+                              return TextInputContainer(
+                                controller: _navController,
+                                label: '%NAV',
+                                textHint: '0.9%',
+                                requiredValue: false,
+                                event: () {},
+                                error: categoryEditController
+                                    .navError.value.isNotEmpty,
+                                errorText: categoryEditController.navError.value,
+                                sizeLabel: 14,
+                                radius: 6,
+                                borderColor: ColorApp.borderColor11,
+                              );
+                            }),
+                            Positioned(
+                                top: 0,
+                                right: 0,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    GestureDetector(
+                                        onTap: () {
+                                          _navController.text = '10%';
+                                        },
+                                        child: Text(
+                                          '10%',
+                                          style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                          ),
+                                        )
+                                    ),
+                                    SizedBox(width: 5),
+                                    GestureDetector(
+                                        onTap: () {
+                                          _navController.text = '20%';
+                                        },
+                                        child: Text(
+                                          '20%',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        )
+                                    ),
+                                    SizedBox(width: 5),
+                                    GestureDetector(
+                                        onTap: () {
+                                          _navController.text = '30%';
+                                        },
+                                        child: Text(
+                                          '30%',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        )
+                                    ),
+                                  ],
+                                )
+                            )
+                          ],
+                        ),
                         const SizedBox(height: 16),
                         TextInputContainer(
                           controller: _contentController,

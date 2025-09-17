@@ -125,7 +125,8 @@ class _MainWrapState extends State<MainWrap> {
                                   const SizedBox(width: 8),
                                   if (userController
                                           .userRes.value.data?.level !=
-                                      0)
+                                      0 && userController
+                                      .userRes.value.data?.level != null)
                                     SvgPicture.asset(
                                       'assets/icons/Vip${userController.userRes.value.data?.level}.svg',
                                       fit: BoxFit.cover,

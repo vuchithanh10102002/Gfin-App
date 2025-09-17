@@ -10,12 +10,14 @@ import 'package:gfin/controllers/home_controllers/home_controller.dart';
 import '../../models/login/request_data.dart';
 import '../../services/repository/access_server_repository.dart';
 import '../../services/response/api_response.dart';
+import '../home_controllers/category_views/portfolio_create_controller.dart';
 
 class StockAddController extends GetxController {
   final AccessServerRepository accessServerRepository = AccessServerRepository();
   final CategoryController categoryController = Get.find<CategoryController>();
   final CategoryListController categoryListController = Get.find<CategoryListController>();
   final CategoryEditController categoryEditController = Get.put(CategoryEditController());
+  final PortfolioCreateController portfolioCreateController = Get.put(PortfolioCreateController());
 
   final Rx<ApiResponse<List<dynamic>>> stockAddRes = ApiResponse<List<dynamic>>.completed(null).obs;
 
@@ -41,14 +43,38 @@ class StockAddController extends GetxController {
       setStockAddRes(ApiResponse.completed(data));
 
       // Get.until((route) => route.settings.name == '/home');
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (Get.isSnackbarOpen) {
           Get.closeCurrentSnackbar();
         }
-        Future.delayed(Duration(milliseconds: 200), () {
+
+        // Navigation với delay để tránh conflict
+        await Future.delayed(const Duration(milliseconds: 200));
+
+        // Safe navigation back
+        if (Get.context != null && Navigator.canPop(Get.context!)) {
           Get.back();
-          Get.back();
-        });
+
+          await Future.delayed(const Duration(milliseconds: 100));
+
+          if (Get.context != null && Navigator.canPop(Get.context!)) {
+            Get.back();
+          }
+        }
+
+        // Refresh controllers sau navigation với delay
+        await Future.delayed(const Duration(milliseconds: 300));
+
+        try {
+          if (Get.isRegistered<PortfolioCreateController>()) {
+            final portfolioController = Get.find<PortfolioCreateController>();
+            if (portfolioController.isInitialized) {
+              await portfolioController.refreshCurrentTab();
+            }
+          }
+        } catch (e) {
+          print('Error refreshing PortfolioCreateController: $e');
+        }
       });
 
       if(checkEdit) {

@@ -558,10 +558,8 @@ class _SidebarFilterState extends State<SidebarFilter> {
                                 sortController.applyFilters();
                                 if(portfolioCreateController.checkTabFollow.value) {
                                   portfolioFollowController.changeSort();
-                                  print('alooo');
                                 } else {
                                   portfolioCreateController.changeSort();
-                                  print('vvvvvvvvvvvvv');
                                 }
                                 Get.back();
                               },

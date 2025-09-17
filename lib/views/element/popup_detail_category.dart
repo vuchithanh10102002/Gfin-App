@@ -1,15 +1,63 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:gfin/views/element/popup_recommend.dart';
 import 'package:gfin/views/widgets/button_primary.dart';
 
 import '../../utils/colorApp.dart';
 
-class PopupDetailCategory extends StatelessWidget {
+
+class PopupDetailCategory extends StatefulWidget {
   const PopupDetailCategory({super.key, required this.event, required this.stock, required this.portfolioId});
+
   final void Function() event;
   final dynamic stock;
   final int portfolioId;
+
+  @override
+  _PopupDetailCategoryState createState() => _PopupDetailCategoryState();
+}
+
+class _PopupDetailCategoryState extends State<PopupDetailCategory> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startScrolling());
+  }
+
+  void _startScrolling() async {
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    if (!_scrollController.hasClients) return;
+
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    if (maxScroll == 0) return;
+
+    while (mounted) {
+      await _scrollController.animateTo(
+        maxScroll,
+        duration: const Duration(seconds: 10),
+        curve: Curves.easeInOut,
+      );
+
+      await Future.delayed(const Duration(seconds: 1));
+
+      await _scrollController.animateTo(
+        0,
+        duration: const Duration(seconds: 10),
+        curve: Curves.easeInOut,
+      );
+
+      await Future.delayed(const Duration(seconds: 1));
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +104,7 @@ class PopupDetailCategory extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(stock['title'],
+                          Text(widget.stock['title'],
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -76,14 +124,19 @@ class PopupDetailCategory extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Expanded(
-                                child: Text(
-                                  stock['organ_name'],
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.43,
+                                child: SingleChildScrollView(
+                                  controller: _scrollController,
+                                  scrollDirection: Axis.horizontal,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  child: Text(
+                                    widget.stock['organ_name'],
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.43,
+                                    ),
                                   ),
                                 )
                               )
@@ -112,7 +165,7 @@ class PopupDetailCategory extends StatelessWidget {
                                 ),
                                 SizedBox(width: 4),
                                 Text(
-                                  stock['current_value'],
+                                  widget.stock['current_value'],
                                   style: const TextStyle(
                                     fontSize: 14,
                                     height: 1.43,
@@ -182,7 +235,7 @@ class PopupDetailCategory extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: ' ${stock['pe']}',
+                                  text: ' ${widget.stock['pe']}',
                                   style: const TextStyle(
                                     fontSize: 14,
                                     height: 1.43,
@@ -206,7 +259,7 @@ class PopupDetailCategory extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: ' ${stock['rsi']}',
+                                  text: ' ${widget.stock['rsi']}',
                                   style: const TextStyle(
                                     fontSize: 14,
                                     height: 1.43,
@@ -293,7 +346,7 @@ class PopupDetailCategory extends StatelessWidget {
                   title: 'Gửi khuyến nghị tới followers',
                   icon: 'assets/icons/share.svg',
                   height: 40,
-                  event: event,
+                  event: widget.event,
                 )
               ],
             ),

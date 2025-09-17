@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dash/flutter_dash.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/controllers/g_controllers/ruttien_controller.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
 import 'package:intl/intl.dart';
@@ -168,6 +169,7 @@ class _XacnhanViewState extends State<XacnhanView> {
     final double statusBarHeight = MediaQuery.of(context).padding.top;
     final RuttienController ruttienController = Get.find<RuttienController>();
     final AccuracyOtpController accuracyOtpController = Get.put(AccuracyOtpController());
+    final UserController userController = Get.find<UserController>();
 
     final double bodyHeight = screenHeight - appBarHeight - statusBarHeight;
     return ScreenContainer(
@@ -175,6 +177,7 @@ class _XacnhanViewState extends State<XacnhanView> {
         event: () {
           // showPasswordSheet(context, (password) {
           // });
+          accuracyOtpController.email.value = userController.userRes.value.data!.email;
           accuracyOtpController.handleAccuracyOtpCashOut();
         },
         bg_color: Colors.white,

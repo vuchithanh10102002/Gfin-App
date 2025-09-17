@@ -12,6 +12,7 @@ import '../../app/routes.dart';
 import '../../services/repository/access_server_repository.dart';
 import '../../services/response/api_response.dart';
 import '../../views/widgets/select_2.dart';
+// import 'package:vn_payment_gen/vn_payment_gen.dart';
 
 class RuttienController extends GetxController {
   final AccessServerRepository accessServerRepository = AccessServerRepository();
@@ -43,7 +44,9 @@ class RuttienController extends GetxController {
   }
 
   void initData() async {
+    // await VnPaymentGen.init();
     await getBankList();
+    // await getBankList2();
   }
 
   void setBanksRes(ApiResponse<List<SelectItem>> res) {
@@ -57,6 +60,23 @@ class RuttienController extends GetxController {
   void setRutTienRes(ApiResponse<String> res) {
     rutTienRes.value = res;
   }
+
+  // Future<void> getBankList2() async {
+  //   try {
+  //     final response = await VnPaymentGen.instance.getBanks();
+  //     print('ddddd');
+  //     print(response);
+  //     if (response.isSuccess) {
+  //       final banks = response.data;
+  //       banks.map((e) {
+  //         print(e.name);
+  //       });
+  //       // Use bank data
+  //     }
+  //   } catch(e, s) {
+  //     print('Error fetching banks from VietQR: $e');
+  //   }
+  // }
 
   Future<void> getBankList() async {
     setBanksRes(ApiResponse.loading());

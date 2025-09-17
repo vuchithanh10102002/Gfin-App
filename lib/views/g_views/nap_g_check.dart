@@ -3,9 +3,11 @@ import 'dart:ui';
 
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gfin/configs/configs.dart';
+import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/controllers/package_controllers/nap_g_controller.dart';
 import 'package:gfin/views/widgets/screen_container.dart';
 import 'package:image_picker/image_picker.dart';
@@ -18,6 +20,7 @@ class NapGCheck extends StatelessWidget {
   NapGCheck({super.key, required this.item});
   dynamic item;
   final NapGController napGController = Get.put(NapGController());
+  final UserController userController = Get.find<UserController>();
 
 
   Future<void> _pickImageFromGallery() async {
@@ -210,22 +213,30 @@ class NapGCheck extends StatelessWidget {
                     const SizedBox(height: 12),
                     Align(
                       alignment: Alignment.center,
-                      child: Container(
-                        width: Get.width * 0.7,
-                        padding: const EdgeInsets.all(16),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: const Border.symmetric(
-                            horizontal:
-                            BorderSide(width: 1, color: ColorApp.borderColor3),
+                      child: GestureDetector(
+                        onTap: () {
+                          Clipboard.setData(ClipboardData(text: 'Gfin [${userController.userRes.value.data?.phone}]'));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Đã copy')),
+                          );
+                        },
+                        child: Container(
+                          width: Get.width * 0.7,
+                          padding: const EdgeInsets.all(16),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: const Border.symmetric(
+                              horizontal:
+                              BorderSide(width: 1, color: ColorApp.borderColor3),
+                            ),
                           ),
-                        ),
-                        child: const Text(
-                          'Gfin [số điện thoại]',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
+                          child: Text(
+                            'Gfin [${userController.userRes.value.data?.phone}]',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),

@@ -83,17 +83,20 @@ class EditController extends GetxController {
   }
 
   void initData() {
-    userEdit.value = userController.userRes.value.data!;
+    if(userController.userRes.value.data != null) {
+      userEdit.value = userController.userRes.value.data!;
 
-    avatar.value = userEdit.value.avatar ?? '';
-    fullnameController.text = userEdit.value.fullname;
-    emailController.text = userEdit.value.email;
-    nicknameController.text = userEdit.value.nickname ?? '';
-    phoneController.text = userEdit.value.phone;
-    investmentExperienceController.text = userEdit.value.investment_experience ?? '';
-    educationLevelController.text = userEdit.value.education_level ?? '';
-    archievementController.text = userEdit.value.archievement ?? '';
-    introductionController.text = userEdit.value.introduction ?? '';
+      avatar.value = userEdit.value.avatar ?? '';
+      fullnameController.text = userEdit.value.fullname;
+      emailController.text = userEdit.value.email;
+      nicknameController.text = userEdit.value.nickname ?? '';
+      phoneController.text = userEdit.value.phone;
+      investmentExperienceController.text = userEdit.value.investment_experience ?? '';
+      educationLevelController.text = userEdit.value.education_level ?? '';
+      archievementController.text = userEdit.value.archievement ?? '';
+      introductionController.text = userEdit.value.introduction ?? '';
+    }
+
   }
 
   void setUploadImageRes(ApiResponse<bool> res) {

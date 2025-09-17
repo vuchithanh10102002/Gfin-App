@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gfin/controllers/g_controllers/ruttien_controller.dart';
+import 'package:gfin/utils/helper.dart';
 import 'package:intl/intl.dart';
 
 import '../../controllers/app_controllers/app_data_controller.dart';
@@ -59,7 +60,7 @@ class _PopupRutGState extends State<PopupRutG> {
 
       // Format số tiền với dấu phân cách
       ruttienController.money.value = moneyAmount;
-      moneyController.text = currencyFormat.format(moneyAmount.toInt()) + 'đ';
+      moneyController.text = Helper.shortCurrencyFormat(moneyAmount.toInt());
 
     } else {
       moneyController.text = '';
@@ -159,7 +160,7 @@ class _PopupRutGState extends State<PopupRutG> {
                           ],
                           decoration: InputDecoration(
                             prefixIcon: Container(
-                              padding: EdgeInsets.fromLTRB(16, 13, 5, 13),
+                              padding: EdgeInsets.fromLTRB(10, 13, 5, 13),
                               child: SvgPicture.asset(
                                 'assets/icons/coin.svg',
                                 width: 20,
@@ -180,7 +181,7 @@ class _PopupRutGState extends State<PopupRutG> {
                               borderSide: BorderSide(color: ColorApp.borderColor10, width: 1),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            contentPadding: EdgeInsets.symmetric(vertical: 13, horizontal: 16),
+                            contentPadding: EdgeInsets.symmetric(vertical: 13, horizontal: 5),
                             hintText: 'Nhập số G',
                           ),
                         )
@@ -215,20 +216,12 @@ class _PopupRutGState extends State<PopupRutG> {
                           SizedBox( height: 6),
                           TextField(
                             controller: moneyController,
-                            readOnly: true, // Không cho phép chỉnh sửa trực tiếp
+                            readOnly: true,
                             decoration: InputDecoration(
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: ColorApp.borderColor10),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: ColorApp.borderColor10, width: 1),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              contentPadding: EdgeInsets.symmetric(vertical: 13, horizontal: 16),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              disabledBorder: InputBorder.none,
                               hintText: '0',
                               // Màu nền khác để thể hiện read-only
                               fillColor: Colors.grey[50],

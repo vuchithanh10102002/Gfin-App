@@ -11,8 +11,7 @@ import 'package:flutter/material.dart';
 import '../../../services/response/api_status.dart';
 
 class PortfolioCreateController extends GetxController {
-  final AccessServerRepository accessServerRepository =
-      AccessServerRepository();
+  final AccessServerRepository accessServerRepository = AccessServerRepository();
   final UserController userController = Get.find<UserController>();
   final SortController sortController = Get.put(SortController());
 
@@ -37,7 +36,6 @@ class PortfolioCreateController extends GetxController {
   final RxString key = ''.obs;
   final RxBool checkTabFollow = false.obs;
 
-
   final RxMap<String, List<dynamic>> tabDataMap = <String, List<dynamic>>{}.obs;
   final RxMap<String, ApiResponse<List<dynamic>>> tabApiResponseMap =
       <String, ApiResponse<List<dynamic>>>{}.obs;
@@ -53,36 +51,20 @@ class PortfolioCreateController extends GetxController {
   int get currentIndexValue => currentIndex.value;
   String get currentFilter => tabItems[currentIndexValue]['type'];
 
-  // Efficiency
-  final RxInt _currentIndexEfficiency = 0.obs;
-  final RxBool _isExpandedEfficiency = false.obs;
-  final Rx<ApiResponse<Map<String, dynamic>>> efficiencyRes =
-      ApiResponse<Map<String, dynamic>>.completed(null).obs;
-  final RxBool _isLoadingMoreEfficiency = false.obs;
-  final RxInt _efficiencyPage = 1.obs;
-  final RxBool _efficiencyHasMore = true.obs;
-  final RxList<dynamic> _efficiencyPortfolios = <dynamic>[].obs;
 
-  // ScrollController cho efficiency
-  final Rx<ScrollController?> _efficiencyScrollController =
-      Rx<ScrollController?>(null);
+  // Thêm flag để track việc initialization
+  final RxBool _isInitialized = false.obs;
+  bool get isInitialized => _isInitialized.value;
 
-  // Getters
-  int get currentIndexEfficiency => _currentIndexEfficiency.value;
-  bool get isExpandedEfficiency => _isExpandedEfficiency.value;
-  bool get isLoadingEfficiency =>
-      efficiencyRes.value.status == Status.loading ||
-      _isLoadingMoreEfficiency.value;
-  bool get isLoadingMoreEfficiency => _isLoadingMoreEfficiency.value;
-  bool get efficiencyHasMore => _efficiencyHasMore.value;
-  List<dynamic> get efficiencyPortfolios => _efficiencyPortfolios;
-  ScrollController? get efficiencyScrollController =>
-      _efficiencyScrollController.value;
+
 
   @override
   void onInit() {
     super.onInit();
-    initData();
+    // Đảm bảo chỉ init một lần
+    if (!_isInitialized.value) {
+      initData();
+    }
   }
 
   @override
@@ -91,37 +73,53 @@ class PortfolioCreateController extends GetxController {
     for (var controller in tabScrollControllers.values) {
       controller.dispose();
     }
-    // Dispose efficiency scroll controller
-    _efficiencyScrollController.value?.dispose();
+    tabScrollControllers.clear();
+
     super.onClose();
   }
 
-  void initData() async {
-    // Initialize tất cả tabs
-    for (var item in tabItems) {
-      String type = item['type'];
-      tabDataMap[type] = [];
-      tabApiResponseMap[type] = ApiResponse.completed([]);
-      tabPageMap[type] = 1;
-      tabLoadingMoreMap[type] = false;
-      tabHasMoreMap[type] = true;
-
-      // Tạo ScrollController cho mỗi tab
-      tabScrollControllers[type] = ScrollController();
-      _setupScrollListener(type);
+  // Method để clean up controllers khi cần thiết
+  void cleanupScrollControllers() {
+    for (var entry in tabScrollControllers.entries) {
+      if (entry.value.hasClients) {
+        // Remove all listeners trước khi dispose
+        entry.value.removeListener(() {});
+      }
     }
+  }
 
-    // Initialize ScrollController cho efficiency
-    _efficiencyScrollController.value = ScrollController();
+  void initData() async {
+    if (_isInitialized.value) return; // Prevent double initialization
 
-    // Load data cho tab đầu tiên
-    fetchPortfolioCreate(currentFilter);
+    try {
+      // Initialize tất cả tabs
+      for (var item in tabItems) {
+        String type = item['type'];
+        tabDataMap[type] = [];
+        tabApiResponseMap[type] = ApiResponse.completed([]);
+        tabPageMap[type] = 1;
+        tabLoadingMoreMap[type] = false;
+        tabHasMoreMap[type] = true;
+
+        // Tạo ScrollController cho mỗi tab
+        tabScrollControllers[type] = ScrollController();
+        // _setupScrollListener(type);
+      }
+
+      _isInitialized.value = true;
+
+      // Load data cho tab đầu tiên
+      await fetchPortfolioCreate(currentFilter);
+    } catch (e) {
+      print('Error in initData: $e');
+    }
   }
 
   void _setupScrollListener(String type) {
-    tabScrollControllers[type]?.addListener(() {
-      final controller = tabScrollControllers[type]!;
+    final controller = tabScrollControllers[type];
+    if (controller == null) return;
 
+    controller.addListener(() {
       if (controller.position.pixels >=
           controller.position.maxScrollExtent - 200) {
         if (!isLoadingMoreForFilter(type) && hasMoreDataForFilter(type)) {
@@ -155,9 +153,7 @@ class PortfolioCreateController extends GetxController {
     tabApiResponseMap[type] = response;
   }
 
-  void setEfficiencyRes(ApiResponse<Map<String, dynamic>> res) {
-    efficiencyRes.value = res;
-  }
+
 
   void setCurrentIndex(int index) {
     if (currentIndex.value != index) {
@@ -177,15 +173,23 @@ class PortfolioCreateController extends GetxController {
   }
 
   Future<void> fetchPortfolioCreate(String type, {bool loadMore = false}) async {
+    // Kiểm tra điều kiện để tránh duplicate calls
+    if (!_isInitialized.value && !loadMore) {
+      return;
+    }
+
     // Nếu đang loading more thì không cho phép gọi lại
     if (loadMore && (tabLoadingMoreMap[type] == true)) {
-      print('Already loading more for type: $type');
       return;
     }
 
     // Nếu không còn data để load more
     if (loadMore && (tabHasMoreMap[type] == false)) {
-      print('No more data for type: $type');
+      return;
+    }
+
+    // Kiểm tra nếu đã có API call đang chạy cho type này
+    if (!loadMore && tabApiResponseMap[type]?.status == Status.loading) {
       return;
     }
 
@@ -216,8 +220,9 @@ class PortfolioCreateController extends GetxController {
       );
 
       final List<dynamic> response =
-          await accessServerRepository.postData(requestData.toMap());
+      await accessServerRepository.postData(requestData.toMap());
 
+      // Kiểm tra xem response có hợp lệ không
       if (response.isNotEmpty) {
         setTabData(type, response, append: loadMore);
         setTabApiResponse(type, ApiResponse.completed(tabDataMap[type]));
@@ -225,27 +230,26 @@ class PortfolioCreateController extends GetxController {
         // Tăng page number cho lần load more tiếp theo
         tabPageMap[type] = currentPage + 1;
 
-        // Kiểm tra xem còn data để load không (điều chỉnh số lượng tối thiểu)
+        // Kiểm tra xem còn data để load không
         if (response.length < 10) {
           tabHasMoreMap[type] = false;
-          print('No more data available for type: $type');
         } else {
           tabHasMoreMap[type] = true;
         }
       } else {
         // Không có data mới
         tabHasMoreMap[type] = false;
-        print('Empty response for type: $type');
         if (!loadMore) {
-          setTabApiResponse(type, ApiResponse.completed([]));
+          setTabApiResponse(type, ApiResponse.completed(tabDataMap[type] ?? []));
         }
       }
     } catch (e, s) {
-      print('Error fetching portfolio data: $e');
       s.printError();
       if (!loadMore) {
         setTabApiResponse(type, ApiResponse.error(e.toString()));
       }
+      // Set hasMore = false khi có lỗi để tránh retry liên tục
+      tabHasMoreMap[type] = false;
     } finally {
       if (loadMore) {
         tabLoadingMoreMap[type] = false;
@@ -254,82 +258,17 @@ class PortfolioCreateController extends GetxController {
     }
   }
 
-  Future<void> fetchPortfolioEfficiency({bool loadMore = false}) async {
-    if (loadMore && _isLoadingMoreEfficiency.value) {
-      print('Already loading more efficiency data');
-      return;
-    }
 
-    if (loadMore && !_efficiencyHasMore.value) {
-      print('No more efficiency data to load');
-      return;
-    }
-
-    try {
-      int currentPage = loadMore ? _efficiencyPage.value : 1;
-
-      if (loadMore) {
-        _isLoadingMoreEfficiency.value = true;
-      } else {
-        setEfficiencyRes(ApiResponse.loading());
-        _efficiencyPage.value = 1;
-        _efficiencyHasMore.value = true;
-      }
-
-      RequestData requestData = RequestData(
-          query: 'portfolio_efficiency',
-          data: jsonEncode({'page': currentPage}));
-
-      final Map<String, dynamic> response =
-          await accessServerRepository.postData(requestData.toMap());
-
-      if (loadMore) {
-        // Merge data cho load more (cần implement logic merge tùy theo cấu trúc response)
-        var currentData = efficiencyRes.value.data;
-        if (currentData != null && response['portfolios'] != null) {
-          // Merge portfolios list
-          List<dynamic> currentPortfolios = currentData['portfolios'] ?? [];
-          List<dynamic> newPortfolios = response['portfolios'] ?? [];
-
-          var mergedData = Map<String, dynamic>.from(currentData);
-          mergedData['portfolios'] = [...currentPortfolios, ...newPortfolios];
-
-          setEfficiencyRes(ApiResponse.completed(mergedData));
-
-          // Check if has more data
-          if (newPortfolios.length < 10) {
-            _efficiencyHasMore.value = false;
-          }
-        }
-      } else {
-        setEfficiencyRes(ApiResponse.completed(response));
-        if (response['portfolios'] != null &&
-            (response['portfolios'] as List).length < 10) {
-          _efficiencyHasMore.value = false;
-        }
-      }
-
-      if (response['portfolios'] != null &&
-          (response['portfolios'] as List).isNotEmpty) {
-        _efficiencyPage.value = currentPage + 1;
-      } else {
-        _efficiencyHasMore.value = false;
-      }
-    } catch (e, s) {
-      print('Error fetching efficiency data: $e');
-      s.printError();
-      if (!loadMore) {
-        setEfficiencyRes(ApiResponse.error(e.toString()));
-      }
-    } finally {
-      if (loadMore) {
-        _isLoadingMoreEfficiency.value = false;
-      }
-    }
-  }
 
   // Method để refresh data của tab hiện tại
   Future<void> refreshCurrentTab() async {
+    if (!_isInitialized.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        initData();
+      });
+      return;
+    }
+
     print('Refreshing current tab: $currentFilter');
     tabHasMoreMap[currentFilter] = true; // Reset hasMore khi refresh
     tabPageMap[currentFilter] = 1; // Reset page
@@ -348,11 +287,7 @@ class PortfolioCreateController extends GetxController {
     await fetchPortfolioCreate(type, loadMore: true);
   }
 
-  // Load more cho efficiency
-  Future<void> loadMoreEfficiency() async {
-    print('Load more efficiency');
-    await fetchPortfolioEfficiency(loadMore: true);
-  }
+
 
   // Getter để lấy data của tab hiện tại
   List<dynamic> get currentTabData => tabDataMap[currentFilter] ?? [];
@@ -376,11 +311,7 @@ class PortfolioCreateController extends GetxController {
 
   int getItemCount(String type) {
     final data = getDataForFilter(type);
-    final hasMore = hasMoreDataForFilter(type);
-    final isLoadingMore = isLoadingMoreForFilter(type);
-
-    // Thêm 1 item cho loading indicator nếu đang load more hoặc còn data để load
-    return data.length + ((hasMore || isLoadingMore) ? 1 : 0);
+    return data.length; // Bỏ logic thêm loading item ở đây
   }
 
   int get currentItemCount => getItemCount(currentFilter);
@@ -408,6 +339,8 @@ class PortfolioCreateController extends GetxController {
       tabPageMap[type] = 1;
       tabHasMoreMap[type] = true;
       tabLoadingMoreMap[type] = false;
+      // Reset API response status
+      tabApiResponseMap[type] = ApiResponse.completed([]);
     }
   }
 
@@ -427,6 +360,7 @@ class PortfolioCreateController extends GetxController {
       'currentPage': tabPageMap[type],
       'hasMore': hasMoreDataForFilter(type),
       'isLoadingMore': isLoadingMoreForFilter(type),
+      'apiStatus': tabApiResponseMap[type]?.status.toString(),
     };
   }
 

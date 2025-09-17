@@ -21,7 +21,6 @@ class _AccuracyOtpScreenState extends State<AccuracyOtpScreen> {
   bool checkSubmit = false;
   String strPin = '';
   final AccuracyOtpController _accuracyOtpController = Get.put(AccuracyOtpController());
-  final EditController editController = Get.put(EditController());
 
   @override
   Widget build(BuildContext context) {

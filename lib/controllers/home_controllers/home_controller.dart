@@ -56,7 +56,28 @@ class HomeController extends GetxController {
     if(page == 1) {
       searchPortfolioController.checkSearch.value = false;
     }
-    pageController.jumpToPage(page);
+
+    if (pageController.hasClients && pageController.positions.isNotEmpty) {
+      try {
+        pageController.jumpToPage(page);
+      } catch (e) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (pageController.hasClients) {
+            pageController.jumpToPage(page);
+          }
+        });
+      }
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (pageController.hasClients) {
+          try {
+            pageController.jumpToPage(page);
+          } catch (e) {
+            print('Delayed jump to page failed: $e');
+          }
+        }
+      });
+    }
   }
 
   void animateToTab(int page) {

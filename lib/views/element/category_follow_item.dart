@@ -28,6 +28,7 @@ class CategoryFollowItem extends StatefulWidget {
 class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _iconTurns;
+  final ScrollController _scrollController = ScrollController();
 
   bool isSwitched = false;
   bool status = false;
@@ -55,6 +56,32 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
     );
   }
 
+  void _startScrolling() async {
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    if (!_scrollController.hasClients) return;
+
+    final maxScroll = _scrollController.position.maxScrollExtent;
+    if (maxScroll == 0) return;
+
+    while (mounted) {
+      await _scrollController.animateTo(
+        maxScroll,
+        duration: const Duration(seconds: 5),
+        curve: Curves.easeInOut,
+      );
+
+      await Future.delayed(const Duration(seconds: 1));
+
+      await _scrollController.animateTo(
+        0,
+        duration: const Duration(seconds: 5),
+        curve: Curves.easeInOut,
+      );
+
+      await Future.delayed(const Duration(seconds: 1));
+    }
+  }
 
 
   @override
@@ -67,11 +94,14 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
     _iconTurns = Tween<double>(begin: 0, end: 0.5).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startScrolling());
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -163,16 +193,51 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                             )
                         ),
                         SizedBox(width: 12),
-                        Text(
-                          widget.item['current_value'],
-                          style: const TextStyle(
-                            fontSize: 14,
-                            height: 1,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.28,
+                        SizedBox(
+                          width: 69.2,
+                          child: Text(
+                            widget.item['current_value'],
+                            style: const TextStyle(
+                              fontSize: 14,
+                              height: 1,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0.28,
+                            ),
                           ),
                         ),
-                        SizedBox(width: 12)
+                        SizedBox(width: 12),
+                        Expanded(
+                          child:
+                          SingleChildScrollView(
+                            controller: _scrollController,
+                            scrollDirection: Axis.horizontal,
+                            physics: const NeverScrollableScrollPhysics(),
+                            child: RichText(
+                                overflow: TextOverflow.visible,
+                                softWrap: false,
+                                text: TextSpan(
+                                    children: [
+                                      TextSpan(
+                                          text: 'Khớp bán: ',
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              color: ColorApp.colorRed
+                                          )
+                                      ),
+                                      TextSpan(
+                                          text: '24.5',
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              color: ColorApp.textPrimary
+                                          )
+                                      ),
+                                    ]
+                                )
+                            ),
+                          )
+                        )
                       ],
                     )
                 ),
@@ -380,31 +445,74 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Khớp',
-                                  style: TextStyle(
-                                      fontSize: 10,
-                                      letterSpacing: -0.2,
-                                      height: 1,
-                                      color: ColorApp.textGrey3
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(widget.item['matched_order_value'] ?? '',
-                                  style: const TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -0.48,
-                                      height: 1
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(widget.item['matched_time'],
-                                  style: const TextStyle(
-                                      fontSize: 10,
-                                      letterSpacing: -0.2,
-                                      height: 1,
-                                      color: ColorApp.textGrey2
-                                  ),
+                                Row(
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text('Khớp mua',
+                                          style: TextStyle(
+                                              fontSize: 10,
+                                              letterSpacing: -0.2,
+                                              height: 1,
+                                              color: ColorApp.colorGreen
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(widget.item['matched_order_value'] ?? '',
+                                          style: const TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: -0.48,
+                                              height: 1
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(widget.item['matched_time'],
+                                          style: const TextStyle(
+                                              fontSize: 10,
+                                              letterSpacing: -0.2,
+                                              height: 1,
+                                              color: ColorApp.textGrey2,
+                                            overflow: TextOverflow.visible
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(width: 10),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        const Text('Khớp bán',
+                                          style: TextStyle(
+                                              fontSize: 10,
+                                              letterSpacing: -0.2,
+                                              height: 1,
+                                              color: ColorApp.colorRed
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(widget.item['matched_order_value'] ?? '',
+                                          style: const TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: -0.48,
+                                              height: 1
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        Text(widget.item['matched_time'],
+                                          style: const TextStyle(
+                                              fontSize: 10,
+                                              letterSpacing: -0.2,
+                                              height: 1,
+                                              color: ColorApp.textGrey2,
+                                              overflow: TextOverflow.visible
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  ],
                                 ),
                                 const SizedBox(height: 16),
                                 Container(

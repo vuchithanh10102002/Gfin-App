@@ -154,11 +154,11 @@ class _CategoryListViewsState extends State<CategoryListViews>
                                 setState(() {
                                   _currentIndex = index;
                                   sortController.resetFilters();
-                                  if(_currentIndex == 1) {
-                                    portfolioCreateController.checkTabFollow.value = true;
-                                  } else {
-                                    portfolioCreateController.checkTabFollow.value = false;
-                                  }
+                                  // if(_currentIndex == 1) {
+                                  //   portfolioCreateController.checkTabFollow.value = true;
+                                  // } else {
+                                  //   portfolioCreateController.checkTabFollow.value = false;
+                                  // }
                                 });
                               },
                               padding: EdgeInsets.zero,

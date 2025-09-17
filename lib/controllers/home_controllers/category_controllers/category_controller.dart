@@ -181,6 +181,8 @@ class CategoryController extends GetxController {
 
       categoryFollowController.addPortfolioToUnpinned(id);
 
+
+      update();
       Get.snackbar(
         'Thành công',
         'Đã theo dõi danh mục!',
@@ -213,6 +215,7 @@ class CategoryController extends GetxController {
       categoryListController.decrementTotalFollowers(id);
 
       appDataController.appDataRes.refresh();
+
       if(removed) {
         Get.snackbar(
           'Thành công',

@@ -29,6 +29,7 @@ class CategoryCreateController extends GetxController {
   final RxList<String> selectedStock = <String>[].obs;
   final RxList<dynamic> selectedItemStocks = <dynamic>[].obs;
   final RxList<String> keyMap = <String>[].obs;
+  final RxList<dynamic> listMes = <dynamic>[].obs;
 
   //image
   final Rx<String> image = ''.obs;
@@ -65,7 +66,12 @@ class CategoryCreateController extends GetxController {
       final List<dynamic> data = await accessServerRepository.postData(req.toMap());
       keyMap.add(key.value);
       checkData.value = true;
+      listMes.add(key.value);
+      listMes.add(data);
+
       key.value = '';
+
+
       setStockListRes(ApiResponse.completed(data));
     } catch(e, s) {
       s.printError();
