@@ -35,6 +35,8 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
   void initState() {
     super.initState();
 
+    categoryEditController.stockAiRes.value.data = null;
+
     _nguongmuaController.text = widget.item['purchase_threshold_low'] != 'N/A' && widget.item['purchase_threshold_high'] != 'N/A' ? "${widget.item['purchase_threshold_low']}-${widget.item['purchase_threshold_high']}" : '';
     _nguongbanController.text = widget.item['sell_threshold_low'] != 'N/A' && widget.item['sell_threshold_high'] != 'N/A' ? "${widget.item['sell_threshold_low']}-${widget.item['sell_threshold_high']}" : '';
     _catloController.text = widget.item['stop_loss_value'] != 'N/A' ? widget.item['stop_loss_value'] : '';
@@ -42,8 +44,13 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
     _contentController.text = widget.item['ghichu'];
   }
 
+  double roundTo2Decimals(double value) {
+    return (value * 100).round() / 100;
+  }
+
   @override
   Widget build(BuildContext context) {
+    print(widget.item);
     double width = MediaQuery.of(context).size.width;
     return Dialog(
       // insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
@@ -94,25 +101,58 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
                     const SizedBox(height: 16),
                     Column(
                       children: [
-                        Obx(() {
-                          return TextInputContainer(
-                            controller: _nguongmuaController,
-                            label: 'Ngưỡng mua',
-                            textHint: '21.3-',
-                            requiredValue: false,
-                            event: () {},
-                            error: categoryEditController
-                                .nguongmuaError.value.isNotEmpty,
-                            errorText: categoryEditController.nguongmuaError.value,
-                            sizeLabel: 14,
-                            radius: 6,
-                            borderColor: ColorApp.borderColor11,
-                          );
-                        }),
+                        Stack(
+                          children: [
+                            Obx(() {
+                              if(categoryEditController.stockAiRes.value.data != null) {
+                                _nguongmuaController.text = "${categoryEditController.stockAiRes.value.data?['purchase_threshold_low'] == '' ? '0' : categoryEditController.stockAiRes.value.data?['purchase_threshold_low']}-${categoryEditController.stockAiRes.value.data?['purchase_threshold_high'] == '' ? '0' : categoryEditController.stockAiRes.value.data?['purchase_threshold_high']}";
+                              }
+                              return TextInputContainer(
+                                controller: _nguongmuaController,
+                                label: 'Ngưỡng mua',
+                                textHint: '21.3-',
+                                requiredValue: false,
+                                event: () {},
+                                error: categoryEditController
+                                    .nguongmuaError.value.isNotEmpty,
+                                errorText: categoryEditController.nguongmuaError.value,
+                                sizeLabel: 14,
+                                radius: 6,
+                                borderColor: ColorApp.borderColor11,
+                              );
+                            }),
+                            Positioned(
+                                top: 2,
+                                right: 0,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () {
+                                        categoryEditController.handleSetStockAi(widget.item['id'], widget.item['title']);
+                                      },
+                                      child: Text(
+                                        'AI gợi ý',
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: ColorApp.main
+                                        ),
+                                      )
+                                    ),
+                                    SizedBox(width: 5),
+                                  ],
+                                )
+                            )
+                          ],
+                        ),
                         const SizedBox(height: 16),
                         Stack(
                           children: [
                             Obx(() {
+                              if(categoryEditController.stockAiRes.value.data != null) {
+                                _nguongbanController.text = "${categoryEditController.stockAiRes.value.data?['sell_threshold_low'] == '' ? '0' : categoryEditController.stockAiRes.value.data?['sell_threshold_low']}-${categoryEditController.stockAiRes.value.data?['sell_threshold_high'] == '' ? '0' : categoryEditController.stockAiRes.value.data?['sell_threshold_high']}";
+                              }
                               return TextInputContainer(
                                 controller: _nguongbanController,
                                 label: 'Ngưỡng bán',
@@ -143,7 +183,7 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
                                             final start = double.parse(parts[0]);
                                             final end = double.parse(parts[1]);
 
-                                            _nguongbanController.text = '${start * 0.05 + start}-${end * 0.05 + end}';
+                                            _nguongbanController.text = '${roundTo2Decimals(start * 0.05 + start)}-${roundTo2Decimals(end * 0.05 + end)}';
                                           }
                                         },
                                         child: Text(
@@ -165,7 +205,7 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
                                             final start = double.parse(parts[0]);
                                             final end = double.parse(parts[1]);
 
-                                            _nguongbanController.text = '${start * 0.1 + start}-${end * 0.1 + end}';
+                                            _nguongbanController.text = '${roundTo2Decimals(start * 0.1 + start)}-${roundTo2Decimals(end * 0.1 + end)}';
                                           }
                                         },
                                         child: Text(
@@ -187,7 +227,7 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
                                             final start = double.parse(parts[0]);
                                             final end = double.parse(parts[1]);
 
-                                            _nguongbanController.text = '${start * 0.2 + start}-${end * 0.2 + end}';
+                                            _nguongbanController.text = '${roundTo2Decimals(start * 0.2 + start)}-${roundTo2Decimals(end * 0.2 + end)}';
                                           }
                                         },
                                         child: Text(
@@ -208,6 +248,9 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
                         Stack(
                           children: [
                             Obx(() {
+                              if(categoryEditController.stockAiRes.value.data != null) {
+                                _catloController.text = "${categoryEditController.stockAiRes.value.data?['stop_loss_value']}";
+                              }
                               return TextInputContainer(
                                 controller: _catloController,
                                 label: 'Cắt lỗ',
@@ -236,7 +279,7 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
 
                                             final start = double.parse(parts[0]);
 
-                                            _catloController.text = '${start - start * 0.05}';
+                                            _catloController.text = '${roundTo2Decimals(start) - roundTo2Decimals(start * 0.05)}';
                                           }
                                         },
                                         child: Text(
@@ -257,7 +300,7 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
 
                                             final start = double.parse(parts[0]);
 
-                                            _catloController.text = '${start - start * 0.1}';
+                                            _catloController.text = '${roundTo2Decimals(start) - roundTo2Decimals(start * 0.1)}';
                                           }
                                         },
                                         child: Text(
@@ -276,9 +319,9 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
                                           if(categoryEditController.nguongmuaError.value == '' && _nguongmuaController.text != '') {
                                             final parts = _nguongmuaController.text.split('-');
 
-                                            final start = double.parse(parts[0]);
+                                            final start = double.parse(double.parse(parts[0]).toStringAsFixed(2));
 
-                                            _catloController.text = '${start - start * 0.2}';
+                                            _catloController.text = '${roundTo2Decimals(start) - roundTo2Decimals(start * 0.2)}';
                                           }
                                         },
                                         child: Text(
@@ -299,6 +342,9 @@ class _PopupEditCategoryState extends State<PopupEditCategory> {
                         Stack(
                           children: [
                             Obx(() {
+                              if(categoryEditController.stockAiRes.value.data != null) {
+                                _navController.text = "${categoryEditController.stockAiRes.value.data?['nav_percent']}";
+                              }
                               return TextInputContainer(
                                 controller: _navController,
                                 label: '%NAV',

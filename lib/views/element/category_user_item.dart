@@ -5,6 +5,7 @@ import 'package:gfin/views/element/popup_error.dart';
 import 'package:gfin/views/element/popup_notify.dart';
 import 'package:get/get.dart';
 
+import '../../app/routes.dart';
 import '../../controllers/app_controllers/user_controller.dart';
 import '../../controllers/home_controllers/category_controllers/category_controller.dart';
 
@@ -65,6 +66,7 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
       GestureDetector(
         onTap: () {
           categoryController.handleGetItemPortFolio(widget.item['id']);
+          Get.toNamed(Routes.categoryInfo);
         },
         child: Container(
           padding: EdgeInsets.all(16),
@@ -170,6 +172,7 @@ class _CategoryUserItemState extends State<CategoryUserItem> with SingleTickerPr
                             _showPopupConfirmUnFollow();
                           } else {
                             categoryController.handleGetItemPortFolio(widget.item['id']);
+                            Get.toNamed(Routes.categoryInfo);
                           }
                         },
                         child: Row(

@@ -300,7 +300,6 @@ class SortController extends GetxController {
 
       setUserListRes(ApiResponse.completed(data));
 
-
     } catch(e, s) {
       s.printError();
     }

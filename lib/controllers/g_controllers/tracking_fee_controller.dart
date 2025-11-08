@@ -43,6 +43,7 @@ class TrackingFeeController extends GetxController {
     DateTime now = DateTime.now();
     fromDate.value = DateTime(now.year, now.month, 1); // Ngày đầu tháng
     toDate.value = now; // Ngày hiện tại
+    currentPage.value = 1;
   }
 
   Future<void> fetchHistoryTrackingFee({bool isLoadMore = false}) async {
@@ -65,7 +66,7 @@ class TrackingFeeController extends GetxController {
       final response = await accessServerRepository.postData(req.toMap());
 
 
-      print(response);
+      // print(response);
       if (isLoadMore) {
         transactions.addAll(response);
       } else {

@@ -169,6 +169,8 @@ class HomeController extends GetxController {
         user_id: value.user_id,
         is_login: null,
       );
+
+      // await TokensTable.delete();
       await TokensTable.update(token: token);
 
       UserController userController = Get.find<UserController>();

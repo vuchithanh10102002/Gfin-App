@@ -38,6 +38,7 @@ class _CategoryDragItemState extends State<CategoryDragItem> with SingleTickerPr
                 ) : SizedBox(),
                 widget.drag ? SizedBox(width: 8) : SizedBox(),
                 Container(
+                  clipBehavior: Clip.hardEdge,
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
@@ -50,6 +51,7 @@ class _CategoryDragItemState extends State<CategoryDragItem> with SingleTickerPr
                     errorBuilder: (context, error, stackTrace) => Image.asset(
                       'assets/images/ava1.png',
                     ),
+                    fit: BoxFit.cover,
                   )
                       : Image.asset('assets/images/ava1.png'),
                 ),

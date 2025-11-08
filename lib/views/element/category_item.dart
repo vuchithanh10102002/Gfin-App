@@ -11,6 +11,7 @@ import 'package:gfin/views/element/popup_error.dart';
 import 'package:gfin/views/element/popup_notify.dart';
 import 'package:gfin/views/widgets/show_dialog_error.dart';
 
+import '../../app/routes.dart';
 import '../../controllers/home_controllers/category_controllers/category_controller.dart';
 import '../../models/portfolio/portfolio.dart';
 
@@ -56,6 +57,18 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
     );
   }
 
+  void _showPopupConfirmFollowIsExpired(String day) {
+    showDialog(
+      context: context,
+      builder: (context) => PopupError(
+        title: 'Theo dõi danh mục',
+        content: 'Danh mục còn hạn đến ngày ${day} nên theo dõi sẽ không mất gcoin!',
+        event: () => categoryController.handleFollowPortfolio(widget.data!.id),
+        textButton: 'Xác nhận',
+      ),
+    );
+  }
+
   void _showPopupConfirmUnFollow() {
     showDialog(
       context: context,
@@ -80,6 +93,7 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
           child: InkWell(
             onTap: () {
               categoryController.handleGetItemPortFolio(widget.data!.id);
+              Get.toNamed(Routes.categoryInfo);
             },
             child: Row(
               children: [
@@ -246,6 +260,7 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
                       onPressed: () {
                         if(checkAdmin) {
                           categoryController.handleGetItemPortFolio(widget.data!.id);
+                          Get.toNamed(Routes.categoryInfo);
                         } else {
                           if(appDataController.appDataRes.value.data!.followingPortfolio.contains(widget.data!.id)) {
                             _showPopupConfirmUnFollow();
@@ -253,10 +268,14 @@ class _CategoryItemState extends State<CategoryItem> with SingleTickerProviderSt
                             if(widget.data?.total_followers == widget.data?.limit_followers) {
 
                             } else {
-                              if(userController.userRes.value.data!.g_points > widget.data!.fee) {
-                                _showPopupConfirmFollow(widget.data!.fee);
+                              if(appDataController.appDataRes.value.data!.expiredPortfolio[widget.data!.id] != null) {
+                                _showPopupConfirmFollowIsExpired(appDataController.appDataRes.value.data!.expiredPortfolio[widget.data!.id]!);
                               } else {
-                                showDialogError(error: 'Bạn không có đủ g_coin để theo dõi danh mục này!');
+                                if(userController.userRes.value.data!.g_points > widget.data!.fee) {
+                                  _showPopupConfirmFollow(widget.data!.fee);
+                                } else {
+                                  showDialogError(error: 'Bạn không có đủ g_coin để theo dõi danh mục này!');
+                                }
                               }
                               // categoryController.handleFollowPortfolio(widget.data!.id);
                             }

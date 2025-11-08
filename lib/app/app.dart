@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gfin/app/routes.dart';
+import 'package:gfin/views/category_views/category_info_views.dart';
 
 import '../controllers/app_controllers/controller_bindings.dart';
 import '../utils/colorApp.dart';

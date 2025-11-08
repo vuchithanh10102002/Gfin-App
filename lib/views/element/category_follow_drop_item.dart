@@ -246,8 +246,8 @@ class _CategoryFollowDropItemState extends State<CategoryFollowDropItem>
             Text(
               value,
               style: TextStyle(
-                fontSize: 12,
-                height: 1,
+                fontSize: 14,
+                height: 1.43,
                 fontWeight: FontWeight.w600,
                 color: valueColor ?? Colors.black,
                 letterSpacing: -0.24,

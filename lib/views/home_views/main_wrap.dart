@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/controllers/home_controllers/home_controller.dart';
 import 'package:gfin/controllers/home_controllers/slider_controller.dart';
+import 'package:gfin/controllers/login_views_controller/login/loginGoogleController.dart';
 import 'package:gfin/views/%20ranking_views/ranking_views.dart';
 import 'package:gfin/views/category_views/category_list_views.dart';
 import 'package:gfin/views/element/sidebar_filter.dart';
@@ -31,6 +32,7 @@ class _MainWrapState extends State<MainWrap> {
   final CategoryListController categoryListController = Get.put(CategoryListController());
   UserController userController = Get.put(UserController());
   final SliderController sliderController = Get.put(SliderController());
+  final LoginGoogleController loginGoogleController = Get.put(LoginGoogleController());
 
   @override
   Widget build(BuildContext context) {
@@ -432,6 +434,7 @@ class _MainWrapState extends State<MainWrap> {
         onPressed: () async {
           if (isLogin) {
             homeController.handleLogout();
+            loginGoogleController.logout();
           } else {
             if (isAdmin) {
               await userController

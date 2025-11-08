@@ -40,13 +40,13 @@ class _LoginState extends State<Login> {
               loginGoogleController.login();
             }
         ),
-        const SizedBox(height: 12),
-        ButtonLoginWith(
-            title: 'Đăng nhập bằng Facebook',
-            icon: 'assets/icons/facebook.svg',
-            event: () {
-              loginFacebookController.login();
-            }),
+        // const SizedBox(height: 12),
+        // ButtonLoginWith(
+        //     title: 'Đăng nhập bằng Facebook',
+        //     icon: 'assets/icons/facebook.svg',
+        //     event: () {
+        //       loginFacebookController.login();
+        //     }),
         const SizedBox(height: 20),
         const Row(
           children: [

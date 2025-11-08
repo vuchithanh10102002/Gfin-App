@@ -13,10 +13,9 @@ import '../../app_controllers/app_data_controller.dart';
 import 'category_follow_controller.dart';
 
 class CategoryController extends GetxController {
-
-  AppDataController appDataController = Get.find<AppDataController>();
+  AppDataController appDataController = Get.put(AppDataController());
   final AccessServerRepository accessServerRepository = AccessServerRepository();
-  final CategoryFollowController categoryFollowController = Get.find<CategoryFollowController>();
+  final CategoryFollowController categoryFollowController = Get.put(CategoryFollowController());
   final CategoryListController categoryListController = Get.put(CategoryListController());
 
   final Rx<ApiResponse<Map<String, dynamic>>> portFolioRes =
@@ -31,18 +30,17 @@ class CategoryController extends GetxController {
   final Rx<ApiResponse<Map<String, dynamic>>> userStockRes =
       ApiResponse<Map<String, dynamic>>.completed(null).obs;
 
+  final Rx<ApiResponse<Map<String, dynamic>>> statisticalsRes =
+      ApiResponse<Map<String, dynamic>>.completed(null).obs;
+
   late List<int> stockIds = <int>[];
   var buttonStates = <int, Map<String, dynamic>>{}.obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-  }
+  final RxList<dynamic> statisticals1 = [].obs;
+  final RxList<dynamic> statisticals2 = [].obs;
 
-  Future<void> initData() async {
-    if(portFolioRes.value.data?['owner_id'] != null && portFolioRes.value.data?['owner_id'] != '') {
-      await handleGetUserPortFolio(portFolioRes.value.data?['owner_id']);
-    }
+  Future<void> initData(int id) async {
+    await handleGetUserPortFolio(id);
   }
 
   // New method to load stock data separately
@@ -68,6 +66,10 @@ class CategoryController extends GetxController {
 
   void setStockRes(ApiResponse<Map<String, dynamic>> res) {
     userStockRes.value = res;
+  }
+
+  void setStatisticalsRes(ApiResponse<Map<String, dynamic>> res) {
+    statisticalsRes.value = res;
   }
 
   void updateButtonState(int id, {required bool isFollowing, required bool isAdmin}) {
@@ -127,9 +129,10 @@ class CategoryController extends GetxController {
       final data = await accessServerRepository.postData(req.toMap());
       setPortFolioRes(ApiResponse.completed(data));
 
-      await initData();
+      await initData(data['owner_id']);
+      await handleGetStockPortFolio(data['id']);
 
-      Get.toNamed(Routes.categoryInfo);
+      // Get.toNamed(Routes.categoryInfo);
 
     } catch (e, s) {
       s.printError();
@@ -150,6 +153,7 @@ class CategoryController extends GetxController {
 
     try {
       final Map<String, dynamic> data = await accessServerRepository.postData(req.toMap());
+
       setUserPortFolioRes(ApiResponse.completed(data));
     } catch (e, s) {
       s.printError();
@@ -177,7 +181,7 @@ class CategoryController extends GetxController {
 
   Future<void> _fetchFollowPortfolio(RequestData req, int id) async {
     try {
-      final List<dynamic> data = await accessServerRepository.postData(req.toMap());
+      Map<String, dynamic> data = await accessServerRepository.postData(req.toMap());
 
       categoryFollowController.addPortfolioToUnpinned(id);
 
@@ -247,6 +251,78 @@ class CategoryController extends GetxController {
     }
   }
 
+  Future<void> _fetchGetStatisticals(RequestData req) async {
+    setStatisticalsRes(ApiResponse.loading());
+    try {
+      final data = await accessServerRepository.postData(req.toMap());
+
+      statisticals1.value = [
+        {
+          'title': 'Tỷ lệ giao dịch có lãi',
+          'number': data['profit_order_percent'] ?? 'N/A',
+          'type': 1
+        },
+        {
+          'title': '%Lợi nhuận/năm',
+          'number': data['profit_loss_this_year_txt'] ?? 'N/A',
+          'type': (data['profit_loss_this_year'] ?? 0) > 0 ? 2 : 3
+        },
+        {
+          'title': 'Tỷ lệ lãi bình quân',
+          'number': data['profit_avg'] ?? '0%',
+          'type': 2
+        },
+        {
+          'title': 'Tỷ lệ lỗ bình quân',
+          'number': data['loss_avg'] ?? '0%',
+          'type': 3
+        },
+        {
+          'title': 'Tổng số giao dịch',
+          'number': data['total_orders'] ?? 0,
+          'type': 1
+        },
+        {
+          'title': 'Thời gian nắm giữ',
+          'number': data['current_longest_holding_period'] ?? '0 ngày',
+          'type': 1
+        },
+      ];
+
+      statisticals2.value = [
+        {
+          'title': 'CP lãi cao nhất',
+          'number': data['most_profit_stock_value_percent'] ?? '0%',
+          'code': data['most_profit_stock'] ?? '',
+          'type': 2
+        },
+        {
+          'title': 'CP lỗ cao nhất',
+          'number': data['most_loss_stock_value_percent'] ?? '0%',
+          'code': data['most_loss_stock'] ?? '',
+          'type': 3
+        },
+        {
+          'title': 'CP nắm giữ lâu nhất',
+          'number': data['longest_holding_day'] ?? '0 ngày',
+          'code': data['longest_holding_stock'] ?? '',
+          'type': 1
+        },
+        {
+          'title': 'CP nắm giữ ngắn nhất',
+          'number': data['shortest_holding_day'] ?? '0 ngày',
+          'code': data['shortest_holding_stock'] ?? '',
+          'type': 1
+        },
+      ];
+
+      setStatisticalsRes(ApiResponse.completed(data));
+    } catch(e, s) {
+      s.printError();
+      setStatisticalsRes(ApiResponse.error(e.toString()));
+    }
+  }
+
   Future<void> handleGetItemPortFolio(int id) async {
     RequestData requestData = RequestData(
       query: 'portfolio_detail',
@@ -254,6 +330,8 @@ class CategoryController extends GetxController {
         'portfolio_id': id
       }),
     );
+
+    handleGetStatisticals(id);
 
     await _fetchGetItemPortFolio(requestData);
   }
@@ -311,6 +389,17 @@ class CategoryController extends GetxController {
     );
 
     await _fetchGetPortfolioById(requestData);
+  }
+
+  Future<void> handleGetStatisticals(int id) async {
+    RequestData requestData = RequestData(
+      query: 'portfolio_statistic',
+      data: json.encode({
+        'portfolio_id': id
+      }),
+    );
+
+    await _fetchGetStatisticals(requestData);
   }
 
   Future<void> reloadData(int id) async {

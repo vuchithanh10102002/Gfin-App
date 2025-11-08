@@ -86,8 +86,8 @@ class AccessServerRepository implements BaseRepository<Map<String, dynamic>> {
     } catch (e) {
       print('errr');
       debugPrint('Lỗi: $e');
-      // showDialogError(error: '$e');
-      throw Exception('$e');
+      showDialogError(error: '$e');
+      // throw Exception('$e');
     }
     return responseValue;
   }

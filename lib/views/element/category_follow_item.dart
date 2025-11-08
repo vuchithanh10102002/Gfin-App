@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/utils/colorApp.dart';
 import 'package:gfin/views/element/popup_detail_category.dart';
 import 'package:gfin/views/element/popup_edit_category.dart';
-import 'package:gfin/views/element/popup_error.dart';
 import 'package:gfin/views/element/popup_recommend.dart';
-import 'dart:math' as math;
-import 'package:get/get.dart';
 
 import 'countdown.dart';
 
@@ -107,6 +102,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
 
   @override
   Widget build(BuildContext context) {
+
     return status ?
         Opacity(
           opacity: 0.1,
@@ -206,7 +202,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                           ),
                         ),
                         SizedBox(width: 12),
-                        Expanded(
+                        widget.item['sell_matched_order_value'] != '' ? Expanded(
                           child:
                           SingleChildScrollView(
                             controller: _scrollController,
@@ -226,7 +222,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                           )
                                       ),
                                       TextSpan(
-                                          text: '24.5',
+                                          text: '${widget.item['sell_matched_order_value']}',
                                           style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w500,
@@ -237,7 +233,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                 )
                             ),
                           )
-                        )
+                        ) : SizedBox()
                       ],
                     )
                 ),
@@ -459,22 +455,32 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                           ),
                                         ),
                                         const SizedBox(height: 8),
-                                        Text(widget.item['matched_order_value'] ?? '',
+                                        Text(widget.item['purchase_matched_order_value'] ?? '',
                                           style: const TextStyle(
-                                              fontSize: 20,
+                                              fontSize: 16,
                                               fontWeight: FontWeight.w700,
                                               letterSpacing: -0.48,
                                               height: 1
                                           ),
                                         ),
                                         const SizedBox(height: 12),
-                                        Text(widget.item['matched_time'],
+                                        Text(widget.item['purchase_time'] ?? '',
                                           style: const TextStyle(
-                                              fontSize: 10,
+                                              fontSize: 8,
                                               letterSpacing: -0.2,
                                               height: 1,
                                               color: ColorApp.textGrey2,
                                             overflow: TextOverflow.visible
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(widget.item['purchase_gio'] ?? '',
+                                          style: const TextStyle(
+                                              fontSize: 8,
+                                              letterSpacing: -0.2,
+                                              height: 1,
+                                              color: ColorApp.textGrey2,
+                                              overflow: TextOverflow.visible
                                           ),
                                         ),
                                       ],
@@ -492,18 +498,28 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                           ),
                                         ),
                                         const SizedBox(height: 8),
-                                        Text(widget.item['matched_order_value'] ?? '',
+                                        Text(widget.item['sell_matched_order_value'] ?? '',
                                           style: const TextStyle(
-                                              fontSize: 20,
+                                              fontSize: 16,
                                               fontWeight: FontWeight.w700,
                                               letterSpacing: -0.48,
                                               height: 1
                                           ),
                                         ),
                                         const SizedBox(height: 12),
-                                        Text(widget.item['matched_time'],
+                                        Text(widget.item['sell_time'] ?? '',
                                           style: const TextStyle(
-                                              fontSize: 10,
+                                              fontSize: 8,
+                                              letterSpacing: -0.2,
+                                              height: 1,
+                                              color: ColorApp.textGrey2,
+                                              overflow: TextOverflow.visible
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(widget.item['sell_gio'] ?? '',
+                                          style: const TextStyle(
+                                              fontSize: 8,
                                               letterSpacing: -0.2,
                                               height: 1,
                                               color: ColorApp.textGrey2,
@@ -640,6 +656,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         const Expanded(
                                             flex: 1,
@@ -666,6 +683,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                     ),
                                     SizedBox(height: 12),
                                     Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         const Expanded(
                                             flex: 1,
@@ -692,6 +710,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                     ),
                                     SizedBox(height: 12),
                                     Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         const Expanded(
                                             flex: 1,
@@ -704,18 +723,16 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
                                               ),
                                             )
                                         ),
-                                        Expanded(
-                                            flex: 1,
-                                            child: Text(widget.item['ghichu'],
-                                              style: const TextStyle(
-                                                fontSize: 10,
-                                                letterSpacing: -0.2,
-                                                height: 1,
-                                              ),
-                                            )
-                                        )
                                       ],
                                     ),
+                                    SizedBox(height: 5),
+                                    Text(widget.item['ghichu'],
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        letterSpacing: -0.2,
+                                        height: 1.2,
+                                      ),
+                                    )
                                   ],
                                 ),
                                 if(widget.checkAdmin)

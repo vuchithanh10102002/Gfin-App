@@ -93,6 +93,7 @@ class _CategoryCreatedItemState extends State<CategoryCreatedItem> {
         child: GestureDetector(
           onTap: () {
             categoryController.handleGetItemPortFolio(widget.item['id']);
+            Get.toNamed(Routes.categoryInfo);
           },
           child: Container(
             padding: EdgeInsets.all(16),

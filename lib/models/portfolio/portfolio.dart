@@ -16,6 +16,7 @@ class Portfolio {
   String avg_profit_loss_txt;
   int status;
   String? removed_in;
+  String? expired;
   Map<String, String>? statistics;
   Map<String, String>? effectives;
 
@@ -35,6 +36,7 @@ class Portfolio {
     required this.avg_profit_loss_txt,
     required this.status,
     this.removed_in,
+    this.expired,
     this.statistics,
     this.effectives,
   });
@@ -55,6 +57,7 @@ class Portfolio {
     String? avg_profit_loss_txt,
     int? status,
     String? removed_in,
+    String? expired,
     Map<String, String>? statistics,
     Map<String, String>? effectives,
   }) {
@@ -74,6 +77,7 @@ class Portfolio {
       avg_profit_loss_txt: avg_profit_loss_txt ?? this.avg_profit_loss_txt,
       status: status ?? this.status,
       removed_in: removed_in ?? this.removed_in,
+      expired: expired ?? this.expired,
       statistics: statistics ?? this.statistics,
       effectives: effectives ?? this.effectives,
     );
@@ -96,6 +100,7 @@ class Portfolio {
       'avg_profit_loss_txt': avg_profit_loss_txt,
       'status': status,
       'removed_in': removed_in,
+      'expired': expired,
       'statistics': statistics,
       'effectives': effectives,
     };
@@ -118,6 +123,7 @@ class Portfolio {
       avg_profit_loss_txt: map['avg_profit_loss_txt'] as String,
       status: map['status'] as int,
       removed_in: map['removed_in'] as String?,
+      expired: map['expired'] as String?,
       // Fix cho statistics - check xem có phải Map không
       statistics: _parseMapFromDynamic(map['statistics']),
       // Fix cho effectives - check xem có phải Map không
@@ -148,7 +154,7 @@ class Portfolio {
 
   @override
   String toString() {
-    return 'Portfolio(id: $id, owner_id: $owner_id, title: $title, description: $description, image: $image, fee: $fee, limit_followers: $limit_followers, total_stock_symbols: $total_stock_symbols, total_followers: $total_followers, avg_star: $avg_star, total_rates: $total_rates, avg_profit_loss: $avg_profit_loss, avg_profit_loss_txt: $avg_profit_loss_txt, status: $status, removed_in: $removed_in, statistics: $statistics, effectives: $effectives)';
+    return 'Portfolio(id: $id, owner_id: $owner_id, title: $title, description: $description, image: $image, fee: $fee, limit_followers: $limit_followers, total_stock_symbols: $total_stock_symbols, total_followers: $total_followers, avg_star: $avg_star, total_rates: $total_rates, avg_profit_loss: $avg_profit_loss, avg_profit_loss_txt: $avg_profit_loss_txt, status: $status, removed_in: $removed_in, expired: $expired, statistics: $statistics, effectives: $effectives)';
   }
 
   @override
@@ -170,6 +176,7 @@ class Portfolio {
         other.avg_profit_loss_txt == avg_profit_loss_txt &&
         other.status == status &&
         other.removed_in == removed_in &&
+        other.expired == expired &&
         _mapEquals(other.statistics, statistics) &&
         _mapEquals(other.effectives, effectives);
   }
@@ -191,6 +198,7 @@ class Portfolio {
     avg_profit_loss_txt.hashCode ^
     status.hashCode ^
     removed_in.hashCode ^
+    expired.hashCode ^
     statistics.hashCode ^
     effectives.hashCode;
   }

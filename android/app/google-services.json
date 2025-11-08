@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "667821952449",
+    "project_id": "gfin-477312",
+    "storage_bucket": "gfin-477312.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:667821952449:android:0efdbb50e9e14a858e7340",
+        "android_client_info": {
+          "package_name": "com.webpx.gfin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "667821952449-kg028a1p0dpgejlc2vqt6f70o73qb6uv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.webpx.gfin",
+            "certificate_hash": "fc5f9eac906a7f3ac46078d284832f225f12a094"
+          }
+        },
+        {
+          "client_id": "667821952449-14nelk92ui6m8ai7gt5rcj7e35ouev67.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC6dGDU1mBHWwRrNYJYmENlSSubuAiDANs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "667821952449-14nelk92ui6m8ai7gt5rcj7e35ouev67.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

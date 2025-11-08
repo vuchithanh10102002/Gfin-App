@@ -29,40 +29,40 @@ class _RegisterState extends State<Register> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        ButtonLoginWith(title: 'Đăng ký bằng Google', icon: 'assets/icons/google.svg', event: () {}),
-        const SizedBox(height: 12),
-        ButtonLoginWith(title: 'Đăng ký bằng Facebook', icon: 'assets/icons/facebook.svg', event: () {}),
-        const SizedBox(height: 20),
-        const Row(
-          children: [
-            Expanded(
-              child: Divider(
-                color: ColorApp.borderColor,
-                thickness: 1,
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Hoặc',
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight:
-                    FontWeight.w500,
-                    color: ColorApp.textSecond,
-                    height: 1.16
-                ),
-              ),
-            ),
-            Expanded(
-              child: Divider(
-                color: ColorApp.borderColor,
-                thickness: 1,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 20),
+        // ButtonLoginWith(title: 'Đăng ký bằng Google', icon: 'assets/icons/google.svg', event: () {}),
+        // const SizedBox(height: 12),
+        // ButtonLoginWith(title: 'Đăng ký bằng Facebook', icon: 'assets/icons/facebook.svg', event: () {}),
+        // const SizedBox(height: 20),
+        // const Row(
+        //   children: [
+        //     Expanded(
+        //       child: Divider(
+        //         color: ColorApp.borderColor,
+        //         thickness: 1,
+        //       ),
+        //     ),
+        //     Padding(
+        //       padding: EdgeInsets.symmetric(horizontal: 16),
+        //       child: Text(
+        //         'Hoặc',
+        //         style: TextStyle(
+        //             fontSize: 12,
+        //             fontWeight:
+        //             FontWeight.w500,
+        //             color: ColorApp.textSecond,
+        //             height: 1.16
+        //         ),
+        //       ),
+        //     ),
+        //     Expanded(
+        //       child: Divider(
+        //         color: ColorApp.borderColor,
+        //         thickness: 1,
+        //       ),
+        //     ),
+        //   ],
+        // ),
+        // const SizedBox(height: 20),
         Obx(
             () => TextInputContainer(
               controller: _nameController,

@@ -290,6 +290,10 @@ class EditController extends GetxController {
     try {
       final String data = await accessServerRepository.postData(req.toMap());
       accuracyOtpController.checkUpdateEmail.value = true;
+      accuracyOtpController.checkCashOut.value = false;
+      accuracyOtpController.checkResetPass.value = false;
+      accuracyOtpController.checkRegister.value = false;
+
       accuracyOtpController.tokenUpdateEmail = data;
 
       setUpdateEmailRes(ApiResponse.completed(data));

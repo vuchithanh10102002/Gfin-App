@@ -22,7 +22,6 @@ class AppDataController extends GetxController {
       final Map<String, dynamic> data = await _accessServerRepository.postData(req.toMap());
 
       AppData appData = AppData.fromMap(data);
-      printInfo(info: appData.toString());
 
       setAppDataRes(ApiResponse.completed(appData));
 
@@ -34,6 +33,7 @@ class AppDataController extends GetxController {
 
   Future<void> handleGetAppData() async {
     await TokensTable.getToken().then((token) async {
+
       if (token == null) {
         appDataRes(ApiResponse.completed(null));
         return;

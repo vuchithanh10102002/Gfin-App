@@ -288,8 +288,6 @@ class _CategoryEditState extends State<CategoryEdit> {
                                     itemBuilder: (context, index) {
                                       dynamic item = dataList[index];
 
-                                      print(item);
-
                                       return Padding(
                                         padding: EdgeInsets.only(bottom: 12),
                                         child: Slidable(
@@ -322,7 +320,7 @@ class _CategoryEditState extends State<CategoryEdit> {
                                               )
                                             ],
                                           ),
-                                          child: CategoryFollowItem(item: item, checkAdmin: true,),
+                                          child: CategoryFollowItem(item: item, checkAdmin: true, portfolioId: arguments['portFolioId'],),
                                         ),
                                       );
                                     },

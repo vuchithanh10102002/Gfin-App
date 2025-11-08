@@ -45,8 +45,6 @@ class _PopupRecommendState extends State<PopupRecommend> {
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
-    print(widget.portfolioId);
-    print(widget.stockId);
     return
       Dialog(
         shape: RoundedRectangleBorder(

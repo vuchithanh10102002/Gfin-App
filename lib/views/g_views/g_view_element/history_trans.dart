@@ -19,6 +19,9 @@ class HistoryTrans extends StatefulWidget {
 
 class _HistoryTransState extends State<HistoryTrans> {
   final TrackingFeeController controller = Get.find<TrackingFeeController>();
+
+  final DateRangePickerController _datePickerController = DateRangePickerController();
+
   final ScrollController _scrollController = ScrollController();
   bool isDropdownOpened = false;
   int _currentIndex = 0;
@@ -28,12 +31,17 @@ class _HistoryTransState extends State<HistoryTrans> {
     super.initState();
     controller.fetchHistoryTrackingFee();
     _scrollController.addListener(_scrollListener);
+
+    // ✅ Removed: Không cần khởi tạo lại _datePickerController ở đây nữa
+    // _datePickerController = DateRangePickerController();
   }
 
   @override
   void dispose() {
     _scrollController.removeListener(_scrollListener);
     _scrollController.dispose();
+    // ✅ Fix: Dispose DateRangePickerController
+    _datePickerController.dispose();
     super.dispose();
   }
 
@@ -61,6 +69,15 @@ class _HistoryTransState extends State<HistoryTrans> {
     DateTime? tempStartDate = controller.fromDate.value;
     DateTime? tempEndDate = controller.toDate.value;
 
+    if (controller.fromDate.value != null && controller.toDate.value != null) {
+      _datePickerController.selectedRange = PickerDateRange(
+          controller.fromDate.value,
+          controller.toDate.value
+      );
+    } else {
+      _datePickerController.selectedRange = null;
+    }
+
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
@@ -81,13 +98,25 @@ class _HistoryTransState extends State<HistoryTrans> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: SfDateRangePicker(
+                  controller: _datePickerController,
                   selectionMode: DateRangePickerSelectionMode.range,
+
+                  initialSelectedRange: controller.fromDate.value != null && controller.toDate.value != null
+                      ? PickerDateRange(controller.fromDate.value, controller.toDate.value)
+                      : null,
+
                   onSelectionChanged: (args) {
                     if (args.value is PickerDateRange) {
                       tempStartDate = args.value.startDate;
                       tempEndDate = args.value.endDate ?? args.value.startDate;
                     }
                   },
+
+                  // showActionButtons: false, // Tắt built-in buttons vì đã có custom buttons
+                  maxDate: DateTime.now(), // Không cho chọn ngày tương lai
+                  // monthViewSettings: DateRangePickerMonthViewSettings(
+                  //   enableSwipeSelection: false,
+                  // ),
                 ),
               ),
               SizedBox(height: 12),
@@ -99,10 +128,43 @@ class _HistoryTransState extends State<HistoryTrans> {
                     child: Text("Hủy"),
                   ),
                   SizedBox(width: 8),
-                  ElevatedButton(                    onPressed: () {
-                      controller.setDateRange(tempStartDate, tempEndDate);
-                      controller.setDateRange2(tempStartDate, tempEndDate);
-                      Navigator.pop(ctx);
+                  ElevatedButton(
+                    onPressed: () {
+                      // ✅ Fix: Validate trước khi set
+                      if (tempStartDate != null && tempEndDate != null) {
+                        // ✅ Enhancement: Kiểm tra khoảng thời gian không quá 3 tháng cho tab đầu
+                        if (_currentIndex == 0) {
+                          final difference = tempEndDate!.difference(tempStartDate!).inDays;
+                          if (difference > 90) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Khoảng thời gian không được vượt quá 3 tháng'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
+                        }
+
+                        controller.setDateRange(tempStartDate, tempEndDate);
+                        controller.setDateRange2(tempStartDate, tempEndDate);
+
+                        // ✅ Enhancement: Tự động fetch data mới khi chọn date
+                        if (_currentIndex == 0) {
+                          controller.fetchHistoryTrackingFee();
+                        } else {
+                          controller.fetchHistoryCashOut();
+                        }
+
+                        Navigator.pop(ctx);
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Vui lòng chọn khoảng thời gian'),
+                            backgroundColor: Colors.orange,
+                          ),
+                        );
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: ColorApp.main,
@@ -141,6 +203,20 @@ class _HistoryTransState extends State<HistoryTrans> {
     }
   }
 
+  // ✅ Enhancement: Thêm method để clear date selection
+  void _clearDateSelection() {
+    controller.setDateRange(null, null);
+    controller.setDateRange2(null, null);
+    _datePickerController.selectedRange = null;
+
+    // Fetch lại data
+    if (_currentIndex == 0) {
+      controller.fetchHistoryTrackingFee();
+    } else {
+      controller.fetchHistoryCashOut();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;
@@ -169,6 +245,11 @@ class _HistoryTransState extends State<HistoryTrans> {
                         setState(() {
                           _currentIndex = index;
                         });
+                        if (index == 0) {
+                          controller.fetchHistoryTrackingFee();
+                        } else {
+                          controller.fetchHistoryCashOut();
+                        }
                       },
                       padding: EdgeInsets.zero,
                       labelPadding: EdgeInsets.zero,
@@ -212,41 +293,40 @@ class _HistoryTransState extends State<HistoryTrans> {
               GestureDetector(
                 onTap: _showDateRangePicker,
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  width: double.infinity,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                          child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Thời gian giao dịch',
-                            style: TextStyle(
-                                color: ColorApp.textGrey2,
-                                fontSize: 12,
-                                height: 1.33),
-                          ),
-                          SizedBox(height: 4),
-                          Obx(
-                              () => Text(
-                                _displayText,
-                                style: TextStyle(fontSize: 16, height: 1.5),
-                              ),
-                          )
-                        ],
-                      )),
-                      SvgPicture.asset(
-                        'assets/icons/arrow-down-2.svg',
-                      ),
-                    ],
-                  )
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Thời gian giao dịch',
+                                  style: TextStyle(
+                                      color: ColorApp.textGrey2,
+                                      fontSize: 12,
+                                      height: 1.33),
+                                ),
+                                SizedBox(height: 4),
+                                Obx(
+                                      () => Text(
+                                    _displayText,
+                                    style: TextStyle(fontSize: 16, height: 1.5),
+                                  ),
+                                )
+                              ],
+                            )),
+                        SvgPicture.asset(
+                          'assets/icons/arrow-down-2.svg',
+                        ),
+                      ],
+                    )
                 ),
               ),
               SizedBox(height: 16),
@@ -317,8 +397,8 @@ class _HistoryTransState extends State<HistoryTrans> {
                                     height: 32,
                                     padding: const EdgeInsets.all(4),
                                     decoration: BoxDecoration(
-                                      color: isNegative ? ColorApp.backgroundRed3 : ColorApp.backgroundGreen,
-                                      borderRadius: BorderRadius.circular(100)
+                                        color: isNegative ? ColorApp.backgroundRed3 : ColorApp.backgroundGreen,
+                                        borderRadius: BorderRadius.circular(100)
                                     ),
                                     child: SvgPicture.asset(
                                       _getTransactionIcon(type),
@@ -337,18 +417,18 @@ class _HistoryTransState extends State<HistoryTrans> {
                                       Text(
                                         date,
                                         style: const TextStyle(
-                                          fontSize: 12,
-                                          height: 1.33,
-                                          color: ColorApp.textGrey2
+                                            fontSize: 12,
+                                            height: 1.33,
+                                            color: ColorApp.textGrey2
                                         ),
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
                                         'Số dư ví: ${transaction['remaining_g_point']}đ',
                                         style: const TextStyle(
-                                          fontSize: 12,
-                                          height: 1.33,
-                                          color: ColorApp.textGrey2
+                                            fontSize: 12,
+                                            height: 1.33,
+                                            color: ColorApp.textGrey2
                                         ),
                                       ),
                                     ],
@@ -358,10 +438,10 @@ class _HistoryTransState extends State<HistoryTrans> {
                               Text(
                                 amount,
                                 style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  height: 1.43,
-                                  color: amountColor
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    height: 1.43,
+                                    color: amountColor
                                 ),
                               )
                             ],
@@ -407,21 +487,20 @@ class _HistoryTransState extends State<HistoryTrans> {
                         }
 
                         final cashout = controller.cashOuts[index];
-                        // print(cashout);
                         final status = cashout['type'] as String?;
                         final statusText = cashout['status_txt'] as String? ?? 'Chờ xử lý';
-                        final statusColor = status == 'success' 
-                          ? ColorApp.colorGreen2 
-                          : status == 'failed'
-                              ? ColorApp.colorRed
-                              : ColorApp.colorOrange2;
-                            
+                        final statusColor = status == 'success'
+                            ? ColorApp.colorGreen2
+                            : status == 'failed'
+                            ? ColorApp.colorRed
+                            : ColorApp.colorOrange2;
+
                         return Container(
                           padding: const EdgeInsets.all(16),
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            color: Colors.white
+                              borderRadius: BorderRadius.circular(12),
+                              color: Colors.white
                           ),
                           child: Column(
                             children: [
@@ -431,17 +510,17 @@ class _HistoryTransState extends State<HistoryTrans> {
                                   const Text(
                                     'Thời gian yêu cầu:',
                                     style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1.66,
-                                      color: ColorApp.textGrey2
+                                        fontSize: 12,
+                                        height: 1.66,
+                                        color: ColorApp.textGrey2
                                     ),
                                   ),
                                   Text(
                                     cashout['created'] ?? '',
                                     style: const TextStyle(
-                                      fontSize: 12,
-                                      height: 1.66,
-                                      letterSpacing: -0.24
+                                        fontSize: 12,
+                                        height: 1.66,
+                                        letterSpacing: -0.24
                                     ),
                                   ),
                                 ],
@@ -454,9 +533,9 @@ class _HistoryTransState extends State<HistoryTrans> {
                                   const Text(
                                     'Thụ hưởng:',
                                     style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1.66,
-                                      color: ColorApp.textGrey2
+                                        fontSize: 12,
+                                        height: 1.66,
+                                        color: ColorApp.textGrey2
                                     ),
                                   ),
                                   Column(
@@ -465,17 +544,17 @@ class _HistoryTransState extends State<HistoryTrans> {
                                       Text(
                                         cashout['bank'] ?? '',
                                         style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          height: 1.43
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            height: 1.43
                                         ),
                                       ),
                                       Text(
                                         '${cashout['bank_account_no'] ?? ''} - ${cashout['bank'] ?? ''}',
                                         style: const TextStyle(
-                                          fontSize: 12,
-                                          height: 1.66,
-                                          color: ColorApp.textGrey2
+                                            fontSize: 12,
+                                            height: 1.66,
+                                            color: ColorApp.textGrey2
                                         ),
                                       ),
                                     ],
@@ -489,17 +568,17 @@ class _HistoryTransState extends State<HistoryTrans> {
                                   const Text(
                                     'Số tiền:',
                                     style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1.66,
-                                      color: ColorApp.textGrey2
+                                        fontSize: 12,
+                                        height: 1.66,
+                                        color: ColorApp.textGrey2
                                     ),
                                   ),
                                   Text(
                                     cashout['money_txt'],
                                     style: const TextStyle(
-                                      fontSize: 12,
-                                      height: 1.66,
-                                      letterSpacing: -0.24
+                                        fontSize: 12,
+                                        height: 1.66,
+                                        letterSpacing: -0.24
                                     ),
                                   ),
                                 ],
@@ -511,17 +590,17 @@ class _HistoryTransState extends State<HistoryTrans> {
                                   const Text(
                                     'Mã yêu cầu:',
                                     style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1.66,
-                                      color: ColorApp.textGrey2
+                                        fontSize: 12,
+                                        height: 1.66,
+                                        color: ColorApp.textGrey2
                                     ),
                                   ),
                                   Text(
                                     cashout['ma_gd'] ?? '',
                                     style: const TextStyle(
-                                      fontSize: 12,
-                                      height: 1.66,
-                                      letterSpacing: -0.24
+                                        fontSize: 12,
+                                        height: 1.66,
+                                        letterSpacing: -0.24
                                     ),
                                   ),
                                 ],
@@ -533,19 +612,19 @@ class _HistoryTransState extends State<HistoryTrans> {
                                   const Text(
                                     'Trạng thái',
                                     style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1.66,
-                                      color: ColorApp.textGrey2
+                                        fontSize: 12,
+                                        height: 1.66,
+                                        color: ColorApp.textGrey2
                                     ),
                                   ),
                                   Text(
                                     statusText,
                                     style: TextStyle(
-                                      fontSize: 12,
-                                      height: 1.66,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: -0.24,
-                                      color: statusColor
+                                        fontSize: 12,
+                                        height: 1.66,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: -0.24,
+                                        color: statusColor
                                     ),
                                   ),
                                 ],

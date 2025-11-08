@@ -46,6 +46,7 @@ class LoginFacebookController extends GetxController {
     final LoginResult result = await FacebookAuth.instance.login();
     if (result.status == LoginStatus.success) {
       // accessToken = result.accessToken;
+      print(result);
       final userDataValue = await FacebookAuth.instance.getUserData();
       userData.value = toMapUser(userDataValue);
     } else {

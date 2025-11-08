@@ -79,7 +79,13 @@ class _UpdatePasswordState extends State<UpdatePassword> {
                   child: GestureDetector(
                     onTap: () {
                       _accuracyOtpController.getAccuracyOtpChangePass(userController.userRes.value.data!.email);
+
                       _accuracyOtpController.checkResetPass.value = true;
+                      _accuracyOtpController.checkCashOut.value = false;
+                      _accuracyOtpController.checkRegister.value = false;
+                      _accuracyOtpController.checkUpdateEmail.value = false;
+
+
                       Get.toNamed(Routes.accuracyOTP);
                     },
                     child: const Text(

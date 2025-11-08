@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gfin/utils/colorApp.dart';
 import 'package:gfin/views/element/category_user_item.dart';
@@ -7,6 +8,7 @@ import 'dart:math' as math;
 import 'package:get/get.dart';
 
 import '../../app/routes.dart';
+import '../../configs/configs.dart';
 import '../../controllers/app_controllers/user_controller.dart';
 import '../../controllers/ranking_controllers/search_controller.dart';
 import '../../services/response/api_status.dart';
@@ -200,7 +202,6 @@ class _UserViewState extends State<UserView>{
     }
 
     if (args?['userId'] != null) {
-      userController = Get.find<UserController>();
       userController.idUser.value = args?['userId'];
 
       userController.loadData();
@@ -231,7 +232,11 @@ class _UserViewState extends State<UserView>{
                     IconButton(
                       padding: EdgeInsets.zero,
                       onPressed: () {
-                        Get.back();
+                        if (Navigator.canPop(context)) {
+                          Get.back();
+                        } else {
+                          Get.offAllNamed(Routes.splashScreen);
+                        }
                       },
                       icon: SvgPicture.asset(
                         'assets/icons/back-black.svg',
@@ -240,14 +245,22 @@ class _UserViewState extends State<UserView>{
                     Row(
                       children: [
                         GestureDetector(
-                          onTap: () => _showPopupReport(userController.userDetail['id']),
+                          onTap: () => _showPopupReport(userController.userDetail['id'] ?? 0),
                           child: SvgPicture.asset(
                             'assets/icons/flag-2.svg',
                           ),
                         ),
                         SizedBox(width: 10),
-                        SvgPicture.asset(
-                          'assets/icons/share.svg',
+                        GestureDetector(
+                          onTap: () {
+                            Clipboard.setData(ClipboardData(text: '${Configs.baseUrl}/user-info?id=${userController.userDetail['id']}'));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Đã copy link chia sẻ!')),
+                            );
+                          },
+                          child: SvgPicture.asset(
+                            'assets/icons/share.svg',
+                          ),
                         )
                       ],
                     ),
@@ -302,7 +315,7 @@ class _UserViewState extends State<UserView>{
                                           children: [
                                             Obx(
                                               () => Text(
-                                                userController.userDetail['fullname'],
+                                                userController.userDetail['fullname'] ?? '',
                                                 style: const TextStyle(
                                                     fontSize: 20,
                                                     fontWeight: FontWeight.w600,
@@ -387,35 +400,37 @@ class _UserViewState extends State<UserView>{
                                             ),
                                           ),
                                           SizedBox(height: 4),
-                                          Container(
-                                            height: 22,
-                                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                                            decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(10),
-                                                color: userController.userDetail['avg_profit_loss'] == 0 ? ColorApp.colorYellow : (userController.userDetail['avg_profit_loss'] > 0 ? ColorApp.colorGreen : ColorApp.colorRed)
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                if(userController.userDetail['avg_profit_loss'] != 0)
-                                                  SvgPicture.asset(
-                                                    userController.userDetail['avg_profit_loss'] > 0 ? 'assets/icons/up.svg' : 'assets/icons/down.svg',
-                                                  )
-                                                ,
-                                                const SizedBox(width: 3),
-                                                Text(
-                                                  userController.userDetail['avg_profit_loss_txt'] != null &&
-                                                      userController.userDetail['avg_profit_loss_txt'] != ''
-                                                  ? '${userController.userDetail['avg_profit_loss_txt']}' : '0.00%',
-                                                  style: const TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight: FontWeight.w500,
-                                                      letterSpacing: 0.1,
-                                                      color: Colors.white
-                                                  ),
-                                                )
-                                              ],
-                                            ),
+                                          Obx(
+                                              () => Container(
+                                                height: 22,
+                                                padding: const EdgeInsets.symmetric(horizontal: 6),
+                                                decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(10),
+                                                    color: (userController.userDetail['avg_profit_loss'] ?? 0) == 0 ? ColorApp.colorYellow : ((userController.userDetail['avg_profit_loss'] ?? 0) > 0 ? ColorApp.colorGreen : ColorApp.colorRed)
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    if((userController.userDetail['avg_profit_loss'] ?? 0) != 0)
+                                                      SvgPicture.asset(
+                                                        (userController.userDetail['avg_profit_loss'] ?? 0) > 0 ? 'assets/icons/up.svg' : 'assets/icons/down.svg',
+                                                      )
+                                                    ,
+                                                    const SizedBox(width: 3),
+                                                    Text(
+                                                      userController.userDetail['avg_profit_loss_txt'] != null &&
+                                                          userController.userDetail['avg_profit_loss_txt'] != ''
+                                                          ? '${userController.userDetail['avg_profit_loss_txt']}' : '0.00%',
+                                                      style: const TextStyle(
+                                                          fontSize: 12,
+                                                          fontWeight: FontWeight.w500,
+                                                          letterSpacing: 0.1,
+                                                          color: Colors.white
+                                                      ),
+                                                    )
+                                                  ],
+                                                ),
+                                              )
                                           )
                                         ],
                                       ),
@@ -442,15 +457,17 @@ class _UserViewState extends State<UserView>{
                                             ),
                                           ),
                                           const SizedBox(height: 4),
-                                          Text(
-                                            '${userController.userDetail['total_followers']}',
-                                            style: const TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w600,
-                                                height: 1.43,
-                                                letterSpacing: -0.36,
-                                                color: Colors.white
-                                            ),
+                                          Obx(
+                                            () => Text(
+                                              '${userController.userDetail['total_followers'] ?? '0'}',
+                                              style: const TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w600,
+                                                  height: 1.43,
+                                                  letterSpacing: -0.36,
+                                                  color: Colors.white
+                                              ),
+                                            )
                                           )
                                         ],
                                       ),
@@ -481,15 +498,17 @@ class _UserViewState extends State<UserView>{
                                             ),
                                           ),
                                           const SizedBox(height: 4),
-                                          Text(
-                                            '${userController.userDetail['total_followed']}',
-                                            style: const TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w600,
-                                                height: 1.43,
-                                                letterSpacing: -0.36,
-                                                color: Colors.white
-                                            ),
+                                          Obx(
+                                              () => Text(
+                                                '${userController.userDetail['total_followed'] ?? '0'}',
+                                                style: const TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w600,
+                                                    height: 1.43,
+                                                    letterSpacing: -0.36,
+                                                    color: Colors.white
+                                                ),
+                                              )
                                           )
                                         ],
                                       ),

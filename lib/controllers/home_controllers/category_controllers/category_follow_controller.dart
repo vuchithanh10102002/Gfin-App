@@ -58,6 +58,11 @@ class CategoryFollowController extends GetxController {
   Map<int, bool> get stocksDataLoading => _stocksDataLoading;
   Map<int, List<dynamic>> get stocksDataCache => _stocksDataCache;
 
+  final Rx<ApiResponse<Map<String, dynamic>>> stockStatisticRes =
+      ApiResponse<Map<String, dynamic>>.completed({}).obs;
+
+  bool _isReloading = false;
+
   @override
   void onInit() {
     super.onInit();
@@ -82,6 +87,10 @@ class CategoryFollowController extends GetxController {
 
   void setPortfolioFollowRes(ApiResponse<List<dynamic>> res) {
     portfolioFollowRes.value = res;
+  }
+
+  void setStockStatisticRes(ApiResponse<Map<String, dynamic>> res) {
+    stockStatisticRes.value = res;
   }
 
   // Load dữ liệu ban đầu
@@ -800,8 +809,28 @@ class CategoryFollowController extends GetxController {
     await _fetchSendQuickOrder(requestData);
   }
 
-  Future<void> reloadAllData() async {
+  Future<void> _fetchGetStockStatistic(RequestData req) async {
+    setStockStatisticRes(ApiResponse.loading());
     try {
+      final data = await _accessServerRepository.postData(req.toMap());
+      setStockStatisticRes(ApiResponse.completed(data));
+    } catch (e, s) {
+      s.printError();
+    }
+  }
+
+  Future<void> handleGetStockStatistic(int id) async {
+    RequestData requestData = RequestData(
+        query: 'stock_statistic', data: jsonEncode({'stock_id': id}));
+
+    await _fetchGetStockStatistic(requestData);
+  }
+
+  Future<void> reloadAllData() async {
+    if (_isReloading) return;
+
+    try {
+      _isReloading = true;
       _isLoading.value = true;
       _error.value = '';
 
@@ -820,6 +849,8 @@ class CategoryFollowController extends GetxController {
       _pinnedItems.clear();
       _unpinnedItems.clear();
 
+      await Future.delayed(Duration(milliseconds: 50));
+
       // Load lại toàn bộ
       await _loadfollowItems();              // follow data
       await _loadPinnedItems();              // pinned
@@ -828,6 +859,7 @@ class CategoryFollowController extends GetxController {
       await _loadStocksDataForPinnedItems(); // stocks data
       await _getPortfolioHighest();          // portfolio highest
     } catch (e) {
+      print(e.toString());
       _error.value = 'Lỗi khi reload dữ liệu: ${e.toString()}';
       Get.snackbar(
         'Lỗi',
@@ -836,6 +868,7 @@ class CategoryFollowController extends GetxController {
       );
     } finally {
       _isLoading.value = false;
+      _isReloading = false;
     }
   }
 

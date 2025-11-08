@@ -19,7 +19,7 @@ class SuccessView extends StatefulWidget {
 
 class _SuccessViewState extends State<SuccessView> {
   final RuttienController ruttienController = Get.find<RuttienController>();
-  final HomeController homeController = Get.find<HomeController>();
+  final HomeController homeController = Get.put(HomeController());
   final CategoryListController categoryListController = Get.find<CategoryListController>();
   final UserController userController = Get.find<UserController>();
 

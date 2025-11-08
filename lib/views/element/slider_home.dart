@@ -122,7 +122,7 @@ class SlideOne extends StatelessWidget {
       ),
       child: Obx(
           () {
-            print(sliderController.sliders.value.status);
+
             if (sliderController.sliders.value.status == Status.loading) {
               return Container(
                 padding: EdgeInsets.all(16),
@@ -303,7 +303,17 @@ class SlideTwo extends StatelessWidget {
       ),
       child: Obx(
         () {
-          final List<dynamic> stocks = sliderController.sliders.value.data?['slide_2'] as List<dynamic>;
+          final List<dynamic> stocks = sliderController.sliders.value.data?['slide_2'] ?? [];
+
+          if(sliderController.sliders.value.status == Status.loading) {
+            return Container(
+              padding: EdgeInsets.all(16),
+              alignment: Alignment.center,
+              child: const CircularProgressIndicator(
+                color: ColorApp.main,
+              ),
+            );
+          }
 
           return Row(
               children:[

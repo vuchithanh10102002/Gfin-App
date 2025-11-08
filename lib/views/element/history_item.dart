@@ -272,7 +272,7 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Ngày mua: ${widget.item['purchase_time']}',
+                            Text('Ngày mua: ${widget.item['purchase_time']} - ${widget.item['purchase_gio']}',
                               style: const TextStyle(
                                   fontSize: 10,
                                   letterSpacing: -0.2,
@@ -306,7 +306,7 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Text('Ngày bán: ${widget.item['sell_time']}',
+                            Text('Ngày bán: ${widget.item['sell_time']} - ${widget.item['sell_gio']}',
                               style: const TextStyle(
                                   fontSize: 10,
                                   letterSpacing: -0.2,

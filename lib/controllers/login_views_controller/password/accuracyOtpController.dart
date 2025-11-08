@@ -64,7 +64,6 @@ class AccuracyOtpController extends GetxController {
     try {
       if(checkRegister.value) {
         final Map<String, dynamic> data = await _accessServerRepository.postData(req.toMap());
-
         Token? value = await TokensTable.getToken();
 
         if (value == null || value.app_id.isEmpty) {
@@ -183,6 +182,10 @@ class AccuracyOtpController extends GetxController {
   Future<void> handleAccuracyOtpCashOut() async {
     await getOtpCashOut();
     checkCashOut.value = true;
+    checkRegister.value = false;
+    checkResetPass.value = false;
+    checkUpdateEmail.value = false;
+
     Get.toNamed(Routes.accuracyOTP);
   }
 
@@ -209,6 +212,7 @@ class AccuracyOtpController extends GetxController {
 
     try {
       final List<dynamic> data = await _accessServerRepository.postData(resquestData.toMap());
+
       showIndicator.value = false;
       remainingTime.value = 60;
       startTimer();

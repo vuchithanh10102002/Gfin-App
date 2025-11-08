@@ -362,7 +362,21 @@ class _CreateCategoryState extends State<CreateCategory> {
                                                                                         },
                                                                                         child: Row(
                                                                                           children: [
-                                                                                            Image.asset('assets/images/OCB.png', width: 32),
+                                                                                            Container(
+                                                                                              clipBehavior: Clip.hardEdge,
+                                                                                              width: 32,
+                                                                                              height: 32,
+                                                                                              decoration: BoxDecoration(
+                                                                                                borderRadius: BorderRadius.all(Radius.circular(100))
+                                                                                              ),
+                                                                                              child: Image.network(
+                                                                                                  item['image'],
+                                                                                                  errorBuilder: (context, error, stackTrace) => Image.asset(
+                                                                                                    'assets/images/OCB.png',
+                                                                                                  ),
+                                                                                                  fit: BoxFit.cover
+                                                                                              ),
+                                                                                            ),
                                                                                             SizedBox(width: 12),
                                                                                             Expanded(child: Column(
                                                                                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -564,6 +578,7 @@ class _CreateCategoryState extends State<CreateCategory> {
                       child: Row(
                         mainAxisSize: MainAxisSize.max,
                         crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
                               child: Container(
@@ -579,38 +594,38 @@ class _CreateCategoryState extends State<CreateCategory> {
                                 ),
                               )
                           ),
-                          SizedBox(
-                            height: 34,
-                            child: ElevatedButton(
-                                key: _memoriesButtonKey,
-                                style: ElevatedButton.styleFrom(
-                                  elevation: 0,
-                                  shadowColor: Colors.transparent,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  backgroundColor: ColorApp.textPrimary,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                ),
-                                onPressed: () {
-                                  final RenderBox renderBox = _memoriesButtonKey.currentContext!.findRenderObject() as RenderBox;
-                                  final Offset position = renderBox.localToGlobal(Offset.zero);
-                                  setState(() {
-                                    _buttonPosition = position;
-                                    showMemories = true;
-                                  });
-                                },
-                                child: const Text(
-                                  'Memories update',
-                                  style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      height: 1.71,
-                                      color: Colors.white
-                                  ),
-                                )
-                            ),
-                          ),
+                          // SizedBox(
+                          //   height: 34,
+                          //   child: ElevatedButton(
+                          //       key: _memoriesButtonKey,
+                          //       style: ElevatedButton.styleFrom(
+                          //         elevation: 0,
+                          //         shadowColor: Colors.transparent,
+                          //         shape: RoundedRectangleBorder(
+                          //           borderRadius: BorderRadius.circular(20),
+                          //         ),
+                          //         backgroundColor: ColorApp.textPrimary,
+                          //         padding: const EdgeInsets.symmetric(horizontal: 16),
+                          //       ),
+                          //       onPressed: () {
+                          //         final RenderBox renderBox = _memoriesButtonKey.currentContext!.findRenderObject() as RenderBox;
+                          //         final Offset position = renderBox.localToGlobal(Offset.zero);
+                          //         setState(() {
+                          //           _buttonPosition = position;
+                          //           showMemories = true;
+                          //         });
+                          //       },
+                          //       child: const Text(
+                          //         'Memories update',
+                          //         style: TextStyle(
+                          //             fontSize: 14,
+                          //             fontWeight: FontWeight.w500,
+                          //             height: 1.71,
+                          //             color: Colors.white
+                          //         ),
+                          //       )
+                          //   ),
+                          // ),
                           Obx(
                               () => Expanded(
                                   child: Container(

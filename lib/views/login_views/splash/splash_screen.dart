@@ -31,12 +31,10 @@ class SplashScreen extends StatelessWidget {
 
         if (!Helper.checkLogin() && _splashController.userController.userRes.value.status ==
             Status.completed) {
-          print('tologin');
           _splashController.goToLogin();
         }
 
         if (Helper.checkLogin()) {
-          print('toScreen');
           _splashController.goToScreen();
         }
 

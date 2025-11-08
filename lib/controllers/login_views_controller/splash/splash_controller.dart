@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:gfin/configs/configs.dart';
 
 import '../../../app/routes.dart';
 import '../../../database/table/token_table.dart';
@@ -26,10 +27,10 @@ class SplashController extends GetxController {
   Future<void> fetchDataAppId() async {
     try {
       setDataAppId(ApiResponse.loading());
-      final String data = await _appIdRepository.getData(null);
+      // final String data = await _appIdRepository.getData(null);
 
-      await TokensTable.insert(Token(app_id: data));
-      setDataAppId(ApiResponse.completed(data));
+      await TokensTable.insert(Token(app_id: Configs.appId));
+      setDataAppId(ApiResponse.completed(Configs.appId));
     } catch (e, s) {
       s.printError();
       setDataAppId(ApiResponse.error(e.toString()));

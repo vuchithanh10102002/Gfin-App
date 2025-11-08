@@ -19,6 +19,7 @@ class UserController extends GetxController {
   final RxMap<String, dynamic> userDetail = <String, dynamic>{}.obs;
 
   RxInt idUser = 0.obs;
+  RxBool isAdmin = false.obs;
 
   Map<int, RxList<dynamic>> tabData = {
     0: <dynamic>[].obs, // Search
@@ -124,7 +125,7 @@ class UserController extends GetxController {
   Future<void> handleGetUser() async {
     await TokensTable.getToken().then((token) async {
       // Chưa đăng nhập thì không lấy data User nữa
-      if (token == null || token.user_id == 0) {
+      if (token == null || token.user_id == 0 || token.is_login == null) {
         setUserRes(ApiResponse.completed(null));
         return;
         // throw Exception('Lỗi không có App id.');
@@ -233,7 +234,6 @@ class UserController extends GetxController {
       //   tabData[0]?.addAll(response['data']);
       // }
 
-      print(response);
       setSearchList(ApiResponse.completed(response));
     } catch (e) {
       print(e.toString());
@@ -248,7 +248,6 @@ class UserController extends GetxController {
         query: 'portfolio_search',
         data: jsonEncode({'page': page, 'owner_id': owner_id, 'key': search, 'sort': sort.value}));
 
-    print(requestData);
     await fetchSearchPortfolio(requestData);
   }
 

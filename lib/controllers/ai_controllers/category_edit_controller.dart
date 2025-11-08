@@ -25,6 +25,9 @@ class CategoryEditController extends GetxController {
   final Rx<ApiResponse<Map<String, dynamic>>> userStockRes =
       ApiResponse<Map<String, dynamic>>.completed(null).obs;
 
+  final Rx<ApiResponse<Map<String, dynamic>>> stockAiRes =
+      ApiResponse<Map<String, dynamic>>.completed(null).obs;
+
 
 
   //valid stock
@@ -46,6 +49,10 @@ class CategoryEditController extends GetxController {
 
   void setStockRes(ApiResponse<Map<String, dynamic>> res) {
     userStockRes.value = res;
+  }
+
+  void setStockAiRes(ApiResponse<Map<String, dynamic>> res) {
+    stockAiRes.value = res;
   }
 
   void setUploadImageRes(ApiResponse<bool> res) {
@@ -185,6 +192,18 @@ class CategoryEditController extends GetxController {
         icon: const Icon(Icons.check_circle, color: Colors.white),
       );
 
+    } catch(e, s) {
+      s.printError();
+    }
+  }
+
+
+  Future<void> _fetchGetStockAi(RequestData req, int id) async {
+    setStockAiRes(ApiResponse.loading());
+    try {
+      final data = await accessServerRepository.postData(req.toMap());
+      print(data);
+      setStockAiRes(ApiResponse.completed(data));
     } catch(e, s) {
       s.printError();
     }
@@ -335,12 +354,12 @@ class CategoryEditController extends GetxController {
 
     if(nguongmuaError.value == '' && nguongbanError.value == '' && catloError.value == '' && navError.value == '') {
       List<String> parts = nguongmua.split('-');
-      double purchase_threshold_low = double.parse(parts[0].trim());
-      double purchase_threshold_high = double.parse(parts[1].trim());
+      double purchase_threshold_low = double.parse(parts[0].trim()) * 1000;
+      double purchase_threshold_high = double.parse(parts[1].trim()) * 1000;
 
       List<String> parts2 = nguongban.split('-');
-      double sell_threshold_low = double.parse(parts2[0].trim());
-      double sell_threshold_high = double.parse(parts2[1].trim());
+      double sell_threshold_low = double.parse(parts2[0].trim()) * 1000;
+      double sell_threshold_high = double.parse(parts2[1].trim()) * 1000;
 
       String nav_percent = nav.replaceAll('%', '');
 
@@ -361,5 +380,17 @@ class CategoryEditController extends GetxController {
 
       await _fetchStockEdit(requestData, portfolio_id);
     }
+  }
+
+  Future<void> handleSetStockAi(int stock_id, String symbol) async {
+    RequestData requestData = RequestData(
+      query: 'stock_ai_suggest_value',
+      data: json.encode({
+        'stock_id': stock_id,
+        'symbol': symbol,
+      }),
+    );
+
+    await _fetchGetStockAi(requestData, stock_id);
   }
 }

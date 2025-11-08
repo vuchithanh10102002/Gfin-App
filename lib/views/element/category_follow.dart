@@ -137,6 +137,7 @@ class _CategoryFollowState extends State<CategoryFollow>
           Row(
             children: [
               Container(
+                clipBehavior: Clip.hardEdge,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -145,6 +146,7 @@ class _CategoryFollowState extends State<CategoryFollow>
                         item['image'],
                         width: 40,
                         height: 40,
+                        fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) =>
                             Image.asset(
                           'assets/images/ava1.png',
@@ -261,7 +263,7 @@ class _CategoryFollowState extends State<CategoryFollow>
             ),
             onPressed: () {
               categoryController.handleGetItemPortFolio(item['id']);
-              // Get.toNamed(Routes.categoryInfo);
+              Get.toNamed(Routes.categoryInfo);
             },
             child: const Text(
               'Chi tiết',
@@ -719,6 +721,7 @@ class _CategoryFollowState extends State<CategoryFollow>
                   )
                 else
                   DefaultTabController(
+                    key: ValueKey(categoryFollowController.currentIndex.value),
                     initialIndex: categoryFollowController.currentIndex.value,
                     length: tabItem.length,
                     child: TabBar(

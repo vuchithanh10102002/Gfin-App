@@ -58,11 +58,13 @@ class Regiscontroller extends GetxController {
       // String user_id = data['user_id'];
       //
       // _userController.setUserRes(ApiResponse.completed(user_id));
-      await _appDataController.handleGetAppData();
-
 
       await _accuracyOtpController.getAccuracyOtp(data['user_id']);
+
       _accuracyOtpController.checkRegister.value = true;
+      _accuracyOtpController.checkCashOut.value = false;
+      _accuracyOtpController.checkResetPass.value = false;
+      _accuracyOtpController.checkUpdateEmail.value = false;
 
       setTokenRegister(ApiResponse.completed(data));
 

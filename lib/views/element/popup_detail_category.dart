@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/controllers/home_controllers/category_controllers/category_follow_controller.dart';
 import 'package:gfin/views/widgets/button_primary.dart';
+import 'package:get/get.dart';
 
+import '../../services/response/api_status.dart';
 import '../../utils/colorApp.dart';
 
 
@@ -18,10 +21,12 @@ class PopupDetailCategory extends StatefulWidget {
 
 class _PopupDetailCategoryState extends State<PopupDetailCategory> {
   final ScrollController _scrollController = ScrollController();
+  final CategoryFollowController categoryFollowController = Get.find<CategoryFollowController>();
 
   @override
   void initState() {
     super.initState();
+    categoryFollowController.handleGetStockStatistic(widget.stock['id']);
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _startScrolling());
   }
@@ -62,6 +67,7 @@ class _PopupDetailCategoryState extends State<PopupDetailCategory> {
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
+
     return
       Dialog(
         insetPadding: EdgeInsets.symmetric(horizontal: 15),
@@ -191,7 +197,7 @@ class _PopupDetailCategoryState extends State<PopupDetailCategory> {
                                 ),
                                 SizedBox(width: 4),
                                 Text(
-                                  '100 M',
+                                  '${widget.stock['current_volume']}',
                                   style: TextStyle(
                                     fontSize: 14,
                                     height: 1.43,
@@ -218,128 +224,143 @@ class _PopupDetailCategoryState extends State<PopupDetailCategory> {
                     borderRadius: BorderRadius.circular(12),
                     color: ColorApp.backgroundGrey10
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          RichText(
-                            text: TextSpan(
+                  child: Obx(
+                      () {
+                        if(categoryFollowController.stockStatisticRes.value.status == Status.loading) {
+                          return Center(
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          );
+                        }
+                        
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                const TextSpan(
-                                  text: 'P/E',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    height: 1.43,
-                                    color: ColorApp.textGrey3
+                                RichText(
+                                  text: TextSpan(
+                                    children: [
+                                      const TextSpan(
+                                        text: 'P/E',
+                                        style: TextStyle(
+                                            fontSize: 14,
+                                            height: 1.43,
+                                            color: ColorApp.textGrey3
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: ' ${categoryFollowController.stockStatisticRes.value.data?['pe']}',
+                                        style: const TextStyle(
+                                            fontSize: 14,
+                                            height: 1.43,
+                                            fontWeight: FontWeight.w500,
+                                            color: ColorApp.textPrimary
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                TextSpan(
-                                  text: ' ${widget.stock['pe']}',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    height: 1.43,
-                                    fontWeight: FontWeight.w500,
-                                    color: ColorApp.textPrimary
+                                SizedBox(width: 12),
+                                RichText(
+                                  text: TextSpan(
+                                    children: [
+                                      const TextSpan(
+                                        text: 'RSI',
+                                        style: TextStyle(
+                                            fontSize: 14,
+                                            height: 1.43,
+                                            color: ColorApp.textGrey3
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: ' ${categoryFollowController.stockStatisticRes.value.data?['rsi']}',
+                                        style: const TextStyle(
+                                            fontSize: 14,
+                                            height: 1.43,
+                                            fontWeight: FontWeight.w500,
+                                            color: ColorApp.textPrimary
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
+                                )
                               ],
                             ),
-                          ),
-                          SizedBox(width: 12),
-                          RichText(
-                            text: TextSpan(
-                              children: [
-                                const TextSpan(
-                                  text: 'RSI',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    height: 1.43,
-                                      color: ColorApp.textGrey3
+                            SizedBox(height: 6),
+                            RichText(
+                              text: TextSpan(
+                                children: [
+                                  const TextSpan(
+                                    text: 'KLGD bình quân MA5',
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        height: 1.43,
+                                        color: ColorApp.textGrey3
+                                    ),
                                   ),
-                                ),
-                                TextSpan(
-                                  text: ' ${widget.stock['rsi']}',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    height: 1.43,
-                                    fontWeight: FontWeight.w500,
-                                      color: ColorApp.textPrimary
+                                  TextSpan(
+                                    text: ' ${categoryFollowController.stockStatisticRes.value.data?['klgd_ma5']}',
+                                    style: const TextStyle(
+                                        fontSize: 14,
+                                        height: 1.43,
+                                        fontWeight: FontWeight.w500,
+                                        color: ColorApp.textPrimary
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                      SizedBox(height: 6),
-                      RichText(
-                        text: const TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'KLGD bình quân MA5',
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.43,
-                                  color: ColorApp.textGrey3
+                                ],
                               ),
                             ),
-                            TextSpan(
-                              text: ' 120 M',
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.43,
-                                fontWeight: FontWeight.w500,
-                                color: ColorApp.textPrimary
+                            SizedBox(height: 6),
+                            RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '${categoryFollowController.stockStatisticRes.value.data?['profit_info']['quarter']}',
+                                    style: const TextStyle(
+                                        fontSize: 14,
+                                        height: 1.43,
+                                        color: ColorApp.textGrey3
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: ' ${categoryFollowController.stockStatisticRes.value.data?['profit_info']['post_tax_profit']} (',
+                                    style: const TextStyle(
+                                        fontSize: 14,
+                                        height: 1.43,
+                                        fontWeight: FontWeight.w500,
+                                        color: ColorApp.textPrimary
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: '${categoryFollowController.stockStatisticRes.value.data?['profit_info']['income_growth_txt']}',
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        height: 1.43,
+                                        fontWeight: FontWeight.w500,
+                                        color: categoryFollowController.stockStatisticRes.value.data?['profit_info']['income_growth'] > 0 ? ColorApp.textGreen : ColorApp.colorRed
+                                    ),
+                                  ),
+                                  const TextSpan(
+                                    text: ')',
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        height: 1.43,
+                                        fontWeight: FontWeight.w500,
+                                        color: ColorApp.textPrimary
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
+                            )
                           ],
-                        ),
-                      ),
-                      SizedBox(height: 6),
-                      RichText(
-                        text: const TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'Lợi nhuận Q3/2024',
-                              style: TextStyle(
-                                  fontSize: 14,
-                                  height: 1.43,
-                                  color: ColorApp.textGrey3
-                              ),
-                            ),
-                            TextSpan(
-                              text: ' 40 tỷ vnđ (',
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.43,
-                                fontWeight: FontWeight.w500,
-                                  color: ColorApp.textPrimary
-                              ),
-                            ),
-                            TextSpan(
-                              text: '+20%',
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.43,
-                                fontWeight: FontWeight.w500,
-                                color: ColorApp.textGreen
-                              ),
-                            ),
-                            TextSpan(
-                              text: ')',
-                              style: TextStyle(
-                                fontSize: 14,
-                                height: 1.43,
-                                fontWeight: FontWeight.w500,
-                                  color: ColorApp.textPrimary
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    ],
-                  ),
+                        );
+                      }
+                  )
+                  ,
                 ),
                 SizedBox(height: 16),
                 ButtonPrimary(

@@ -98,7 +98,7 @@ class LoginController extends GetxController {
     tokenLoginRes.value = res;
   }
 
-  Future<void> _fetchTokenLogin(RequestData req) async {
+  Future<void> fetchTokenLogin(RequestData req) async {
     setTokenLogin(ApiResponse.loading());
 
     try {
@@ -130,7 +130,9 @@ class LoginController extends GetxController {
       _userController.setLogin(true);
 
 
-      await saveCredentials(email, password);
+      if(email != '' && password != '') {
+        await saveCredentials(email, password);
+      }
 
       // Get.snackbar(
       //   'Thông báo',
@@ -165,7 +167,7 @@ class LoginController extends GetxController {
     email = loginData.email;
     password = loginData.password;
 
-    await _fetchTokenLogin(resquestData);
+    await fetchTokenLogin(resquestData);
   }
 
   void handleShowPassword() {

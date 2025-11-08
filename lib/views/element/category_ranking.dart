@@ -310,164 +310,167 @@ class _CategoryRankingState extends State<CategoryRanking>
                       ),
                     ),
                   SizedBox(height: 2),
-                  Container(
-                    height: 30,
-                    padding: EdgeInsets.symmetric(horizontal: 15),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Obx(
-                            () => GestureDetector(
-                              onTap: () {
-                                rankingController.checkRating.value = false;
-                                rankingController.checkProfit.value = false;
+                  Visibility(
+                    visible: !searchController.checkSearch.value,
+                    child: Container(
+                        height: 30,
+                        padding: EdgeInsets.symmetric(horizontal: 15),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Obx(
+                                    () => GestureDetector(
+                                  onTap: () {
+                                    rankingController.checkRating.value = false;
+                                    rankingController.checkProfit.value = false;
 
-                                if(rankingController.checkFollow.value) {
-                                  if(rankingController.sort.value == 'follower-desc') {
-                                    rankingController.sort.value = 'follower-asc';
-                                  } else if(rankingController.sort.value == 'follower-asc') {
-                                    rankingController.sort.value = 'follower-desc';
-                                  }
-                                } else {
-                                  rankingController.sort.value = 'follower-desc';
-                                }
+                                    if(rankingController.checkFollow.value) {
+                                      if(rankingController.sort.value == 'follower-desc') {
+                                        rankingController.sort.value = 'follower-asc';
+                                      } else if(rankingController.sort.value == 'follower-asc') {
+                                        rankingController.sort.value = 'follower-desc';
+                                      }
+                                    } else {
+                                      rankingController.sort.value = 'follower-desc';
+                                    }
 
-                                rankingController.checkFollow.value = true;
-                                rankingController.changeSort();
-                              },
-                              child: Row(
-                                children: [
-                                  Text(
-                                    'No. followers',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1.16,
-                                        fontWeight: FontWeight.w500,
-                                        color: rankingController.checkFollow.value ? ColorApp.main : ColorApp.textGrey2),
-                                  ),
-                                  SizedBox(width: 4),
-                                  Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    rankingController.checkFollow.value = true;
+                                    rankingController.changeSort();
+                                  },
+                                  child: Row(
                                     children: [
-                                      SvgPicture.asset(
-                                        'assets/icons/fillter-top.svg',
-                                        color: rankingController.sort.value == 'follower-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                      Text(
+                                        'No. followers',
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            height: 1.16,
+                                            fontWeight: FontWeight.w500,
+                                            color: rankingController.checkFollow.value ? ColorApp.main : ColorApp.textGrey2),
                                       ),
-                                      SizedBox(height: 2),
-                                      SvgPicture.asset(
-                                        'assets/icons/fillter-bottom.svg',
-                                        color: rankingController.sort.value == 'follower-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                      SizedBox(width: 4),
+                                      Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          SvgPicture.asset(
+                                            'assets/icons/fillter-top.svg',
+                                            color: rankingController.sort.value == 'follower-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                          ),
+                                          SizedBox(height: 2),
+                                          SvgPicture.asset(
+                                            'assets/icons/fillter-bottom.svg',
+                                            color: rankingController.sort.value == 'follower-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                          )
+                                        ],
                                       )
                                     ],
-                                  )
-                                ],
-                              ),
+                                  ),
+                                )
+                            ),
+                            Obx(
+                                    () => GestureDetector(
+                                  onTap: () {
+                                    rankingController.checkFollow.value = false;
+                                    rankingController.checkProfit.value = false;
+
+                                    if(rankingController.checkRating.value) {
+                                      if(rankingController.sort.value == 'rating-desc') {
+                                        rankingController.sort.value = 'rating-asc';
+                                      } else if(rankingController.sort.value == 'rating-asc') {
+                                        rankingController.sort.value = 'rating-desc';
+                                      }
+                                    } else {
+                                      rankingController.sort.value = 'rating-desc';
+                                    }
+
+                                    rankingController.checkRating.value = true;
+                                    rankingController.changeSort();
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        'Rating',
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            height: 1.16,
+                                            fontWeight: FontWeight.w500,
+                                            color: rankingController.checkRating.value ? ColorApp.main : ColorApp.textGrey2),
+                                      ),
+                                      SizedBox(width: 4),
+                                      Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          SvgPicture.asset(
+                                            'assets/icons/fillter-top.svg',
+                                            color: rankingController.sort.value == 'rating-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                          ),
+                                          SizedBox(height: 2),
+                                          SvgPicture.asset(
+                                            'assets/icons/fillter-bottom.svg',
+                                            color: rankingController.sort.value == 'rating-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                          )
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                                )
+                            ),
+                            Obx(
+                                    () => GestureDetector(
+                                  onTap: () {
+                                    rankingController.checkFollow.value = false;
+                                    rankingController.checkRating.value = false;
+
+                                    if(rankingController.checkProfit.value) {
+                                      if(rankingController.sort.value == 'profit-desc') {
+                                        rankingController.sort.value = 'profit-asc';
+                                      } else if(rankingController.sort.value == 'profit-asc') {
+                                        rankingController.sort.value = 'profit-desc';
+                                      }
+                                    } else {
+                                      rankingController.sort.value = 'profit-desc';
+                                    }
+
+                                    rankingController.checkProfit.value = true;
+                                    rankingController.changeSort();
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        '% lợi nhuận',
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            height: 1.16,
+                                            fontWeight: FontWeight.w500,
+                                            color: rankingController.checkProfit.value ? ColorApp.main : ColorApp.textGrey2),
+                                      ),
+                                      SizedBox(width: 4),
+                                      Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          SvgPicture.asset(
+                                            'assets/icons/fillter-top.svg',
+                                            color: rankingController.sort.value == 'profit-asc' ? ColorApp.main : ColorApp.textGrey2,
+                                          ),
+                                          SizedBox(height: 2),
+                                          SvgPicture.asset(
+                                            'assets/icons/fillter-bottom.svg',
+                                            color: rankingController.sort.value == 'profit-desc' ? ColorApp.main : ColorApp.textGrey2,
+                                          )
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                                )
                             )
+                          ],
                         ),
-                        Obx(
-                                () => GestureDetector(
-                              onTap: () {
-                                rankingController.checkFollow.value = false;
-                                rankingController.checkProfit.value = false;
-
-                                if(rankingController.checkRating.value) {
-                                  if(rankingController.sort.value == 'rating-desc') {
-                                    rankingController.sort.value = 'rating-asc';
-                                  } else if(rankingController.sort.value == 'rating-asc') {
-                                    rankingController.sort.value = 'rating-desc';
-                                  }
-                                } else {
-                                  rankingController.sort.value = 'rating-desc';
-                                }
-
-                                rankingController.checkRating.value = true;
-                                rankingController.changeSort();
-                              },
-                              child: Row(
-                                children: [
-                                  Text(
-                                    'Rating',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1.16,
-                                        fontWeight: FontWeight.w500,
-                                        color: rankingController.checkRating.value ? ColorApp.main : ColorApp.textGrey2),
-                                  ),
-                                  SizedBox(width: 4),
-                                  Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/icons/fillter-top.svg',
-                                        color: rankingController.sort.value == 'rating-asc' ? ColorApp.main : ColorApp.textGrey2,
-                                      ),
-                                      SizedBox(height: 2),
-                                      SvgPicture.asset(
-                                        'assets/icons/fillter-bottom.svg',
-                                        color: rankingController.sort.value == 'rating-desc' ? ColorApp.main : ColorApp.textGrey2,
-                                      )
-                                    ],
-                                  )
-                                ],
-                              ),
-                            )
-                        ),
-                        Obx(
-                                () => GestureDetector(
-                              onTap: () {
-                                rankingController.checkFollow.value = false;
-                                rankingController.checkRating.value = false;
-
-                                if(rankingController.checkProfit.value) {
-                                  if(rankingController.sort.value == 'profit-desc') {
-                                    rankingController.sort.value = 'profit-asc';
-                                  } else if(rankingController.sort.value == 'profit-asc') {
-                                    rankingController.sort.value = 'profit-desc';
-                                  }
-                                } else {
-                                  rankingController.sort.value = 'profit-desc';
-                                }
-
-                                rankingController.checkProfit.value = true;
-                                rankingController.changeSort();
-                              },
-                              child: Row(
-                                children: [
-                                  Text(
-                                    '% lợi nhuận',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1.16,
-                                        fontWeight: FontWeight.w500,
-                                        color: rankingController.checkProfit.value ? ColorApp.main : ColorApp.textGrey2),
-                                  ),
-                                  SizedBox(width: 4),
-                                  Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SvgPicture.asset(
-                                        'assets/icons/fillter-top.svg',
-                                        color: rankingController.sort.value == 'profit-asc' ? ColorApp.main : ColorApp.textGrey2,
-                                      ),
-                                      SizedBox(height: 2),
-                                      SvgPicture.asset(
-                                        'assets/icons/fillter-bottom.svg',
-                                        color: rankingController.sort.value == 'profit-desc' ? ColorApp.main : ColorApp.textGrey2,
-                                      )
-                                    ],
-                                  )
-                                ],
-                              ),
-                            )
-                        )
-                      ],
-                    ),
+                      )
                   ),
                   SizedBox(height: 10),
                   if (searchController.checkSearch.value)
                     Flexible(
                         child: Container(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 50),
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                           height: MediaQuery.of(context).size.height * 0.62,
                           child: Obx(() => ListView.builder(
                             itemCount: searchController

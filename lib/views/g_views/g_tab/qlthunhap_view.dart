@@ -147,100 +147,100 @@ class _QlthunhapViewState extends State<QlthunhapView> {
                 ),
                 child: Obx(() => Column(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                                flex: 1,
-                                child: SizedBox(
-                                  height: 48,
-                                  child: ElevatedButton(
-                                    onPressed: () {
-                                      Get.toNamed(Routes.ruttienView);
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                        padding: EdgeInsets.symmetric(horizontal: 0),
-                                        backgroundColor: Colors.transparent,
-                                        foregroundColor: Colors.transparent,
-                                        shadowColor: Colors.transparent,
-                                        side: const BorderSide(
-                                          color: ColorApp.main,
-                                          width: 1,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                        ),
-                                        elevation: 0,
-                                        tapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
-                                        alignment: Alignment.center),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        SvgPicture.asset(
-                                          'assets/icons/arrow-up-3.svg',
-                                        ),
-                                        SizedBox(width: 8),
-                                        const Text(
-                                          'Rút tiền',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600,
-                                              color: ColorApp.textPrimary),
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                )),
-                            SizedBox(width: 16),
-                            Expanded(
-                                flex: 1,
-                                child: SizedBox(
-                                  height: 48,
-                                  child: ElevatedButton(
-                                    onPressed: () {},
-                                    style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.transparent,
-                                        foregroundColor: Colors.transparent,
-                                        shadowColor: Colors.transparent,
-                                        side: const BorderSide(
-                                          color: ColorApp.colorYellow,
-                                          width: 1,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                        ),
-                                        elevation: 0,
-                                        tapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
-                                        alignment: Alignment.center),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        SvgPicture.asset(
-                                          'assets/icons/coin.svg',
-                                          width: 24,
-                                        ),
-                                        SizedBox(width: 8),
-                                        const Text(
-                                          'Nạp G',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600,
-                                              color: ColorApp.textPrimary),
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                ))
-                          ],
-                        ),
-                        SizedBox(height: 16),
+                        // Row(
+                        //   children: [
+                        //     Expanded(
+                        //         flex: 1,
+                        //         child: SizedBox(
+                        //           height: 48,
+                        //           child: ElevatedButton(
+                        //             onPressed: () {
+                        //               Get.toNamed(Routes.ruttienView);
+                        //             },
+                        //             style: ElevatedButton.styleFrom(
+                        //                 padding: EdgeInsets.symmetric(horizontal: 0),
+                        //                 backgroundColor: Colors.transparent,
+                        //                 foregroundColor: Colors.transparent,
+                        //                 shadowColor: Colors.transparent,
+                        //                 side: const BorderSide(
+                        //                   color: ColorApp.main,
+                        //                   width: 1,
+                        //                 ),
+                        //                 shape: RoundedRectangleBorder(
+                        //                   borderRadius:
+                        //                       BorderRadius.circular(8),
+                        //                 ),
+                        //                 elevation: 0,
+                        //                 tapTargetSize:
+                        //                     MaterialTapTargetSize.shrinkWrap,
+                        //                 alignment: Alignment.center),
+                        //             child: Row(
+                        //               mainAxisAlignment:
+                        //                   MainAxisAlignment.center,
+                        //               children: [
+                        //                 SvgPicture.asset(
+                        //                   'assets/icons/arrow-up-3.svg',
+                        //                 ),
+                        //                 SizedBox(width: 8),
+                        //                 const Text(
+                        //                   'Rút tiền',
+                        //                   textAlign: TextAlign.center,
+                        //                   style: TextStyle(
+                        //                       fontSize: 16,
+                        //                       fontWeight: FontWeight.w600,
+                        //                       color: ColorApp.textPrimary),
+                        //                 )
+                        //               ],
+                        //             ),
+                        //           ),
+                        //         )),
+                        //     SizedBox(width: 16),
+                        //     Expanded(
+                        //         flex: 1,
+                        //         child: SizedBox(
+                        //           height: 48,
+                        //           child: ElevatedButton(
+                        //             onPressed: () {},
+                        //             style: ElevatedButton.styleFrom(
+                        //                 backgroundColor: Colors.transparent,
+                        //                 foregroundColor: Colors.transparent,
+                        //                 shadowColor: Colors.transparent,
+                        //                 side: const BorderSide(
+                        //                   color: ColorApp.colorYellow,
+                        //                   width: 1,
+                        //                 ),
+                        //                 shape: RoundedRectangleBorder(
+                        //                   borderRadius:
+                        //                       BorderRadius.circular(8),
+                        //                 ),
+                        //                 elevation: 0,
+                        //                 tapTargetSize:
+                        //                     MaterialTapTargetSize.shrinkWrap,
+                        //                 alignment: Alignment.center),
+                        //             child: Row(
+                        //               mainAxisAlignment:
+                        //                   MainAxisAlignment.center,
+                        //               children: [
+                        //                 SvgPicture.asset(
+                        //                   'assets/icons/coin.svg',
+                        //                   width: 24,
+                        //                 ),
+                        //                 SizedBox(width: 8),
+                        //                 const Text(
+                        //                   'Nạp G',
+                        //                   textAlign: TextAlign.center,
+                        //                   style: TextStyle(
+                        //                       fontSize: 16,
+                        //                       fontWeight: FontWeight.w600,
+                        //                       color: ColorApp.textPrimary),
+                        //                 )
+                        //               ],
+                        //             ),
+                        //           ),
+                        //         ))
+                        //   ],
+                        // ),
+                        // SizedBox(height: 16),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [

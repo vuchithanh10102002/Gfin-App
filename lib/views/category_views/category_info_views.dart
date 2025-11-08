@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:gfin/configs/configs.dart';
 import 'package:gfin/controllers/ai_controllers/category_edit_controller.dart';
 import 'package:gfin/controllers/app_controllers/user_controller.dart';
 import 'package:gfin/controllers/history_controllers/history_controller.dart';
@@ -31,9 +33,9 @@ class CategoryInfoViews extends StatefulWidget {
 }
 
 class _CategoryInfoViewsState extends State<CategoryInfoViews>{
-  CategoryController categoryController = Get.find<CategoryController>();
-  UserController userController = Get.find<UserController>();
-  AppDataController appDataController = Get.find<AppDataController>();
+  CategoryController categoryController = Get.put(CategoryController());
+  UserController userController = Get.put(UserController());
+  AppDataController appDataController = Get.put(AppDataController());
   CategoryEditController categoryEditController = Get.put(CategoryEditController());
   final CategoryDeleteController categoryDeleteController = Get.put(CategoryDeleteController());
   final SendRateController sendRateController = Get.put(SendRateController());
@@ -49,69 +51,10 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
 
   List<Widget> items = List.generate(8, (index) => CategoryFollowItem(item: null,));
 
-  List<dynamic> statisticals1 = [
-    {
-      'title': 'Tỷ lệ giao dịch có lãi',
-      'number': '52.3%',
-      'type': 1
-    },
-    {
-      'title': '%Lợi nhuận/năm',
-      'number': '33.4%',
-      'type': 2
-    },
-    {
-      'title': 'Tỷ lệ lãi bình quân',
-      'number': '17.3%',
-      'type': 2
-    },
-    {
-      'title': 'Tỷ lệ lỗ bình quân',
-      'number': '-5.6%',
-      'type': 3
-    },
-    {
-      'title': 'Tổng số giao dịch',
-      'number': '493',
-      'type': 1
-    },
-    {
-      'title': 'Thời gian nắm giữ',
-      'number': '51 ngày',
-      'type': 1
-    },
-  ];
-
-  List<dynamic> statisticals2 = [
-    {
-      'title': 'CP lãi cao nhất',
-      'number': '52.3%',
-      'code': 'VIC',
-      'type': 2
-    },
-    {
-      'title': 'CP lỗ cao nhất',
-      'number': '10%',
-      'code': 'MSN',
-      'type': 3
-    },
-    {
-      'title': 'CP nắm giữ lâu nhất',
-      'number': '245 ngày',
-      'code': 'VIC',
-      'type': 1
-    },
-    {
-      'title': 'CP nắm giữ ngắn nhất',
-      'number': '1 ngày',
-      'code': 'PVD',
-      'type': 1
-    },
-  ];
-
   @override
   void initState() {
     super.initState();
+
     // Load stock data when page initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       categoryController.loadStockData();
@@ -200,6 +143,21 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
     );
   }
 
+  void _showPopupConfirmFollowIsExpired(String day, int id, bool checkAdmin) {
+    showDialog(
+      context: context,
+      builder: (context) => PopupError(
+        title: 'Theo dõi danh mục',
+        content: 'Danh mục sẽ hết hạn vào ngày ${day} bạn có thể theo dõi danh mục này không mất gcoin!',
+        event: () async {
+          categoryController.updateButtonState(id, isFollowing: true, isAdmin: checkAdmin);
+          await categoryController.handleFollowPortfolio(id);
+        },
+        textButton: 'Xác nhận',
+      ),
+    );
+  }
+
   void _showPopupConfirmUnFollow(int id, bool checkAdmin) {
     showDialog(
       context: context,
@@ -220,10 +178,8 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
   void _checkIfTextOverflows(String? text) {
     if (text == null || text.isEmpty) return;
 
-    // ✅ Delay setState đến sau khi build hoàn thành
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _textKey.currentContext != null) {
-        // Logic tính toán text overflow
         final RenderBox? renderBox = _textKey.currentContext!.findRenderObject() as RenderBox?;
         if (renderBox != null) {
           final textPainter = TextPainter(
@@ -251,10 +207,11 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
 
   // Widget to build the stock list section
   Widget _buildStockListSection(bool checkAdmin, Portfolio portfolio) {
-    bool checkFollow = appDataController.appDataRes.value.data?.followingPortfolio != null && appDataController.appDataRes.value.data!.followingPortfolio.contains(categoryController.portFolioRes.value.data?['id']);
+
     return Obx(() {
       final stockData = categoryController.userStockRes.value.data?['data'] ?? [];
       final dayUpdate = categoryController.userStockRes.value.data?['latest_updated'];
+      bool checkFollow = appDataController.appDataRes.value.data?.followingPortfolio != null && appDataController.appDataRes.value.data!.followingPortfolio.contains(categoryController.portFolioRes.value.data?['id']);
 
       if(categoryController.userStockRes.value.status == Status.loading) {
         return Column(
@@ -588,7 +545,13 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                         children: [
                           IconButton(
                             padding: EdgeInsets.zero,
-                            onPressed: () => Get.back(),
+                            onPressed: () {
+                              if (Navigator.canPop(context)) {
+                                Get.back();
+                              } else {
+                                Get.offAllNamed(Routes.splashScreen);
+                              }
+                            },
                             icon: SvgPicture.asset('assets/icons/back.svg'),
                           ),
                           Expanded(child: Text('Loading...')),
@@ -616,7 +579,11 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                 IconButton(
                                     padding: EdgeInsets.zero,
                                     onPressed: () {
-                                      Get.back();
+                                      if (Navigator.canPop(context)) {
+                                        Get.back();
+                                      } else {
+                                        Get.offAllNamed(Routes.splashScreen);
+                                      }
                                     },
                                     icon: SvgPicture.asset(
                                       'assets/icons/back.svg',
@@ -697,32 +664,41 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                             ),
                                           )
                                         ),
-                                        Container(
-                                          width: double.infinity,
-                                          height: 56,
-                                          alignment: Alignment.centerLeft,
-                                          padding: EdgeInsets.all(16),
-                                          decoration: const BoxDecoration(
-                                              border: Border(
-                                                  bottom: BorderSide(width: 1, color: Color(0xFFE6E6E6))
-                                              )
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
-                                            children: [
-                                              SvgPicture.asset(
-                                                'assets/icons/redo.svg',
-                                              ),
-                                              const SizedBox(width: 8),
-                                              const Text(
-                                                'Chia sẻ danh mục',
-                                                style: TextStyle(
-                                                    fontSize: 14,
-                                                    height: 1.57,
-                                                    fontWeight: FontWeight.w500
+                                        GestureDetector(
+                                          onTap: () {
+                                            Get.back();
+                                            Clipboard.setData(ClipboardData(text: '${Configs.baseUrl}/category-info?id=${portfolio.id}'));
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(content: Text('Đã copy link chia sẻ!')),
+                                            );
+                                          },
+                                          child: Container(
+                                            width: double.infinity,
+                                            height: 56,
+                                            alignment: Alignment.centerLeft,
+                                            padding: EdgeInsets.all(16),
+                                            decoration: const BoxDecoration(
+                                                border: Border(
+                                                    bottom: BorderSide(width: 1, color: Color(0xFFE6E6E6))
+                                                )
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.start,
+                                              children: [
+                                                SvgPicture.asset(
+                                                  'assets/icons/redo.svg',
                                                 ),
-                                              )
-                                            ],
+                                                const SizedBox(width: 8),
+                                                const Text(
+                                                  'Chia sẻ danh mục',
+                                                  style: TextStyle(
+                                                      fontSize: 14,
+                                                      height: 1.57,
+                                                      fontWeight: FontWeight.w500
+                                                  ),
+                                                )
+                                              ],
+                                            ),
                                           ),
                                         ),
                                         Visibility(
@@ -882,6 +858,7 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                 if(controller.userPortFolioRes.value.data?['id'] == userController.userRes.value.data?.id) {
                   checkAdmin = true;
                 }
+                bool checkFollow = appDataController.appDataRes.value.data?.followingPortfolio != null && appDataController.appDataRes.value.data!.followingPortfolio.contains(categoryController.portFolioRes.value.data?['id']);
 
                 Color colorButton = categoryController.buttonStates[portfolio.id]?['color'] ?? categoryController.getButtonProperty(id: portfolio.id, total: portfolio.total_followers, limit: portfolio.limit_followers, type: 'color', isAdmin: checkAdmin, isDetail: true);
                 String iconButton = categoryController.buttonStates[portfolio.id]?['icon'] ?? categoryController.getButtonProperty(id: portfolio.id, total: portfolio.total_followers, limit: portfolio.limit_followers, type: 'icon', isAdmin: checkAdmin, isDetail: true);
@@ -1014,12 +991,15 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                               if(portfolio.total_followers == portfolio.limit_followers) {
 
                                               } else {
-                                                if(userController.userRes.value.data!.g_points > portfolio.fee) {
-                                                  _showPopupConfirmFollow(portfolio.fee, portfolio.id, checkAdmin);
+                                                if(appDataController.appDataRes.value.data!.expiredPortfolio[portfolio.id] != null) {
+                                                  _showPopupConfirmFollowIsExpired(appDataController.appDataRes.value.data!.expiredPortfolio[portfolio.id]!, portfolio.id, checkAdmin);
                                                 } else {
-                                                  showDialogError(error: 'Bạn không có đủ g_coin để theo dõi danh mục này!');
+                                                  if(userController.userRes.value.data!.g_points > portfolio.fee) {
+                                                    _showPopupConfirmFollow(portfolio.fee, portfolio.id, checkAdmin);
+                                                  } else {
+                                                    showDialogError(error: 'Bạn không có đủ g_coin để theo dõi danh mục này!');
+                                                  }
                                                 }
-
                                               }
                                             }
                                           }
@@ -1398,83 +1378,85 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                         ),
                         SizedBox(height: 16),
                         //Thông kê view
-                        Visibility(
-                            visible: checkAdmin,
-                            child: Container(
-                              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-                              margin: EdgeInsets.only(bottom: 16),
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(width: 1.5, color: ColorApp.colorPurple)
+                        Container(
+                          padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+                          margin: EdgeInsets.only(bottom: 16),
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(width: 1.5, color: ColorApp.colorPurple)
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Thống kê',
+                                style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.36,
+                                    height: 1.5
+                                ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Thống kê',
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.36,
-                                        height: 1.5
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Column(
-                                      children: List.generate((statisticals1.length / 2).ceil(), (rowIndex) {
-                                        return Row(
-                                          children: List.generate(2, (colIndex) {
-                                            int boxIndex = rowIndex * 2 + colIndex;
-                                            if (boxIndex == statisticals1.length) return Expanded(flex: 1, child: SizedBox());
-                                            return Expanded(
-                                                flex: 1,
-                                                child: Padding(
-                                                  padding: colIndex == 1 ? EdgeInsets.only(bottom: 8) : EdgeInsets.fromLTRB(0, 0, 24, 8),
-                                                  child: Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    children: [
-                                                      Text(statisticals1[boxIndex]['number'],
-                                                          style: TextStyle(
-                                                              fontSize: 14,
-                                                              fontWeight: FontWeight.w600,
-                                                              letterSpacing: -0.28,
-                                                              height: 1.43,
-                                                              color: statisticals1[boxIndex]['type'] == 1 ? ColorApp.textPrimary : (statisticals1[boxIndex]['type'] == 2 ? ColorApp.textGreen : ColorApp.colorRed)
-                                                          )
-                                                      ),
-                                                      SizedBox(height: 2),
-                                                      Text(statisticals1[boxIndex]['title'],
-                                                          style: const TextStyle(
-                                                              fontSize: 14,
-                                                              letterSpacing: -0.28,
-                                                              height: 1.43,
-                                                              color: ColorApp.textGrey2
-                                                          )
-                                                      ),
-                                                    ],
+                              const SizedBox(height: 8),
+                              Obx(
+                                () => Column(
+                                  children: List.generate((categoryController.statisticals1.value.length / 2).ceil(), (rowIndex) {
+                                    return Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: List.generate(2, (colIndex) {
+                                        int boxIndex = rowIndex * 2 + colIndex;
+                                        if (boxIndex == categoryController.statisticals1.value.length) return Expanded(flex: 1, child: SizedBox());
+                                        return Expanded(
+                                            flex: 1,
+                                            child: Padding(
+                                              padding: colIndex == 1 ? EdgeInsets.only(bottom: 8) : EdgeInsets.fromLTRB(0, 0, 24, 8),
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(categoryController.statisticals1.value[boxIndex]['number'].toString(),
+                                                      style: TextStyle(
+                                                          fontSize: 14,
+                                                          fontWeight: FontWeight.w600,
+                                                          letterSpacing: -0.28,
+                                                          height: 1.43,
+                                                          color: categoryController.statisticals1.value[boxIndex]['type'] == 1 ? ColorApp.textPrimary : (categoryController.statisticals1.value[boxIndex]['type'] == 2 ? ColorApp.textGreen : ColorApp.colorRed)
+                                                      )
                                                   ),
-                                                )
+                                                  SizedBox(height: 2),
+                                                  Text(categoryController.statisticals1.value[boxIndex]['title'],
+                                                      style: const TextStyle(
+                                                          fontSize: 14,
+                                                          letterSpacing: -0.28,
+                                                          height: 1.43,
+                                                          color: ColorApp.textGrey2
+                                                      )
+                                                  ),
+                                                ],
+                                              ),
+                                            )
 
-                                            );
-                                          }),
                                         );
-                                      })
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Container(
-                                    width: double.infinity,
-                                    color: ColorApp.colorPurple,
-                                    height: 1,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Column(
-                                      children: List.generate((statisticals2.length / 2).ceil(), (rowIndex) {
+                                      }),
+                                    );
+                                  })
+                                )
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                width: double.infinity,
+                                color: ColorApp.colorPurple,
+                                height: 1,
+                              ),
+                              const SizedBox(height: 16),
+                              Obx(
+                                      () => Column(
+                                      children: List.generate((categoryController.statisticals2.value.length / 2).ceil(), (rowIndex) {
                                         return Row(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: List.generate(2, (colIndex) {
                                             int boxIndex = rowIndex * 2 + colIndex;
-                                            if (boxIndex == statisticals2.length) return Expanded(flex: 1, child: SizedBox());
+                                            if (boxIndex == categoryController.statisticals2.value.length) return Expanded(flex: 1, child: SizedBox());
                                             return Expanded(
                                                 flex: 1,
                                                 child: Padding(
@@ -1485,7 +1467,7 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                                       Row(
                                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                         children: [
-                                                          Text(statisticals2[boxIndex]['code'],
+                                                          Text(categoryController.statisticals2.value[boxIndex]['code'],
                                                               style: const TextStyle(
                                                                 fontSize: 14,
                                                                 fontWeight: FontWeight.w600,
@@ -1493,19 +1475,19 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                                                 height: 1.43,
                                                               )
                                                           ),
-                                                          Text(statisticals2[boxIndex]['number'],
+                                                          Text(categoryController.statisticals2.value[boxIndex]['number'],
                                                               style: TextStyle(
                                                                   fontSize: 14,
                                                                   fontWeight: FontWeight.w600,
                                                                   letterSpacing: -0.28,
                                                                   height: 1.43,
-                                                                  color: statisticals2[boxIndex]['type'] == 1 ? ColorApp.textPrimary : (statisticals1[boxIndex]['type'] == 2 ? ColorApp.textGreen : ColorApp.colorRed)
+                                                                  color: categoryController.statisticals2.value[boxIndex]['type'] == 1 ? ColorApp.textPrimary : (categoryController.statisticals1.value[boxIndex]['type'] == 2 ? ColorApp.textGreen : ColorApp.colorRed)
                                                               )
                                                           )
                                                         ],
                                                       ),
                                                       SizedBox(height: 2),
-                                                      Text(statisticals2[boxIndex]['title'],
+                                                      Text(categoryController.statisticals2.value[boxIndex]['title'],
                                                           style: const TextStyle(
                                                               fontSize: 14,
                                                               letterSpacing: -0.28,
@@ -1521,10 +1503,10 @@ class _CategoryInfoViewsState extends State<CategoryInfoViews>{
                                           }),
                                         );
                                       })
-                                  ),
-                                ],
+                                  )
                               ),
-                            )
+                            ],
+                          ),
                         ),
                         //Cảnh báo view
                         Visibility(

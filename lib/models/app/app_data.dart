@@ -2,6 +2,7 @@ class AppData {
   final dynamic userInfo; // Có thể là Map hoặc List
   final List<Map<String, dynamic>>? trending; // Đã sửa từ List<String> thành List<Map>
   final List<int> followingPortfolio;
+  final Map<int, String> expiredPortfolio; // Đã sửa tên field và thêm parser
   final List<dynamic>? command;
   final AppConfigs configs;
 
@@ -9,6 +10,7 @@ class AppData {
     this.userInfo,
     this.trending,
     required this.followingPortfolio,
+    required this.expiredPortfolio,
     this.command,
     required this.configs,
   });
@@ -16,8 +18,9 @@ class AppData {
   factory AppData.fromJson(Map<String, dynamic> json) {
     return AppData(
       userInfo: json['user_info'],
-      trending: _parseTrendingList(json['trending']), // Sử dụng parser mới
+      trending: _parseTrendingList(json['trending']),
       followingPortfolio: _parseIntList(json['following_portfolio']),
+      expiredPortfolio: _parseExpiredPortfolio(json['expired_following']), // Sử dụng 'expired_following'
       command: _parseDynamicList(json['command']),
       configs: AppConfigs.fromJson(json['configs'] ?? {}),
     );
@@ -26,8 +29,9 @@ class AppData {
   factory AppData.fromMap(Map<String, dynamic> map) {
     return AppData(
       userInfo: map['user_info'],
-      trending: _parseTrendingList(map['trending']), // Sử dụng parser mới
+      trending: _parseTrendingList(map['trending']),
       followingPortfolio: _parseIntList(map['following_portfolio']),
+      expiredPortfolio: _parseExpiredPortfolio(map['expired_following']), // Sử dụng 'expired_following'
       command: _parseDynamicList(map['command']),
       configs: AppConfigs.fromMap(map['configs'] ?? {}),
     );
@@ -48,6 +52,39 @@ class AppData {
       }).toList();
     }
     return null;
+  }
+
+  // Helper method mới để parse expired portfolio
+  static Map<int, String> _parseExpiredPortfolio(dynamic value) {
+    if (value == null) return {};
+
+    if (value is Map) {
+      final Map<int, String> result = {};
+      value.forEach((key, val) {
+        // Parse key thành int
+        int intKey;
+        if (key is int) {
+          intKey = key;
+        } else if (key is String) {
+          intKey = int.tryParse(key) ?? 0;
+        } else {
+          intKey = 0;
+        }
+
+        // Parse value thành String (giữ nguyên format ngày)
+        String stringValue;
+        if (val is String) {
+          stringValue = val;
+        } else {
+          stringValue = val?.toString() ?? '';
+        }
+
+        result[intKey] = stringValue;
+      });
+      return result;
+    }
+
+    return {};
   }
 
   // Helper method để parse List<String> an toàn (giữ nguyên cho các trường khác nếu cần)
@@ -82,6 +119,7 @@ class AppData {
       'user_info': userInfo,
       'trending': trending,
       'following_portfolio': followingPortfolio,
+      'expired_following': expiredPortfolio, // Đổi tên key cho đúng
       'command': command,
       'configs': configs.toJson(),
     };
@@ -89,8 +127,9 @@ class AppData {
 
   AppData copyWith({
     dynamic userInfo,
-    List<Map<String, dynamic>>? trending, // Đã sửa type
+    List<Map<String, dynamic>>? trending,
     List<int>? followingPortfolio,
+    Map<int, String>? expiredPortfolio,
     List<dynamic>? command,
     AppConfigs? configs,
   }) {
@@ -98,6 +137,7 @@ class AppData {
       userInfo: userInfo ?? this.userInfo,
       trending: trending ?? this.trending,
       followingPortfolio: followingPortfolio ?? this.followingPortfolio,
+      expiredPortfolio: expiredPortfolio ?? this.expiredPortfolio,
       command: command ?? this.command,
       configs: configs ?? this.configs,
     );
@@ -153,6 +193,31 @@ class AppData {
         .map((item) => item['title']?.toString() ?? '')
         .where((title) => title.isNotEmpty)
         .toList();
+  }
+
+  // Getter methods mới để xử lý expiredPortfolio
+  bool get isExpiredPortfolioEmpty {
+    return expiredPortfolio.isEmpty;
+  }
+
+  // Helper để lấy ngày hết hạn theo portfolio ID
+  String? getExpirationDate(int portfolioId) {
+    return expiredPortfolio[portfolioId];
+  }
+
+  // Helper để lấy danh sách portfolio IDs đã hết hạn
+  List<int> get expiredPortfolioIds {
+    return expiredPortfolio.keys.toList();
+  }
+
+  // Helper để kiểm tra portfolio có hết hạn không
+  bool isPortfolioExpired(int portfolioId) {
+    return expiredPortfolio.containsKey(portfolioId);
+  }
+
+  // Helper để lấy tất cả portfolio hết hạn theo format Map
+  Map<int, String> get allExpiredPortfolios {
+    return Map.from(expiredPortfolio);
   }
 }
 
