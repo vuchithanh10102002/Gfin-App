@@ -78,9 +78,14 @@ class HomeIndex extends StatelessWidget {
           CategoryFollow(),
           const SizedBox(height: 20),
           Container(
-            height: 88,
+            // height: 88,
+            clipBehavior: Clip.hardEdge,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: ColorApp.main,
+            ),
             width: double.infinity,
-            color: ColorApp.main,
+            child: Image.asset('assets/images/banner.jpg', fit: BoxFit.cover,),
           ),
           const SizedBox(height: 20),
           //Danh sách danh mục
@@ -88,13 +93,18 @@ class HomeIndex extends StatelessWidget {
           const SizedBox(height: 20),
           //Xếp hạng chuyên gia
           UserList(),
-          const SizedBox(height: 20),
-          Container(
-            height: 88,
-            margin: EdgeInsets.only(bottom: 124),
-            width: double.infinity,
-            color: ColorApp.main,
-          ),
+          const SizedBox(height: 120),
+          // Container(
+          //   // height: 88,
+          //   clipBehavior: Clip.hardEdge,
+          //   decoration: BoxDecoration(
+          //     borderRadius: BorderRadius.circular(12),
+          //     color: ColorApp.main,
+          //   ),
+          //   width: double.infinity,
+          //   child: Image.asset('assets/images/banner.jpg', fit: BoxFit.cover,),
+          // ),
+
         ],
       ),
     );
