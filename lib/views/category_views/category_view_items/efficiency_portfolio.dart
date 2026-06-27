@@ -75,7 +75,9 @@ class _EfficiencyPortfolioState extends State<EfficiencyPortfolio> with SingleTi
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12), color: Colors.white),
-      child: Theme(
+      child: Material(
+        color: Colors.transparent,
+        child: Theme(
         data: Theme.of(context).copyWith(
           dividerColor: Colors.transparent,
           listTileTheme: const ListTileThemeData(
@@ -381,6 +383,7 @@ class _EfficiencyPortfolioState extends State<EfficiencyPortfolio> with SingleTi
                 }),
               ),
             ]),
+        ),
       ),
     );
   }

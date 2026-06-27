@@ -73,7 +73,9 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
           ),
         )
         :
-      Theme(
+      Material(
+        color: Colors.transparent,
+        child: Theme(
         data: Theme.of(context).copyWith(
           dividerColor: Colors.transparent,
           listTileTheme: const ListTileThemeData(
@@ -347,6 +349,7 @@ class _HistoryItemState extends State<HistoryItem> with SingleTickerProviderStat
               ),
             )
           ],
+        )
         )
     );
   }

@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:get/get.dart';
 import 'package:gfin/configs/configs.dart';
 import 'package:gfin/controllers/login_views_controller/password/accuracyOtpController.dart';

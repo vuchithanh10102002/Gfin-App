@@ -484,7 +484,9 @@ class _CategoryFollowDropItemState extends State<CategoryFollowDropItem>
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Column(
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
         children: [
           Theme(
             data: Theme.of(context).copyWith(
@@ -552,6 +554,7 @@ class _CategoryFollowDropItemState extends State<CategoryFollowDropItem>
             ),
           ),
         ],
+        ),
       ),
     );
   }

@@ -116,7 +116,9 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
           ),
         )
         :
-    Theme(
+    Material(
+      color: Colors.transparent,
+      child: Theme(
         data: Theme.of(context).copyWith(
           dividerColor: Colors.transparent,
           listTileTheme: const ListTileThemeData(
@@ -824,6 +826,7 @@ class _CategoryFollowItemState extends State<CategoryFollowItem> with SingleTick
               ],
             )
           ],
+        )
         )
     );
   }
